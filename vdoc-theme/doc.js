@@ -250,8 +250,8 @@ function setupSearchKeymaps() {
 				selectedIdx = -1;
 		}
 	});
-	// Ensure initial keyboard navigability
-	mainContent.focus();
+	// Ensure initial keyboard navigability without scrolling past fixed headers
+	mainContent.focus({ preventScroll: true });
 }
 
 function createSearchResult(data) {

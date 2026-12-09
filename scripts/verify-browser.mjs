@@ -162,7 +162,7 @@ async function main() {
         await page.goto(targetUrl, { waitUntil: 'load', timeout: 30_000 });
         await page.waitForTimeout(250);
 
-        const metrics = await page.evaluate(() => {
+        const metrics = await page.evaluate((routePath) => {
           const docEl = document.documentElement;
           const imgs = Array.from(document.querySelectorAll('img'));
           const brokenImgs = imgs
@@ -174,12 +174,35 @@ async function main() {
             })
             .map((img) => img.getAttribute('src'));
 
+          let apiHeaderOverlap = null;
+          if (routePath === '/vsl/api/' || routePath === '/vtl/api/') {
+            const ecoNav = document.querySelector('.eco-nav');
+            const docNav = document.querySelector('header.doc-nav');
+            const firstHeading =
+              document.querySelector('.doc-content h1') ||
+              document.querySelector('.doc-content');
+            if (ecoNav && firstHeading) {
+              const ecoBottom = ecoNav.getBoundingClientRect().bottom;
+              const docNavBottom =
+                window.innerWidth < 1024 && docNav
+                  ? docNav.getBoundingClientRect().bottom
+                  : 0;
+              const headerBottom = Math.max(ecoBottom, docNavBottom);
+              const headingTop = firstHeading.getBoundingClientRect().top;
+              if (headingTop < headerBottom - 1) {
+                apiHeaderOverlap = { headingTop, headerBottom };
+              }
+            }
+          }
+
           return {
             scrollWidth: docEl.scrollWidth,
             innerWidth: window.innerWidth,
+            scrollY: window.scrollY,
             brokenImgs,
+            apiHeaderOverlap,
           };
-        });
+        }, route.path);
 
         const shotPath = path.join(screenshotDir, `${route.name}-${vp.name}.png`);
         await page.screenshot({ path: shotPath, fullPage: false });
@@ -196,6 +219,14 @@ async function main() {
         }
         if (failedRequests.length > 0) {
           failures.push(`${route.path} [${vp.name}] failed local requests: ${failedRequests.join('; ')}`);
+        }
+        if (!route.path.includes('#') && metrics.scrollY !== 0) {
+          failures.push(`${route.path} [${vp.name}] unexpected initial scrollY=${metrics.scrollY} (expected 0)`);
+        }
+        if (metrics.apiHeaderOverlap) {
+          failures.push(
+            `${route.path} [${vp.name}] API heading clipped under fixed header: top=${metrics.apiHeaderOverlap.headingTop} < headerBottom=${metrics.apiHeaderOverlap.headerBottom}`,
+          );
         }
         if (metrics.scrollWidth > metrics.innerWidth) {
           failures.push(

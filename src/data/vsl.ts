@@ -80,7 +80,7 @@ fn main() {
 	mut signal := []f64{len: 64, init: math.sin(0.2 * f64(index)) +
 		0.5 * math.cos(0.5 * f64(index))}
 
-	mut plan := fft.create_plan(signal)!
+	mut plan := fft.create_plan(signal) or { return }
 	fft.forward_fft(plan, mut signal)
 	println('Transformed bins: \${signal.len}')
 }`,

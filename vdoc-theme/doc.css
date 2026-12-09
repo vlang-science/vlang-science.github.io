@@ -838,6 +838,15 @@ button.copy {
 }
 
 @media (max-width: 1023px) {
+	html {
+		scroll-padding-top: calc(var(--eco-nav-h) + 64px);
+	}
+	section.doc-node,
+	.doc-content h1,
+	.doc-content h2,
+	.doc-content h3 {
+		scroll-margin-top: calc(var(--eco-nav-h) + 64px);
+	}
 	.doc-nav.hidden {
 		height: auto;
 	}

@@ -25,10 +25,11 @@ const EXCLUDED_DIRS = new Set([
 ]);
 
 function parseArgs(argv) {
+  const defaultVmodules = path.join(os.homedir(), '.vmodules');
   const opts = {
     out: path.resolve(REPO_ROOT, 'dist'),
-    vslDir: process.env.VSL_DIR || '/home/ulisesjcf/.vmodules/vsl',
-    vtlDir: process.env.VTL_DIR || '/home/ulisesjcf/.vmodules/vtl',
+    vslDir: process.env.VSL_DIR || path.join(defaultVmodules, 'vsl'),
+    vtlDir: process.env.VTL_DIR || path.join(defaultVmodules, 'vtl'),
     themeDir: path.resolve(REPO_ROOT, 'vdoc-theme'),
     direct: process.env.VDOC_DIRECT === '1' || process.env.CI === 'true',
   };
@@ -339,8 +340,9 @@ function runVDoc({ direct, stagedInput, outDir, themeDir, extraEnv = {} }) {
 
   if (!direct && process.platform === 'linux' && hasSystemdRun()) {
     waitForNoRunningV();
-    const workDir = fs.existsSync('/home/ulisesjcf/.vmodules')
-      ? '/home/ulisesjcf/.vmodules'
+    const defaultVmodules = path.join(os.homedir(), '.vmodules');
+    const workDir = fs.existsSync(defaultVmodules)
+      ? defaultVmodules
       : path.dirname(stagedInput);
     const envPairs = ['VJOBS=1'];
     for (const [k, v] of Object.entries(extraEnv)) {
