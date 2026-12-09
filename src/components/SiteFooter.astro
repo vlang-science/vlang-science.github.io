@@ -1,0 +1,138 @@
+---
+import { ECOSYSTEM, PROJECTS } from '../data/ecosystem';
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo-row">
+        <img src={ECOSYSTEM.logo} width="28" height="28" alt={ECOSYSTEM.logoAlt} />
+        <strong>{ECOSYSTEM.orgName}</strong>
+      </div>
+      <p class="footer-desc">
+        Open-source scientific computing and tensor machine learning libraries built in the V programming language.
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <h3>Projects</h3>
+      <ul>
+        <li><a href={PROJECTS.vsl.sitePath}>VSL Overview</a></li>
+        <li><a href={PROJECTS.vsl.gettingStartedPath}>VSL Getting Started</a></li>
+        <li><a href={PROJECTS.vtl.sitePath}>VTL Overview</a></li>
+        <li><a href={PROJECTS.vtl.gettingStartedPath}>VTL Getting Started</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3>API Reference</h3>
+      <ul>
+        <li><a href={PROJECTS.vsl.apiPath}>VSL API Docs</a></li>
+        <li><a href={PROJECTS.vtl.apiPath}>VTL API Docs</a></li>
+        <li><a href="https://vlang.io" target="_blank" rel="noopener noreferrer">V Language</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3>Organization</h3>
+      <ul>
+        <li><a href={ECOSYSTEM.githubOrgUrl} target="_blank" rel="noopener noreferrer">GitHub Organization</a></li>
+        <li><a href={PROJECTS.vsl.repoUrl} target="_blank" rel="noopener noreferrer">vlang-science/vsl</a></li>
+        <li><a href={PROJECTS.vtl.repoUrl} target="_blank" rel="noopener noreferrer">vlang-science/vtl</a></li>
+        <li><a href={ECOSYSTEM.dotGithubUrl} target="_blank" rel="noopener noreferrer">Org Standards (.github)</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>MIT Licensed · Vlang Science</span>
+    <span class="mono">VSL {PROJECTS.vsl.version} · VTL {PROJECTS.vtl.version}</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background-color: var(--bg-surface);
+    border-top: 1px solid var(--border-hairline);
+    padding: 3rem 0 2rem;
+    margin-top: 3rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .footer-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .footer-logo-row img {
+    width: 28px;
+    height: 28px;
+    display: block;
+  }
+
+  .footer-desc {
+    font-size: 0.9rem;
+    max-width: 34ch;
+    margin: 0;
+  }
+
+  .footer-col h3 {
+    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .footer-col a {
+    color: var(--ink-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+
+  .footer-col a:hover {
+    color: var(--accent-v);
+    text-decoration: underline;
+  }
+
+  .footer-bottom {
+    margin-top: 2.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 850px) {
+    .footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

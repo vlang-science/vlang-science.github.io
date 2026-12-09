@@ -1,0 +1,23 @@
+{
+  "name": "vlang-science.github.io",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Official portal and documentation hub for Vlang Science (VSL & VTL)",
+  "scripts": {
+    "dev": "astro dev",
+    "build:site": "astro build",
+    "build:api": "node scripts/build-api-docs.mjs --out dist",
+    "build": "npm run build:site && npm run build:api",
+    "preview": "astro preview",
+    "check:links": "node scripts/verify-site.mjs dist",
+    "check:browser": "node scripts/verify-browser.mjs dist"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.4.0",
+    "astro": "^5.7.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.52.0"
+  }
+}

@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { PROJECTS } from '../../data/ecosystem';
+---
+
+<BaseLayout title="VTL — The V Tensor Library" description={PROJECTS.vtl.tagline}>
+  <section class="section">
+    <div class="container">
+      <div class="card" style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+        <img src={PROJECTS.vtl.logo} width="120" height="120" alt={PROJECTS.vtl.logoAlt} />
+        <div style="flex:1;min-width:260px;">
+          <span class="badge mono">{PROJECTS.vtl.version}</span>
+          <h1>{PROJECTS.vtl.fullName}</h1>
+          <p>{PROJECTS.vtl.tagline}</p>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <a class="btn btn-vtl" href={PROJECTS.vtl.gettingStartedPath}>Getting Started</a>
+            <a class="btn" href={PROJECTS.vtl.apiPath}>API Reference</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <CodeBlock
+        title="vtl_quickstart.v"
+        lang="v"
+        code={`import vtl\n\nt := vtl.from_array([1.0, 2, 3, 4], [2, 2])!\nprintln(t.get([1, 1]))`}
+      />
+    </div>
+  </section>
+</BaseLayout>

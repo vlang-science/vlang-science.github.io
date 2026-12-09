@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { PROJECTS } from '../../data/ecosystem';
+---
+
+<BaseLayout title="Getting Started with VSL — Vlang Science" description="Install and run your first VSL scientific computing program.">
+  <section class="section">
+    <div class="container">
+      <div class="card">
+        <span class="eyebrow">VSL Guide</span>
+        <h1>Getting Started with VSL</h1>
+        <p>Install VSL via VPM and explore the full API reference.</p>
+        <CodeBlock title="Install VSL" lang="sh" code={PROJECTS.vsl.installCmd} />
+        <div style="margin-top:1rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+          <a class="btn btn-vsl" href={PROJECTS.vsl.sitePath}>Back to VSL Overview</a>
+          <a class="btn" href={PROJECTS.vsl.apiPath}>VSL API Docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

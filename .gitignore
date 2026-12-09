@@ -1,0 +1,14 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+.astro/
+
+# Locally staged API docs (generated into dist/ on build)
+public/vsl/api/
+public/vtl/api/
+
+# Environment & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { PROJECTS } from '../../data/ecosystem';
+---
+
+<BaseLayout title="VSL — The V Scientific Library" description={PROJECTS.vsl.tagline}>
+  <section class="section">
+    <div class="container">
+      <div class="card" style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+        <img src={PROJECTS.vsl.logo} width="120" height="120" alt={PROJECTS.vsl.logoAlt} />
+        <div style="flex:1;min-width:260px;">
+          <span class="badge mono">{PROJECTS.vsl.version}</span>
+          <h1>{PROJECTS.vsl.fullName}</h1>
+          <p>{PROJECTS.vsl.tagline}</p>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <a class="btn btn-vsl" href={PROJECTS.vsl.gettingStartedPath}>Getting Started</a>
+            <a class="btn" href={PROJECTS.vsl.apiPath}>API Reference</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <CodeBlock
+        title="vsl_quickstart.v"
+        lang="v"
+        code={`import vsl.la\n\na := la.Matrix.from([[2.0, 1.0], [1.0, 3.0]])\nprintln(a)`}
+      />
+    </div>
+  </section>
+</BaseLayout>

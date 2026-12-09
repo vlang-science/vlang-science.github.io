@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import EcosystemDiagram from '../components/EcosystemDiagram.astro';
+import { ECOSYSTEM, PROJECTS } from '../data/ecosystem';
+---
+
+<BaseLayout title="Vlang Science — Scientific Computing & Tensor ML in V">
+  <section class="section">
+    <div class="container">
+      <div class="card" style="display:flex;align-items:center;gap:2rem;flex-wrap:wrap;">
+        <img
+          src={ECOSYSTEM.logo}
+          width="160"
+          height="160"
+          alt={ECOSYSTEM.logoAlt}
+        />
+        <div style="flex:1;min-width:260px;">
+          <span class="eyebrow">Vlang Science Ecosystem</span>
+          <h1>Scientific Computing and Tensor Machine Learning in V</h1>
+          <p>{ECOSYSTEM.description}</p>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <a class="btn btn-vsl" href={PROJECTS.vsl.sitePath}>Explore VSL</a>
+            <a class="btn btn-vtl" href={PROJECTS.vtl.sitePath}>Explore VTL</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container grid-2">
+      <div class="card">
+        <img src={PROJECTS.vsl.logo} width="56" height="56" alt={PROJECTS.vsl.logoAlt} />
+        <h2>{PROJECTS.vsl.fullName}</h2>
+        <p>{PROJECTS.vsl.tagline}</p>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <a class="btn btn-vsl" href={PROJECTS.vsl.sitePath}>VSL Portal</a>
+          <a class="btn" href={PROJECTS.vsl.apiPath}>VSL API Docs</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <img src={PROJECTS.vtl.logo} width="56" height="56" alt={PROJECTS.vtl.logoAlt} />
+        <h2>{PROJECTS.vtl.fullName}</h2>
+        <p>{PROJECTS.vtl.tagline}</p>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <a class="btn btn-vtl" href={PROJECTS.vtl.sitePath}>VTL Portal</a>
+          <a class="btn" href={PROJECTS.vtl.apiPath}>VTL API Docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container grid-2">
+      <EcosystemDiagram />
+      <CodeBlock
+        title="Install VSL & VTL"
+        lang="sh"
+        code={`v install vsl\nv install vtl`}
+      />
+    </div>
+  </section>
+
+  <section id="roadmap" class="section-tight">
+    <div class="container">
+      <div class="card">
+        <span class="eyebrow">Governance & Roadmaps</span>
+        <h2>Open-Source Ecosystem Roadmaps</h2>
+        <p>
+          Track ecosystem milestones across VSL and VTL on
+          <a href={ECOSYSTEM.githubOrgUrl} target="_blank" rel="noopener noreferrer">GitHub</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

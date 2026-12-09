@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { PROJECTS } from '../../data/ecosystem';
+---
+
+<BaseLayout title="Getting Started with VTL — Vlang Science" description="Install and run your first VTL tensor and autograd program.">
+  <section class="section">
+    <div class="container">
+      <div class="card">
+        <span class="eyebrow">VTL Guide</span>
+        <h1>Getting Started with VTL</h1>
+        <p>Install VTL via VPM and explore the full API reference.</p>
+        <CodeBlock title="Install VTL" lang="sh" code={PROJECTS.vtl.installCmd} />
+        <div style="margin-top:1rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+          <a class="btn btn-vtl" href={PROJECTS.vtl.sitePath}>Back to VTL Overview</a>
+          <a class="btn" href={PROJECTS.vtl.apiPath}>VTL API Docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

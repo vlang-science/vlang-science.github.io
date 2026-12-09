@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout site repository
+        uses: actions/checkout@v4
+        with:
+          path: site
+
+      - name: Checkout vsl (main)
+        uses: actions/checkout@v4
+        with:
+          repository: vlang-science/vsl
+          ref: main
+          path: sources/vsl
+
+      - name: Checkout vtl (main)
+        uses: actions/checkout@v4
+        with:
+          repository: vlang-science/vtl
+          ref: main
+          path: sources/vtl
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install npm dependencies
+        working-directory: site
+        run: npm ci
+
+      - name: Setup V
+        uses: vlang/setup-v@663cc08827d1fc0532ee755b4dedbb183c11d06a
+        with:
+          version: 7f5b9a3ddedafcfa86a88a4697c12c10e5901168
+
+      - name: Ensure V markdown module is installed
+        run: v install markdown
+
+      - name: Build static site
+        working-directory: site
+        run: npm run build:site
+
+      - name: Build v doc API references
+        working-directory: site
+        env:
+          VSL_DIR: ${{ github.workspace }}/sources/vsl
+          VTL_DIR: ${{ github.workspace }}/sources/vtl
+          VDOC_DIRECT: '1'
+        run: npm run build:api
+
+      - name: Verify links and assets
+        working-directory: site
+        run: npm run check:links
+
+      - name: Install Playwright Chromium
+        working-directory: site
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify rendered pages in headless Chromium
+        working-directory: site
+        run: npm run check:browser -- --screenshot-dir "${{ runner.temp }}/screenshots"
+
+      - name: Upload verification screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: ignore

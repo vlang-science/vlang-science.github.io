@@ -1,0 +1,63 @@
+---
+import { Code } from 'astro:components';
+
+interface Props {
+  code: string;
+  lang?: 'v' | 'sh' | 'bash' | 'text';
+  title?: string;
+}
+
+const { code, lang = 'v', title } = Astro.props;
+const trimmed = code.trim();
+---
+
+<div class="code-panel">
+  {
+    title && (
+      <div class="code-panel-header">
+        <span class="mono">{title}</span>
+        <span class="code-lang mono">{lang}</span>
+      </div>
+    )
+  }
+  <div class="code-panel-body">
+    <Code code={trimmed} lang={lang} theme="github-light" />
+  </div>
+</div>
+
+<style>
+  .code-panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    max-width: 100%;
+  }
+
+  .code-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.9rem;
+    background-color: var(--bg-muted);
+    border-bottom: 1px solid var(--border-hairline);
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+  }
+
+  .code-lang {
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .code-panel-body :global(pre) {
+    margin: 0;
+    padding: 1rem;
+    overflow-x: auto;
+    max-width: 100%;
+    background-color: var(--bg-surface) !important;
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+</style>

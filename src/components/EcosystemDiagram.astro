@@ -1,0 +1,138 @@
+---
+import { PROJECTS } from '../data/ecosystem';
+---
+
+<div class="diagram-card card">
+  <div class="diagram-header">
+    <span class="eyebrow">Layered Stack</span>
+    <h3>From High-Level Tensors to Hardware Kernels</h3>
+  </div>
+
+  <div class="stack-layers">
+    <div class="stack-layer layer-vtl">
+      <div class="layer-brand">
+        <img src={PROJECTS.vtl.logo} width="32" height="32" alt={PROJECTS.vtl.logoAlt} />
+        <div>
+          <strong>VTL {PROJECTS.vtl.version}</strong>
+          <span>N-D Tensors · Autograd · Neural Networks · Array API</span>
+        </div>
+      </div>
+      <a href={PROJECTS.vtl.sitePath} class="layer-link mono">/vtl/</a>
+    </div>
+
+    <div class="stack-connector" aria-hidden="true">
+      <span class="mono">calls VSL LA · FFT · Compute · Stats</span>
+    </div>
+
+    <div class="stack-layer layer-vsl">
+      <div class="layer-brand">
+        <img src={PROJECTS.vsl.logo} width="32" height="32" alt={PROJECTS.vsl.logoAlt} />
+        <div>
+          <strong>VSL {PROJECTS.vsl.version}</strong>
+          <span>BLAS/LAPACK · PocketFFT · Special Functions · Classical ML</span>
+        </div>
+      </div>
+      <a href={PROJECTS.vsl.sitePath} class="layer-link mono">/vsl/</a>
+    </div>
+
+    <div class="stack-connector" aria-hidden="true">
+      <span class="mono">dispatches to pure V or native accelerators</span>
+    </div>
+
+    <div class="backends-row">
+      <span class="backend-pill mono">Pure V</span>
+      <span class="backend-pill mono">AVX2 + FMA</span>
+      <span class="backend-pill mono">OpenBLAS / LAPACK</span>
+      <span class="backend-pill mono">OpenCL / VCL</span>
+      <span class="backend-pill mono">CUDA</span>
+      <span class="backend-pill mono">Vulkan</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .diagram-header h3 {
+    margin-bottom: 1.25rem;
+  }
+
+  .stack-layers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .stack-layer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-canvas);
+  }
+
+  .layer-vtl {
+    border-left: 4px solid var(--accent-vtl);
+  }
+
+  .layer-vsl {
+    border-left: 4px solid var(--accent-vsl);
+  }
+
+  .layer-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+
+  .layer-brand img {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+  }
+
+  .layer-brand strong {
+    display: block;
+    font-size: 1rem;
+    color: var(--ink-primary);
+  }
+
+  .layer-brand span {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+  }
+
+  .layer-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .stack-connector {
+    padding-left: 1.25rem;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    border-left: 2px dashed var(--border-strong);
+    margin-left: 1.25rem;
+  }
+
+  .backends-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+  }
+
+  .backend-pill {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-muted);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-primary);
+  }
+</style>
