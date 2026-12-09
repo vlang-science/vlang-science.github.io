@@ -83,14 +83,42 @@ function setupMobileToggle() {
 }
 
 function setupDarkMode() {
-	const html = document.querySelector('html');
+	const html = document.documentElement;
 	const darkModeToggle = document.getElementById('dark-mode-toggle');
-	darkModeToggle.addEventListener('click', () => {
-		html.classList.toggle('dark');
-		const isDarkModeEnabled = html.classList.contains('dark');
-		localStorage.setItem('dark-mode', isDarkModeEnabled);
-		darkModeToggle.setAttribute('aria-checked', isDarkModeEnabled);
-	});
+	const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+	const syncFromSystem = () => {
+		let saved = 'system';
+		try {
+			saved = localStorage.getItem('vlang-science-theme') || 'system';
+		} catch (_) {}
+		if (saved === 'system') {
+			const isDark = mediaQuery.matches;
+			html.classList.toggle('dark', isDark);
+			html.dataset.theme = isDark ? 'dark' : 'light';
+			html.style.colorScheme = isDark ? 'dark' : 'light';
+			if (darkModeToggle) darkModeToggle.setAttribute('aria-checked', String(isDark));
+		}
+	};
+
+	if (darkModeToggle) {
+		darkModeToggle.setAttribute('aria-checked', String(html.classList.contains('dark')));
+		darkModeToggle.addEventListener('click', () => {
+			html.classList.toggle('dark');
+			const isDarkModeEnabled = html.classList.contains('dark');
+			const nextTheme = isDarkModeEnabled ? 'dark' : 'light';
+			html.dataset.theme = nextTheme;
+			html.dataset.themeMode = nextTheme;
+			html.style.colorScheme = nextTheme;
+			try {
+				localStorage.setItem('dark-mode', String(isDarkModeEnabled));
+				localStorage.setItem('vlang-science-theme', nextTheme);
+			} catch (_) {}
+			darkModeToggle.setAttribute('aria-checked', String(isDarkModeEnabled));
+		});
+	}
+
+	mediaQuery.addEventListener('change', syncFromSystem);
 }
 
 function setupSearch() {

@@ -19,6 +19,30 @@ const ogImage = new URL('/assets/brand/vlang-science-logo.png', ECOSYSTEM.siteUr
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      (function () {
+        var key = 'vlang-science-theme';
+        var mode = 'system';
+        try {
+          var saved = localStorage.getItem(key);
+          if (saved === 'system' || saved === 'light' || saved === 'dark') {
+            mode = saved;
+          } else {
+            var legacy = localStorage.getItem('dark-mode');
+            if (legacy === 'true') mode = 'dark';
+            else if (legacy === 'false') mode = 'light';
+          }
+        } catch (e) {}
+        var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var resolved = dark ? 'dark' : 'light';
+        var root = document.documentElement;
+        root.dataset.theme = resolved;
+        root.dataset.themeMode = mode;
+        root.style.colorScheme = resolved;
+        if (dark) root.classList.add('dark');
+      })();
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />

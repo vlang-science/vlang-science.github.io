@@ -5,30 +5,30 @@
     role="img"
     aria-label="Training loss decreasing across 40 epochs with Adam optimizer in VTL"
   >
-    <rect x="0" y="0" width="460" height="250" fill="#FFFFFF" rx="8" />
+    <rect x="0" y="0" width="460" height="250" fill="var(--bg-surface)" rx="8" />
 
     <!-- Coordinate grid -->
-    <g stroke="#E2E8F0" stroke-width="1">
+    <g stroke="var(--border-hairline)" stroke-width="1">
       <path d="M56 24 V204 M119 24 V204 M182 24 V204 M245 24 V204 M308 24 V204 M371 24 V204 M434 24 V204" />
       <path d="M56 44 H434 M56 84 H434 M56 124 H434 M56 164 H434" />
     </g>
 
     <!-- Axes -->
-    <g stroke="#475569" stroke-width="1.5" fill="none">
+    <g stroke="var(--ink-secondary)" stroke-width="1.5" fill="none">
       <path d="M56 24 V204 H434" />
     </g>
 
     <!-- Shaded area under loss curve -->
     <path
       d="M60 44 C112 108, 168 150, 238 176 C302 196, 366 199, 430 201 L430 204 L60 204 Z"
-      fill="rgba(109, 78, 199, 0.08)"
+      fill="var(--accent-vtl-soft)"
     />
 
     <!-- Validation curve (VSL Teal dashed) -->
     <path
       d="M60 54 C118 118, 174 156, 240 180 C306 198, 368 200, 430 202"
       fill="none"
-      stroke="#0D9488"
+      stroke="var(--accent-vsl)"
       stroke-width="2"
       stroke-dasharray="5 4"
       stroke-linecap="round"
@@ -38,13 +38,13 @@
     <path
       d="M60 44 C112 108, 168 150, 238 176 C302 196, 366 199, 430 201"
       fill="none"
-      stroke="#6D4EC7"
+      stroke="var(--accent-vtl)"
       stroke-width="3"
       stroke-linecap="round"
     />
 
     <!-- Checkpoints -->
-    <g fill="#E45C3E" stroke="#FFFFFF" stroke-width="1.5">
+    <g fill="var(--accent-coral)" stroke="var(--bg-surface)" stroke-width="1.5">
       <circle cx="60" cy="44" r="4" />
       <circle cx="152" cy="134" r="4" />
       <circle cx="245" cy="178" r="4" />
@@ -53,7 +53,7 @@
     </g>
 
     <!-- Axis Labels -->
-    <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#475569">
+    <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--ink-secondary)">
       <text x="16" y="48">2.40</text>
       <text x="16" y="128">1.20</text>
       <text x="16" y="206">0.15</text>
@@ -64,13 +64,13 @@
 
     <!-- Legend pill -->
     <g transform="translate(248, 16)">
-      <rect x="0" y="0" width="182" height="24" rx="4" fill="#F8FAFC" stroke="#E2E8F0" />
-      <line x1="10" y1="12" x2="26" y2="12" stroke="#6D4EC7" stroke-width="2.6" />
-      <text x="31" y="16" font-family="IBM Plex Mono, monospace" font-size="10" fill="#0F172A">train</text>
-      <line x1="76" y1="12" x2="94" y2="12" stroke="#0D9488" stroke-width="2.2" stroke-dasharray="4 3" />
-      <text x="99" y="16" font-family="IBM Plex Mono, monospace" font-size="10" fill="#0F172A">eval</text>
-      <circle cx="142" cy="12" r="3" fill="#E45C3E" />
-      <text x="150" y="16" font-family="IBM Plex Mono, monospace" font-size="10" fill="#0F172A">ckpt</text>
+      <rect x="0" y="0" width="182" height="24" rx="4" fill="var(--bg-canvas)" stroke="var(--border-hairline)" />
+      <line x1="10" y1="12" x2="26" y2="12" stroke="var(--accent-vtl)" stroke-width="2.6" />
+      <text x="31" y="16" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-primary)">train</text>
+      <line x1="76" y1="12" x2="94" y2="12" stroke="var(--accent-vsl)" stroke-width="2.2" stroke-dasharray="4 3" />
+      <text x="99" y="16" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-primary)">eval</text>
+      <circle cx="142" cy="12" r="3" fill="var(--accent-coral)" />
+      <text x="150" y="16" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-primary)">ckpt</text>
     </g>
   </svg>
   <figcaption class="figure-caption mono">

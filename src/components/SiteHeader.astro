@@ -1,5 +1,6 @@
 ---
 import { ECOSYSTEM, NAV_ITEMS } from '../data/ecosystem';
+import ThemeToggle from './ThemeToggle.astro';
 
 const currentPath = Astro.url.pathname;
 
@@ -39,20 +40,23 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
       }
     </nav>
 
-    <button
-      id="mobile-menu-btn"
-      type="button"
-      class="mobile-menu-btn"
-      aria-expanded="false"
-      aria-controls="mobile-nav-drawer"
-      aria-label="Toggle navigation menu"
-    >
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <line x1="3" y1="6" x2="21" y2="6" />
-        <line x1="3" y1="12" x2="21" y2="12" />
-        <line x1="3" y1="18" x2="21" y2="18" />
-      </svg>
-    </button>
+    <div class="header-actions">
+      <ThemeToggle />
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        class="mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+    </div>
   </div>
 
   <nav id="mobile-nav-drawer" class="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
@@ -96,7 +100,7 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
     position: sticky;
     top: 0;
     z-index: 40;
-    background-color: rgba(255, 255, 255, 0.96);
+    background-color: var(--bg-header);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border-hairline);
   }
@@ -156,6 +160,13 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
     background-color: var(--accent-v-soft);
   }
 
+  .header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+
   .mobile-menu-btn {
     display: none;
     align-items: center;
@@ -201,7 +212,14 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
     .desktop-nav {
       display: none;
     }
-    .mobile-menu-btn {
+    .header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+
+  .mobile-menu-btn {
       display: inline-flex;
     }
   }

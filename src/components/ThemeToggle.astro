@@ -1,0 +1,166 @@
+---
+interface Props {
+  idPrefix?: string;
+}
+
+const { idPrefix = 'theme' } = Astro.props;
+---
+
+<div class="theme-switcher" role="group" aria-label="Color theme" data-theme-switcher>
+  <button
+    type="button"
+    id={`${idPrefix}-system`}
+    class="theme-btn"
+    data-theme-choice="system"
+    aria-label="Use system theme"
+    aria-pressed="false"
+    title="System theme"
+  >
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <line x1="8" y1="21" x2="16" y2="21" />
+      <line x1="12" y1="17" x2="12" y2="21" />
+    </svg>
+    <span class="sr-only">System</span>
+  </button>
+  <button
+    type="button"
+    id={`${idPrefix}-light`}
+    class="theme-btn"
+    data-theme-choice="light"
+    aria-label="Use light theme"
+    aria-pressed="false"
+    title="Light theme"
+  >
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+    <span class="sr-only">Light</span>
+  </button>
+  <button
+    type="button"
+    id={`${idPrefix}-dark`}
+    class="theme-btn"
+    data-theme-choice="dark"
+    aria-label="Use dark theme"
+    aria-pressed="false"
+    title="Dark theme"
+  >
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+    <span class="sr-only">Dark</span>
+  </button>
+</div>
+
+<script>
+  const THEME_KEY = 'vlang-science-theme';
+  const VDOC_KEY = 'dark-mode';
+  const VALID_MODES = new Set(['system', 'light', 'dark']);
+  const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function getSavedMode(): string {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved && VALID_MODES.has(saved)) return saved;
+      const legacy = localStorage.getItem(VDOC_KEY);
+      if (legacy === 'true') return 'dark';
+      if (legacy === 'false') return 'light';
+    } catch {
+      // Ignore storage access errors in restricted contexts.
+    }
+    return 'system';
+  }
+
+  function resolveTheme(mode: string): 'light' | 'dark' {
+    if (mode === 'light' || mode === 'dark') return mode;
+    return mediaQuery.matches ? 'dark' : 'light';
+  }
+
+  function syncButtons(mode: string) {
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]').forEach((btn) => {
+      const active = btn.dataset.themeChoice === mode;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('is-active', active);
+    });
+  }
+
+  function applyTheme(mode: string, persist: boolean) {
+    const normalized = VALID_MODES.has(mode) ? mode : 'system';
+    const resolved = resolveTheme(normalized);
+    const root = document.documentElement;
+    root.dataset.theme = resolved;
+    root.dataset.themeMode = normalized;
+    root.style.colorScheme = resolved;
+    root.classList.toggle('dark', resolved === 'dark');
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, normalized);
+        if (normalized === 'system') {
+          localStorage.removeItem(VDOC_KEY);
+        } else {
+          localStorage.setItem(VDOC_KEY, String(resolved === 'dark'));
+        }
+      } catch {
+        // Ignore storage write errors.
+      }
+    }
+    syncButtons(normalized);
+  }
+
+  const initialMode = getSavedMode();
+  applyTheme(initialMode, false);
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]').forEach((btn) => {
+    if (btn.dataset.themeBound === '1') return;
+    btn.dataset.themeBound = '1';
+    btn.addEventListener('click', () => {
+      applyTheme(btn.dataset.themeChoice || 'system', true);
+    });
+  });
+
+  mediaQuery.addEventListener('change', () => {
+    if (getSavedMode() === 'system') {
+      applyTheme('system', false);
+    }
+  });
+</script>
+
+<style>
+  .theme-switcher {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    gap: 2px;
+    border-radius: 9999px;
+    background-color: var(--bg-muted);
+    border: 1px solid var(--border-hairline);
+    flex-shrink: 0;
+  }
+
+  .theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .theme-btn:hover {
+    color: var(--ink-primary);
+  }
+
+  .theme-btn.is-active {
+    background-color: var(--bg-surface);
+    color: var(--accent-v);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  }
+</style>

@@ -1,8 +1,10 @@
 :root {
   --bg-canvas: #f8fafc;
   --bg-surface: #ffffff;
+  --bg-header: rgba(255, 255, 255, 0.95);
   --bg-muted: #f1f5f9;
   --bg-subtle: #e8eef5;
+  --grid-line: rgba(226, 232, 240, 0.45);
   --border-hairline: #e2e8f0;
   --border-strong: #cbd5e1;
 
@@ -22,6 +24,13 @@
   --accent-coral: #e45c3e;
   --accent-coral-soft: rgba(228, 92, 62, 0.09);
 
+  --btn-primary-bg: #2b5b99;
+  --btn-primary-hover: #21497b;
+  --btn-vsl-bg: #0d9488;
+  --btn-vsl-hover: #0f766e;
+  --btn-vtl-bg: #6d4ec7;
+  --btn-vtl-hover: #583ca8;
+
   --status-yes-bg: rgba(13, 148, 136, 0.11);
   --status-yes-ink: #0f766e;
   --status-part-bg: rgba(217, 119, 6, 0.12);
@@ -36,6 +45,52 @@
   --radius-md: 10px;
   --radius-lg: 14px;
   --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.03);
+}
+
+html[data-theme='dark'] {
+  --bg-canvas: #0b111a;
+  --bg-surface: #121a26;
+  --bg-header: rgba(11, 17, 26, 0.92);
+  --bg-muted: #182334;
+  --bg-subtle: #1f2d42;
+  --grid-line: rgba(51, 72, 101, 0.28);
+  --border-hairline: #233247;
+  --border-strong: #334865;
+
+  --ink-primary: #eef4fb;
+  --ink-secondary: #b4c4d8;
+  --ink-muted: #8499b5;
+
+  --accent-v: #6da3e6;
+  --accent-v-hover: #8bb8f0;
+  --accent-v-soft: rgba(109, 163, 230, 0.15);
+  --accent-vsl: #36c9b8;
+  --accent-vsl-hover: #5ce0d0;
+  --accent-vsl-soft: rgba(54, 201, 184, 0.15);
+  --accent-vtl: #a78bfa;
+  --accent-vtl-hover: #c0abff;
+  --accent-vtl-soft: rgba(167, 139, 250, 0.16);
+  --accent-coral: #ff8a6b;
+  --accent-coral-soft: rgba(255, 138, 107, 0.16);
+
+  --btn-primary-bg: #2f69b2;
+  --btn-primary-hover: #3b79c7;
+  --btn-vsl-bg: #0f8b80;
+  --btn-vsl-hover: #13a093;
+  --btn-vtl-bg: #6a4bc6;
+  --btn-vtl-hover: #7c5cd8;
+
+  --status-yes-bg: rgba(54, 201, 184, 0.16);
+  --status-yes-ink: #5ce0d0;
+  --status-part-bg: rgba(245, 158, 11, 0.18);
+  --status-part-ink: #fbbf24;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.34), 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme='dark'] .astro-code,
+html[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
 }
 
 *,
@@ -74,8 +129,8 @@ body {
   color: var(--ink-primary);
   background-color: var(--bg-canvas);
   background-image:
-    linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 32px 32px;
   overflow-x: hidden;
 }
@@ -287,38 +342,38 @@ pre code {
 }
 
 .btn-primary {
-  background-color: var(--accent-v);
-  border-color: var(--accent-v);
+  background-color: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
   color: #ffffff;
 }
 
 .btn-primary:hover {
-  background-color: var(--accent-v-hover);
-  border-color: var(--accent-v-hover);
+  background-color: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
   color: #ffffff;
 }
 
 .btn-vsl {
-  background-color: var(--accent-vsl);
-  border-color: var(--accent-vsl);
+  background-color: var(--btn-vsl-bg);
+  border-color: var(--btn-vsl-bg);
   color: #ffffff;
 }
 
 .btn-vsl:hover {
-  background-color: var(--accent-vsl-hover);
-  border-color: var(--accent-vsl-hover);
+  background-color: var(--btn-vsl-hover);
+  border-color: var(--btn-vsl-hover);
   color: #ffffff;
 }
 
 .btn-vtl {
-  background-color: var(--accent-vtl);
-  border-color: var(--accent-vtl);
+  background-color: var(--btn-vtl-bg);
+  border-color: var(--btn-vtl-bg);
   color: #ffffff;
 }
 
 .btn-vtl:hover {
-  background-color: var(--accent-vtl-hover);
-  border-color: var(--accent-vtl-hover);
+  background-color: var(--btn-vtl-hover);
+  border-color: var(--btn-vtl-hover);
   color: #ffffff;
 }
 
