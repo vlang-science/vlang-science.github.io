@@ -1,0 +1,120 @@
+---
+import CodeBlock from './CodeBlock.astro';
+import type { CodeExample } from '../data/vsl';
+
+interface Props {
+  examples: CodeExample[];
+  accent: 'vsl' | 'vtl';
+}
+
+const { examples, accent } = Astro.props;
+---
+
+<div class:list={['example-tabs', `accent-${accent}`]} data-example-tabs>
+  <div class="example-tablist" role="tablist" aria-label="Code examples">
+    {
+      examples.map((ex, idx) => (
+        <button
+          type="button"
+          role="tab"
+          class:list={['ex-tab-btn', { active: idx === 0 }]}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-ex-target={ex.id}
+        >
+          {ex.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="example-panels">
+    {
+      examples.map((ex, idx) => (
+        <div
+          class:list={['ex-panel', { active: idx === 0 }]}
+          role="tabpanel"
+          data-ex-panel={ex.id}
+          hidden={idx !== 0}
+        >
+          <p class="ex-desc">{ex.description}</p>
+          <CodeBlock title={ex.title} lang="v" code={ex.code} />
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-example-tabs]').forEach((root) => {
+    if (root.dataset.exBound === '1') return;
+    root.dataset.exBound = '1';
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-ex-target]');
+    const panels = root.querySelectorAll<HTMLElement>('[data-ex-panel]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-ex-target');
+        buttons.forEach((b) => {
+          const isMatch = b === btn;
+          b.classList.toggle('active', isMatch);
+          b.setAttribute('aria-selected', String(isMatch));
+        });
+        panels.forEach((panel) => {
+          const isMatch = panel.getAttribute('data-ex-panel') === target;
+          panel.classList.toggle('active', isMatch);
+          panel.hidden = !isMatch;
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .example-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .example-tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .ex-tab-btn {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.42rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-surface);
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ex-tab-btn:hover {
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+  }
+
+  .accent-vsl .ex-tab-btn.active {
+    background-color: var(--accent-vsl-soft);
+    border-color: var(--accent-vsl);
+    color: var(--accent-vsl-hover);
+  }
+
+  .accent-vtl .ex-tab-btn.active {
+    background-color: var(--accent-vtl-soft);
+    border-color: var(--accent-vtl);
+    color: var(--accent-vtl);
+  }
+
+  .ex-desc {
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+  }
+</style>

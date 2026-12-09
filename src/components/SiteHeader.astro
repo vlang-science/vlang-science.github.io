@@ -47,7 +47,7 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
       aria-controls="mobile-nav-drawer"
       aria-label="Toggle navigation menu"
     >
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <line x1="3" y1="6" x2="21" y2="6" />
         <line x1="3" y1="12" x2="21" y2="12" />
         <line x1="3" y1="18" x2="21" y2="18" />
@@ -81,6 +81,12 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
       const expanded = btn.getAttribute('aria-expanded') === 'true';
       btn.setAttribute('aria-expanded', String(!expanded));
       drawer.hidden = expanded;
+    });
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        btn.setAttribute('aria-expanded', 'false');
+        drawer.hidden = true;
+      });
     });
   }
 </script>
@@ -177,7 +183,7 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
 
   .mobile-nav-link {
     display: block;
-    padding: 0.55rem 0.75rem;
+    padding: 0.6rem 0.75rem;
     border-radius: var(--radius-sm);
     text-decoration: none;
     color: var(--ink-primary);

@@ -1,0 +1,129 @@
+---
+import CodeBlock from './CodeBlock.astro';
+import { INSTALL_METHODS } from '../data/ecosystem';
+---
+
+<div class="install-tabs card" data-tabs-root>
+  <div class="tabs-header">
+    <div>
+      <span class="eyebrow">Quick Install</span>
+      <h3>Add VSL &amp; VTL to Your Workspace</h3>
+    </div>
+    <div class="tab-list" role="tablist" aria-label="Installation method">
+      {
+        INSTALL_METHODS.map((method, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class:list={['tab-btn', { active: idx === 0 }]}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-tab-target={method.id}
+          >
+            {method.label}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="tabs-panels">
+    {
+      INSTALL_METHODS.map((method, idx) => (
+        <div
+          class:list={['tab-panel', { active: idx === 0 }]}
+          role="tabpanel"
+          data-tab-panel={method.id}
+          hidden={idx !== 0}
+        >
+          <CodeBlock title={method.title} lang="sh" code={method.code} />
+          <p class="tab-note">{method.note}</p>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs-root]').forEach((root) => {
+    if (root.dataset.tabsBound === '1') return;
+    root.dataset.tabsBound = '1';
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-tab-target]');
+    const panels = root.querySelectorAll<HTMLElement>('[data-tab-panel]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab-target');
+        buttons.forEach((b) => {
+          const isMatch = b === btn;
+          b.classList.toggle('active', isMatch);
+          b.setAttribute('aria-selected', String(isMatch));
+        });
+        panels.forEach((panel) => {
+          const isMatch = panel.getAttribute('data-tab-panel') === target;
+          panel.classList.toggle('active', isMatch);
+          panel.hidden = !isMatch;
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .install-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .tabs-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.85rem;
+  }
+
+  .tabs-header h3 {
+    margin-bottom: 0;
+  }
+
+  .tab-list {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    background-color: var(--bg-muted);
+    padding: 0.25rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .tab-btn {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--ink-primary);
+  }
+
+  .tab-btn.active {
+    background-color: var(--bg-surface);
+    color: var(--accent-v);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+
+  .tab-note {
+    margin-top: 0.75rem;
+    margin-bottom: 0;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+</style>

@@ -1,22 +1,229 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubSiteNav from '../../components/SubSiteNav.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import { PROJECTS } from '../../data/ecosystem';
+import { VTL_SUBNAV } from '../../data/vtl';
+
+const vtl = PROJECTS.vtl;
+
+const installVtl = `# Install VTL (automatically resolves VSL dependency)
+v install vtl
+
+# Or install paired main branches from GitHub
+v install --git https://github.com/vlang-science/vsl
+v install --git https://github.com/vlang-science/vtl`;
+
+const firstTensor = `module main
+
+import vtl
+
+fn main() {
+	a := vtl.from_array([1.0, 2, 3, 4, 5, 6], [2, 3])!
+	b := a.reshape([3, 2])!
+	println(b.get([2, 1])) // 6.0
+
+	// Broadcasted arithmetic
+	bias := vtl.from_1d([10.0, 20.0])!
+	println(b.add(bias)!)
+}`;
+
+const tinySmoke = `# Build the synthetic CIFAR-10 training smoke with -prod, then run
+v -prod -o /tmp/vtl-tiny ~/.vmodules/vtl/examples/nn_cifar10_tiny_synth/main.v
+/tmp/vtl-tiny`;
+
+const deviceCheck = `module main
+
+import vtl
+
+fn main() {
+	cpu := vtl.parse_device('cpu')!
+	println('active=\${cpu.name()}, compiled=\${cpu.compiled()}')
+
+	cuda := vtl.parse_device('cuda:0')!
+	println('cuda compiled=\${cuda.compiled()}')
+}`;
+
+const scopedTesting = `cd ~/.vmodules
+systemd-run --user --scope --property=MemoryMax=4G --property=MemorySwapMax=0 \\
+  env VJOBS=2 VTL_NO_PARALLEL=1 ./vtl/bin/test`;
 ---
 
-<BaseLayout title="Getting Started with VTL — Vlang Science" description="Install and run your first VTL tensor and autograd program.">
-  <section class="section">
+<BaseLayout
+  title="Getting Started with VTL — Vlang Science"
+  description="Install VTL, build your first N-dimensional tensor, run a tiny autograd/NN training smoke, and validate device paths."
+>
+  <SubSiteNav project="vtl" links={VTL_SUBNAV} />
+
+  <section class="section guide-header">
     <div class="container">
-      <div class="card">
-        <span class="eyebrow">VTL Guide</span>
-        <h1>Getting Started with VTL</h1>
-        <p>Install VTL via VPM and explore the full API reference.</p>
-        <CodeBlock title="Install VTL" lang="sh" code={PROJECTS.vtl.installCmd} />
-        <div style="margin-top:1rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
-          <a class="btn btn-vtl" href={PROJECTS.vtl.sitePath}>Back to VTL Overview</a>
-          <a class="btn" href={PROJECTS.vtl.apiPath}>VTL API Docs</a>
+      <div class="card guide-hero">
+        <img src={vtl.logo} width="72" height="72" alt={vtl.logoAlt} />
+        <div>
+          <span class="eyebrow eyebrow-vtl">VTL {vtl.version} · Getting Started</span>
+          <h1>Install VTL &amp; Train Your First Model</h1>
+          <p>
+            Create generic N-dimensional tensors, reshape zero-copy views, run a dataset-free neural network training smoke, and inspect CPU, CUDA, and Vulkan device readiness.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container guide-steps">
+      <article class="card step-card">
+        <span class="step-num mono">Step 01</span>
+        <h2>Install VTL and VSL</h2>
+        <p>
+          VTL depends on <a href={PROJECTS.vsl.sitePath}>VSL</a> for linear algebra, FFTs, and backend compute kernels. Installing via <code>v install vtl</code> resolves both modules into <code>~/.vmodules/</code>.
+        </p>
+        <CodeBlock title="Install VTL" lang="sh" code={installVtl} />
+      </article>
+
+      <article class="card step-card">
+        <span class="step-num mono">Step 02</span>
+        <h2>Create &amp; Reshape Your First Tensor</h2>
+        <p>
+          Tensors are generic over element dtype (<code>f32</code>, <code>f64</code>, integers, <code>complex128</code>), preserve NumPy-style shapes, and share underlying storage on compatible views such as <a href="/vtl/api/vtl.html"><code>reshape</code></a>.
+        </p>
+        <CodeBlock title="first_tensor.v" lang="v" code={firstTensor} />
+      </article>
+
+      <article class="card step-card">
+        <span class="step-num mono">Step 03</span>
+        <h2>Run a Tiny Autograd &amp; NN Training Smoke</h2>
+        <p>
+          VTL ships self-contained training examples that require no external dataset download or GPU. Compile with <code>-prod</code> first so you measure realistic execution speed:
+        </p>
+        <CodeBlock title="Run nn_cifar10_tiny_synth" lang="sh" code={tinySmoke} />
+      </article>
+
+      <article class="card step-card">
+        <span class="step-num mono">Step 04</span>
+        <h2>Explicit Device Naming &amp; Memory-Safe Tests</h2>
+        <p>
+          Validate backend compilation and device ordinals explicitly with <code>vtl.parse_device</code>, and run scoped tests using VTL's memory-capped runner (<a href="https://github.com/vlang-science/vtl/blob/main/docs/DEV_LIGHTWEIGHT.md" target="_blank" rel="noopener noreferrer"><code>DEV_LIGHTWEIGHT.md</code></a>):
+        </p>
+        <div class="grid-2">
+          <CodeBlock title="device_check.v" lang="v" code={deviceCheck} />
+          <CodeBlock title="Memory-safe local test suite" lang="sh" code={scopedTesting} />
+        </div>
+      </article>
+
+      <div class="callout callout-vtl guide-next">
+        <div>
+          <h3>Continue Learning VTL</h3>
+          <p>Explore the API reference or follow the step-by-step tutorials in the repository.</p>
+        </div>
+        <div class="guide-next-links">
+          <a class="btn btn-vtl" href={vtl.apiPath}>Browse VTL API Docs</a>
+          <a class="btn" href={vtl.sitePath}>VTL Overview</a>
+          <a
+            class="btn"
+            href="https://github.com/vlang-science/vtl/blob/main/docs/TUTORIAL_FIRST_STEPS.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            First Steps Tutorial
+          </a>
+          <a
+            class="btn"
+            href="https://github.com/vlang-science/vtl/blob/main/docs/TUTORIAL_AUTOGRAD.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Autograd Tutorial
+          </a>
         </div>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .guide-header {
+    padding-top: 2.25rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .guide-hero {
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
+  }
+
+  .guide-hero img {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+  }
+
+  .guide-hero h1 {
+    margin-bottom: 0.5rem;
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+  }
+
+  .guide-hero p {
+    max-width: 65ch;
+    margin-bottom: 0;
+  }
+
+  .guide-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .step-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .step-num {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--accent-vtl);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .step-card h2 {
+    margin-bottom: 0;
+    font-size: 1.35rem;
+  }
+
+  .step-card p {
+    margin-bottom: 0.15rem;
+  }
+
+  .guide-next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .guide-next h3 {
+    margin-bottom: 0.25rem;
+  }
+
+  .guide-next p {
+    margin-bottom: 0;
+  }
+
+  .guide-next-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  @media (max-width: 640px) {
+    .guide-hero {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

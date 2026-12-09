@@ -1,22 +1,230 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubSiteNav from '../../components/SubSiteNav.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import { PROJECTS } from '../../data/ecosystem';
+import { VSL_SUBNAV } from '../../data/vsl';
+
+const vsl = PROJECTS.vsl;
+
+const installVpm = `# Recommended: install via V's built-in package manager
+v install vsl
+
+# Or install the latest main branch from GitHub
+v install --git https://github.com/vlang-science/vsl`;
+
+const dockerInstall = `git clone https://github.com/ulises-jeremias/hello-vsl
+cd hello-vsl
+# Follow the setup instructions in the template README`;
+
+const verifyProgram = `module main
+
+import vsl.la
+import vsl.stats
+
+fn main() {
+	mut m := la.Matrix.new[f64](2, 2)
+	m.set(0, 0, 4.0)
+	m.set(0, 1, 1.0)
+	m.set(1, 0, 1.0)
+	m.set(1, 1, 3.0)
+
+	samples := [1.2, 1.5, 1.7, 2.1, 2.4, 2.8, 3.0, 3.6]
+	summary := stats.summarize(samples, 1)!
+	println('m[1,1]=\${m.get(1, 1)}, mean=\${summary.mean}')
+}`;
+
+const optionalDeps = `# Debian / Ubuntu: OpenBLAS, LAPACKE, OpenMPI & HDF5
+sudo apt-get install libopenblas-dev liblapacke-dev libopenmpi-dev libhdf5-dev
+
+# macOS (Homebrew)
+brew install openblas lapack open-mpi hdf5
+
+# Compile with explicit C BLAS / LAPACK acceleration
+v -d vsl_blas_cblas -d vsl_lapack_lapacke -prod your_program.v
+
+# Compile with CUDA or Vulkan compute
+v -d cuda -prod your_program.v
+v -d vulkan -prod your_program.v`;
+
+const scopedTests = `cd ~/.vmodules
+systemd-run --user --scope --quiet \\
+  --property=MemoryMax=768M --property=MemorySwapMax=0 -- \\
+  env VJOBS=2 v test ./vsl/blas ./vsl/la ./vsl/compute
+
+# Build first, then execute in prod mode for benchmarks
+v -prod -o /tmp/vsl-bench ~/.vmodules/vsl/examples/blas_performance_comparison/main.v
+/tmp/vsl-bench`;
 ---
 
-<BaseLayout title="Getting Started with VSL — Vlang Science" description="Install and run your first VSL scientific computing program.">
-  <section class="section">
+<BaseLayout
+  title="Getting Started with VSL — Vlang Science"
+  description="Install VSL, verify your scientific computing setup, enable optional BLAS/GPU backends, and run scoped tests."
+>
+  <SubSiteNav project="vsl" links={VSL_SUBNAV} />
+
+  <section class="section guide-header">
     <div class="container">
-      <div class="card">
-        <span class="eyebrow">VSL Guide</span>
-        <h1>Getting Started with VSL</h1>
-        <p>Install VSL via VPM and explore the full API reference.</p>
-        <CodeBlock title="Install VSL" lang="sh" code={PROJECTS.vsl.installCmd} />
-        <div style="margin-top:1rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
-          <a class="btn btn-vsl" href={PROJECTS.vsl.sitePath}>Back to VSL Overview</a>
-          <a class="btn" href={PROJECTS.vsl.apiPath}>VSL API Docs</a>
+      <div class="card guide-hero">
+        <img src={vsl.logo} width="72" height="72" alt={vsl.logoAlt} />
+        <div>
+          <span class="eyebrow eyebrow-vsl">VSL {vsl.version} · Getting Started</span>
+          <h1>Install &amp; Run Your First VSL Program</h1>
+          <p>
+            Start with the zero-dependency pure-V numerical path, then opt into OpenBLAS, LAPACKE, CUDA, Vulkan, OpenCL, or MPI as your workload grows.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container guide-steps">
+      <article class="card step-card">
+        <span class="step-num mono">Step 01</span>
+        <h2>Install V and VSL</h2>
+        <p>
+          Ensure you have an up-to-date <a href="https://vlang.io" target="_blank" rel="noopener noreferrer">V compiler</a> installed, then install VSL into <code>~/.vmodules/vsl</code>.
+        </p>
+        <CodeBlock title="Install VSL" lang="sh" code={installVpm} />
+      </article>
+
+      <article class="card step-card">
+        <span class="step-num mono">Step 02</span>
+        <h2>Verify with a Pure-V Program</h2>
+        <p>
+          Save this file as <code>hello_vsl.v</code> and execute <code>v run hello_vsl.v</code>. It exercises dense matrices in <a href="/vsl/api/la.html"><code>vsl.la</code></a> and descriptive summaries in <a href="/vsl/api/stats.html"><code>vsl.stats</code></a> with no C dependencies.
+        </p>
+        <CodeBlock title="hello_vsl.v" lang="v" code={verifyProgram} />
+      </article>
+
+      <article class="card step-card">
+        <span class="step-num mono">Step 03</span>
+        <h2>Enable Optional Native &amp; GPU Backends</h2>
+        <p>
+          The pure-V path works out of the box on Linux, macOS, and Windows. When you need maximum dense GEMM throughput or GPU acceleration, install the native libraries and pass explicit build flags.
+        </p>
+        <CodeBlock title="Optional native & GPU flags" lang="sh" code={optionalDeps} />
+      </article>
+
+      <article class="card step-card">
+        <span class="step-num mono">Step 04</span>
+        <h2>Containerized Environment &amp; Scoped Testing</h2>
+        <p>
+          Prefer a preconfigured Docker workspace with OpenBLAS, LAPACK, and OpenMPI ready? Use the starter template, or run scoped module tests locally:
+        </p>
+        <div class="grid-2">
+          <CodeBlock title="Docker starter template" lang="sh" code={dockerInstall} />
+          <CodeBlock title="Scoped test & -prod benchmark pattern" lang="sh" code={scopedTests} />
+        </div>
+      </article>
+
+      <div class="callout callout-vsl guide-next">
+        <div>
+          <h3>Continue Exploring VSL</h3>
+          <p>Browse module APIs or follow the curated guides in the repository.</p>
+        </div>
+        <div class="guide-next-links">
+          <a class="btn btn-vsl" href={vsl.apiPath}>Browse VSL API Docs</a>
+          <a class="btn" href={vsl.sitePath}>VSL Overview</a>
+          <a
+            class="btn"
+            href="https://github.com/vlang-science/vsl/blob/main/docs/getting-started/04-quick-reference.md"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Quick Reference
+          </a>
+          <a class="btn" href={PROJECTS.vtl.gettingStartedPath}>Next: VTL Guide →</a>
         </div>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .guide-header {
+    padding-top: 2.25rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .guide-hero {
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
+  }
+
+  .guide-hero img {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+  }
+
+  .guide-hero h1 {
+    margin-bottom: 0.5rem;
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+  }
+
+  .guide-hero p {
+    max-width: 65ch;
+    margin-bottom: 0;
+  }
+
+  .guide-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .step-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .step-num {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--accent-vsl-hover);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .step-card h2 {
+    margin-bottom: 0;
+    font-size: 1.35rem;
+  }
+
+  .step-card p {
+    margin-bottom: 0.15rem;
+  }
+
+  .guide-next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .guide-next h3 {
+    margin-bottom: 0.25rem;
+  }
+
+  .guide-next p {
+    margin-bottom: 0;
+  }
+
+  .guide-next-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  @media (max-width: 640px) {
+    .guide-hero {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

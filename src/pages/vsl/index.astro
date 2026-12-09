@@ -1,34 +1,435 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubSiteNav from '../../components/SubSiteNav.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
+import ExampleTabs from '../../components/ExampleTabs.astro';
+import VslPlotFigure from '../../components/VslPlotFigure.astro';
 import { PROJECTS } from '../../data/ecosystem';
+import {
+  VSL_BACKENDS,
+  VSL_BENCHMARKS,
+  VSL_EXAMPLES,
+  VSL_MODULE_DOMAINS,
+  VSL_SUBNAV,
+} from '../../data/vsl';
+
+const vsl = PROJECTS.vsl;
 ---
 
-<BaseLayout title="VSL — The V Scientific Library" description={PROJECTS.vsl.tagline}>
-  <section class="section">
+<BaseLayout title="VSL — The V Scientific Library" description={vsl.tagline}>
+  <SubSiteNav project="vsl" links={VSL_SUBNAV} />
+
+  <section class="section sub-hero">
     <div class="container">
-      <div class="card" style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
-        <img src={PROJECTS.vsl.logo} width="120" height="120" alt={PROJECTS.vsl.logoAlt} />
-        <div style="flex:1;min-width:260px;">
-          <span class="badge mono">{PROJECTS.vsl.version}</span>
-          <h1>{PROJECTS.vsl.fullName}</h1>
-          <p>{PROJECTS.vsl.tagline}</p>
-          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-            <a class="btn btn-vsl" href={PROJECTS.vsl.gettingStartedPath}>Getting Started</a>
-            <a class="btn" href={PROJECTS.vsl.apiPath}>API Reference</a>
+      <div class="hero-split">
+        <div class="card hero-intro">
+          <div class="hero-id-row">
+            <img src={vsl.logo} width="96" height="96" alt={vsl.logoAlt} />
+            <div>
+              <span class="eyebrow eyebrow-vsl">Pure V · SIMD Kernels · Explicit Backends</span>
+              <h1>{vsl.fullName}</h1>
+            </div>
+          </div>
+          <p class="hero-summary">{vsl.tagline}</p>
+          <div class="hero-cta-row">
+            <a class="btn btn-vsl" href={vsl.gettingStartedPath}>Get Started</a>
+            <a class="btn" href={vsl.apiPath}>Browse API Reference</a>
+            <a class="btn" href={vsl.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+          <div class="hero-stats mono">
+            <span><strong>Core path:</strong> pure V</span>
+            <span><strong>Dispatch:</strong> AVX2+FMA · vsl.compute</span>
+            <span><strong>Downstream:</strong> <a href={PROJECTS.vtl.sitePath}>powers VTL</a></span>
           </div>
         </div>
+
+        <VslPlotFigure />
       </div>
     </div>
   </section>
 
-  <section class="section-tight">
+  <section id="quickstart" class="section-tight" aria-labelledby="vsl-examples-heading">
     <div class="container">
-      <CodeBlock
-        title="vsl_quickstart.v"
-        lang="v"
-        code={`import vsl.la\n\na := la.Matrix.from([[2.0, 1.0], [1.0, 3.0]])\nprintln(a)`}
-      />
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsl">Verified V Examples</span>
+        <h2 id="vsl-examples-heading">Scientific Computing Without Boilerplate</h2>
+        <p>
+          Install with <code>v install vsl</code> and compile straight to native binaries across linear algebra, FFTs, ODEs, statistics, and plotting.
+        </p>
+      </div>
+
+      <div class="quickstart-grid">
+        <div class="card install-mini">
+          <h3>Install VSL</h3>
+          <p>Zero C toolchain required for the default pure-V scientific path.</p>
+          <CodeBlock title="Install via VPM" lang="sh" code={`v install vsl`} />
+          <div class="mini-links">
+            <a href={vsl.gettingStartedPath}>Full installation &amp; Docker guide →</a>
+            <a href="https://github.com/vlang-science/vsl/tree/main/examples" target="_blank" rel="noopener noreferrer">
+              Explore 160+ repository examples →
+            </a>
+          </div>
+        </div>
+        <ExampleTabs examples={VSL_EXAMPLES} accent="vsl" />
+      </div>
+    </div>
+  </section>
+
+  <section id="modules" class="section-tight" aria-labelledby="vsl-modules-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsl">Module Catalog</span>
+        <h2 id="vsl-modules-heading">Focused Modules Linked Directly to <code>v doc</code></h2>
+        <p>
+          Every module below links straight to its generated API documentation under <a href={vsl.apiPath}><code>/vsl/api/</code></a>.
+        </p>
+      </div>
+
+      <div class="grid-2 domain-grid">
+        {
+          VSL_MODULE_DOMAINS.map((domain) => (
+            <article class="card domain-card">
+              <div class="domain-head">
+                <h3>{domain.title}</h3>
+                <a class="domain-doc-link mono" href={domain.docsHref} target="_blank" rel="noopener noreferrer">
+                  Guide ↗
+                </a>
+              </div>
+              <p class="domain-desc">{domain.description}</p>
+              <ul class="module-list">
+                {
+                  domain.modules.map((mod) => (
+                    <li>
+                      <a class="mod-link mono" href={mod.apiHref}>{mod.name}</a>
+                      <span class="mod-summary">{mod.summary}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="backends" class="section-tight" aria-labelledby="vsl-backends-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsl">Compute Standardization</span>
+        <h2 id="vsl-backends-heading">Explicit CPU &amp; GPU Backend Matrix</h2>
+        <p>
+          For the V ML beta, the stable integration contract is the portable scientific surface plus <a href="/vsl/api/compute.html"><code>vsl.compute</code></a>. Native BLAS, CUDA, Vulkan, and OpenCL backends are opt-in and never silently faked.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Backend</th>
+              <th>Compile Flag</th>
+              <th>Capabilities &amp; Highlights</th>
+              <th>Primary Use</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              VSL_BACKENDS.map((row) => (
+                <tr>
+                  <td>
+                    <strong>{row.backend}</strong>
+                    <div>
+                      <span class:list={['status-pill', row.status === 'default' ? 'status-yes' : 'status-part']}>
+                        {row.status === 'default' ? 'Default' : 'Opt-In'}
+                      </span>
+                    </div>
+                  </td>
+                  <td><code>{row.flag}</code></td>
+                  <td>{row.highlights}</td>
+                  <td>{row.downstreamUse}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="section-tight" aria-labelledby="vsl-bench-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsl">Performance, Measured</span>
+        <h2 id="vsl-bench-heading">Paired GEMM, SIMD &amp; GPU Pool Measurements</h2>
+        <p>
+          Sample measurements from an AMD Ryzen 9 5900X (2 threads, OpenBLAS 0.3.34 vs NumPy 2.5.3 wheel) and NVIDIA GeForce RTX 3060 (CUDA 13.5). Compile benchmarks with <code>-prod</code> first and run the resulting binary — never time <code>v run</code>.
+        </p>
+      </div>
+
+      <div class="grid-4 bench-grid">
+        {
+          VSL_BENCHMARKS.map((m) => (
+            <div class="card bench-card">
+              <div class="bench-value mono">{m.value}</div>
+              <h3>{m.title}</h3>
+              <p class="bench-comp">{m.comparison}</p>
+              <p class="bench-detail">{m.detail}</p>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="callout callout-vsl bench-note">
+        <p>
+          <strong>Methodology &amp; Full Suite:</strong> Every driver in
+          <a href={vsl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vsl/benchmarks</code></a>
+          verifies numerical agreement before timing. See
+          <a href="https://github.com/vlang-science/vsl/blob/main/benchmarks/README.md" target="_blank" rel="noopener noreferrer"><code>benchmarks/README.md</code></a>
+          for <code>run_matrix.py</code>, LAPACK vs SciPy, sparse CSR solvers, and FFT baselines.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="vsl-next-heading">
+    <div class="container">
+      <div class="card vsl-bridge-card">
+        <div>
+          <span class="eyebrow eyebrow-vsl">Roadmap &amp; Ecosystem</span>
+          <h2 id="vsl-next-heading">Building Neural Networks or Tensors?</h2>
+          <p>
+            VSL owns the low-level numerical and GPU compute kernels; <a href={PROJECTS.vtl.sitePath}><strong>VTL</strong></a> builds generic N-dimensional tensors, reverse-mode autograd, layers, losses, and optimizers directly on top of VSL.
+          </p>
+        </div>
+        <div class="bridge-actions">
+          <a class="btn btn-vtl" href={PROJECTS.vtl.sitePath}>Explore VTL</a>
+          <a class="btn" href="https://github.com/vlang-science/vsl/blob/main/docs/ML_ROADMAP.md" target="_blank" rel="noopener noreferrer">ML Roadmap</a>
+          <a class="btn" href="https://github.com/vlang-science/vsl/blob/main/docs/SCIPY_GSL_PARITY.md" target="_blank" rel="noopener noreferrer">SciPy/GSL Parity</a>
+        </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .sub-hero {
+    padding-top: 2.25rem;
+    padding-bottom: 2rem;
+  }
+
+  .hero-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .hero-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .hero-id-row {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+  }
+
+  .hero-id-row img {
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .hero-id-row h1 {
+    margin-bottom: 0;
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  }
+
+  .hero-summary {
+    font-size: 1.02rem;
+    margin-bottom: 0;
+  }
+
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.15rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .hero-stats strong {
+    color: var(--ink-primary);
+  }
+
+  .quickstart-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .install-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .install-mini h3,
+  .install-mini p {
+    margin-bottom: 0;
+  }
+
+  .mini-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .domain-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .domain-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .domain-head h3 {
+    margin-bottom: 0;
+  }
+
+  .domain-doc-link {
+    font-size: 0.78rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .domain-desc {
+    font-size: 0.92rem;
+    margin-bottom: 0;
+  }
+
+  .module-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    border-top: 1px solid var(--border-hairline);
+    padding-top: 0.75rem;
+  }
+
+  .module-list li {
+    display: grid;
+    grid-template-columns: minmax(145px, auto) minmax(0, 1fr);
+    gap: 0.35rem 0.85rem;
+    align-items: baseline;
+    font-size: 0.88rem;
+  }
+
+  .mod-link {
+    font-weight: 600;
+    color: var(--accent-vsl-hover);
+    white-space: nowrap;
+  }
+
+  .mod-summary {
+    color: var(--ink-secondary);
+  }
+
+  .bench-grid {
+    margin-bottom: 1.25rem;
+  }
+
+  .bench-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .bench-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--accent-vsl-hover);
+    line-height: 1.1;
+  }
+
+  .bench-card h3 {
+    font-size: 1rem;
+    margin-bottom: 0;
+  }
+
+  .bench-comp {
+    font-size: 0.86rem;
+    color: var(--ink-primary);
+    font-weight: 500;
+    margin-bottom: 0;
+  }
+
+  .bench-detail {
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    margin-bottom: 0;
+  }
+
+  .vsl-bridge-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .vsl-bridge-card h2 {
+    margin-bottom: 0.45rem;
+  }
+
+  .vsl-bridge-card p {
+    max-width: 60ch;
+    margin-bottom: 0;
+  }
+
+  .bridge-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  @media (max-width: 960px) {
+    .hero-split,
+    .quickstart-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hero-id-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .module-list li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -11,6 +11,7 @@ interface Props {
 
 const { title, description = ECOSYSTEM.description } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, ECOSYSTEM.siteUrl).toString();
+const ogImage = new URL('/assets/brand/vlang-science-logo.png', ECOSYSTEM.siteUrl).toString();
 ---
 
 <!doctype html>
@@ -27,9 +28,11 @@ const canonicalUrl = new URL(Astro.url.pathname, ECOSYSTEM.siteUrl).toString();
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Vlang Science" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

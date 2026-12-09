@@ -1,0 +1,150 @@
+---
+import { PROJECTS } from '../data/ecosystem';
+
+interface SubNavLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  project: 'vsl' | 'vtl';
+  links: SubNavLink[];
+}
+
+const { project, links } = Astro.props;
+const meta = PROJECTS[project];
+const sibling = project === 'vsl' ? PROJECTS.vtl : PROJECTS.vsl;
+const currentPath = Astro.url.pathname;
+---
+
+<div class:list={['subnav-bar', `subnav-${project}`]}>
+  <div class="container subnav-inner">
+    <div class="subnav-identity">
+      <a class="subnav-brand" href={meta.sitePath}>
+        <img src={meta.logo} width="26" height="26" alt={meta.logoAlt} />
+        <strong>{meta.name}</strong>
+      </a>
+      <span class:list={['badge', `badge-${project}`]}>{meta.version}</span>
+    </div>
+
+    <nav class="subnav-links" aria-label={`${meta.name} sub-navigation`}>
+      {
+        links.map((item) => {
+          const isCurrent = item.href === currentPath;
+          return (
+            <a href={item.href} class:list={['subnav-link', { current: isCurrent }]}>
+              {item.label}
+            </a>
+          );
+        })
+      }
+      <a href={sibling.sitePath} class="subnav-link subnav-sibling">
+        {sibling.name} ↗
+      </a>
+      <a
+        href={meta.repoUrl}
+        class="subnav-link"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Repo
+      </a>
+    </nav>
+  </div>
+</div>
+
+<style>
+  .subnav-bar {
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .subnav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 48px;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+  }
+
+  .subnav-identity {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+
+  .subnav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--ink-primary);
+    font-size: 0.95rem;
+  }
+
+  .subnav-brand img {
+    width: 26px;
+    height: 26px;
+    display: block;
+  }
+
+  .subnav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+
+  .subnav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .subnav-link {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    padding: 0.35rem 0.65rem;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .subnav-vsl .subnav-link:hover,
+  .subnav-vsl .subnav-link.current {
+    text-decoration: none;
+    background-color: var(--accent-vsl-soft);
+    color: var(--accent-vsl-hover);
+  }
+
+  .subnav-vtl .subnav-link:hover,
+  .subnav-vtl .subnav-link.current {
+    text-decoration: none;
+    background-color: var(--accent-vtl-soft);
+    color: var(--accent-vtl);
+  }
+
+  .subnav-sibling {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 767px) {
+    .subnav-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.45rem;
+      padding-top: 0.6rem;
+      padding-bottom: 0.55rem;
+    }
+    .subnav-links {
+      width: 100%;
+      padding-bottom: 0.1rem;
+    }
+  }
+</style>

@@ -4,54 +4,68 @@ import { PROJECTS } from '../data/ecosystem';
 
 <div class="diagram-card card">
   <div class="diagram-header">
-    <span class="eyebrow">Layered Stack</span>
+    <span class="eyebrow">Layered Architecture</span>
     <h3>From High-Level Tensors to Hardware Kernels</h3>
+    <p>
+      VTL delegates linear algebra, FFTs, reductions, and GPU dispatch down to VSL so user code stays portable and predictable.
+    </p>
   </div>
 
   <div class="stack-layers">
     <div class="stack-layer layer-vtl">
       <div class="layer-brand">
-        <img src={PROJECTS.vtl.logo} width="32" height="32" alt={PROJECTS.vtl.logoAlt} />
+        <img src={PROJECTS.vtl.logo} width="36" height="36" alt={PROJECTS.vtl.logoAlt} />
         <div>
           <strong>VTL {PROJECTS.vtl.version}</strong>
-          <span>N-D Tensors · Autograd · Neural Networks · Array API</span>
+          <span>Tensor[T] · Autograd · Sequential NN · Quantization · NPY/NPZ</span>
         </div>
       </div>
       <a href={PROJECTS.vtl.sitePath} class="layer-link mono">/vtl/</a>
     </div>
 
     <div class="stack-connector" aria-hidden="true">
-      <span class="mono">calls VSL LA · FFT · Compute · Stats</span>
+      <svg width="16" height="18" viewBox="0 0 16 18" fill="none">
+        <path d="M8 1V15M8 15L3 10M8 15L13 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span class="mono">calls vsl.la · vsl.fft · vsl.float · vsl.compute</span>
     </div>
 
     <div class="stack-layer layer-vsl">
       <div class="layer-brand">
-        <img src={PROJECTS.vsl.logo} width="32" height="32" alt={PROJECTS.vsl.logoAlt} />
+        <img src={PROJECTS.vsl.logo} width="36" height="36" alt={PROJECTS.vsl.logoAlt} />
         <div>
           <strong>VSL {PROJECTS.vsl.version}</strong>
-          <span>BLAS/LAPACK · PocketFFT · Special Functions · Classical ML</span>
+          <span>BLAS/LAPACK · PocketFFT · Special Functions · ODEs · Classical ML</span>
         </div>
       </div>
       <a href={PROJECTS.vsl.sitePath} class="layer-link mono">/vsl/</a>
     </div>
 
     <div class="stack-connector" aria-hidden="true">
-      <span class="mono">dispatches to pure V or native accelerators</span>
+      <svg width="16" height="18" viewBox="0 0 16 18" fill="none">
+        <path d="M8 1V15M8 15L3 10M8 15L13 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span class="mono">explicit compile-time &amp; runtime backend dispatch</span>
     </div>
 
-    <div class="backends-row">
-      <span class="backend-pill mono">Pure V</span>
+    <div class="backends-grid" aria-label="Supported execution backends">
+      <span class="backend-pill backend-default mono">Pure V</span>
       <span class="backend-pill mono">AVX2 + FMA</span>
-      <span class="backend-pill mono">OpenBLAS / LAPACK</span>
+      <span class="backend-pill mono">OpenBLAS / LAPACKE</span>
+      <span class="backend-pill mono">CUDA / cuBLAS</span>
+      <span class="backend-pill mono">Vulkan Compute</span>
       <span class="backend-pill mono">OpenCL / VCL</span>
-      <span class="backend-pill mono">CUDA</span>
-      <span class="backend-pill mono">Vulkan</span>
     </div>
   </div>
 </div>
 
 <style>
   .diagram-header h3 {
+    margin-bottom: 0.4rem;
+  }
+
+  .diagram-header p {
+    font-size: 0.92rem;
     margin-bottom: 1.25rem;
   }
 
@@ -66,7 +80,7 @@ import { PROJECTS } from '../data/ecosystem';
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 1rem 1.15rem;
+    padding: 0.95rem 1.1rem;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border-hairline);
     background-color: var(--bg-canvas);
@@ -89,50 +103,62 @@ import { PROJECTS } from '../data/ecosystem';
 
   .layer-brand img {
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
   }
 
   .layer-brand strong {
     display: block;
-    font-size: 1rem;
+    font-size: 0.98rem;
     color: var(--ink-primary);
   }
 
   .layer-brand span {
     display: block;
-    font-size: 0.875rem;
+    font-size: 0.85rem;
     color: var(--ink-secondary);
   }
 
   .layer-link {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 600;
     flex-shrink: 0;
+    padding: 0.25rem 0.55rem;
+    border-radius: 4px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
   }
 
   .stack-connector {
-    padding-left: 1.25rem;
-    font-size: 0.78rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.15rem 0.75rem;
+    margin-left: 1.15rem;
+    font-size: 0.76rem;
     color: var(--ink-muted);
-    border-left: 2px dashed var(--border-strong);
-    margin-left: 1.25rem;
   }
 
-  .backends-row {
+  .backends-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    padding-top: 0.25rem;
+    gap: 0.45rem;
+    padding-top: 0.2rem;
   }
 
   .backend-pill {
-    font-size: 0.8rem;
+    font-size: 0.77rem;
     font-weight: 600;
-    padding: 0.35rem 0.7rem;
+    padding: 0.32rem 0.65rem;
     border-radius: var(--radius-sm);
     background-color: var(--bg-muted);
     border: 1px solid var(--border-hairline);
     color: var(--ink-primary);
+  }
+
+  .backend-default {
+    background-color: var(--accent-v-soft);
+    border-color: rgba(43, 91, 153, 0.22);
+    color: var(--accent-v);
   }
 </style>
