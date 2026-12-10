@@ -26,6 +26,41 @@ export interface ProjectMeta {
   highlights: string[];
 }
 
+export interface StagedProjectMeta {
+  id: 'vql' | 'vpqc';
+  name: string;
+  fullName: string;
+  version: string;
+  statusBadge: string;
+  ciStatus: string;
+  tagline: string;
+  summary: string;
+  sitePath: string;
+  repoUrl: string;
+  releasesUrl: string;
+  installGitCmd: string;
+  apiNote: string;
+  dependencies: string;
+  highlights: string[];
+}
+
+export interface ComputeBackendMaturity {
+  backend: string;
+  flags: string;
+  maturity: 'stable' | 'beta' | 'experimental' | 'planned';
+  maturityLabel: string;
+  verificationStatus: string;
+  fallbackContract: string;
+}
+
+export interface AdrSummary {
+  id: string;
+  title: string;
+  status: 'Accepted' | 'Proposed';
+  scope: string;
+  summary: string;
+}
+
 export interface RoadmapProject {
   number: string;
   title: string;
@@ -63,7 +98,7 @@ export const ECOSYSTEM = {
   codeOfConductUrl: 'https://github.com/vlang-science/.github/blob/main/CODE_OF_CONDUCT.md',
   assetsUrl: 'https://github.com/vlang-science/.github/blob/main/ASSETS.md',
   description:
-    'Open-source scientific computing, numerical linear algebra, and tensor machine learning libraries built in the V programming language.',
+    'Open-source scientific computing (VSL), tensor machine learning (VTL), quantum simulation & QEC (VQL), and isolated post-quantum cryptography (VPQC) built in the V programming language.',
   logo: '/assets/brand/vlang-science-logo.svg',
   logoAlt: 'Vlang Science official Veasel and orbital vector logo',
 } as const;
@@ -71,9 +106,11 @@ export const ECOSYSTEM = {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'VSL', href: '/vsl/', matchPrefix: '/vsl/' },
   { label: 'VTL', href: '/vtl/', matchPrefix: '/vtl/' },
+  { label: 'VQL', href: '/vql/', matchPrefix: '/vql/' },
+  { label: 'VPQC', href: '/vpqc/', matchPrefix: '/vpqc/' },
+  { label: 'Architecture', href: '/architecture/', matchPrefix: '/architecture/' },
   { label: 'VSL API', href: '/vsl/api/' },
   { label: 'VTL API', href: '/vtl/api/' },
-  { label: 'Roadmap', href: '/#roadmap' },
   { label: 'GitHub', href: ECOSYSTEM.githubOrgUrl, external: true },
 ];
 
@@ -132,6 +169,157 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
   },
 };
 
+export const STAGED_PROJECTS: Record<'vql' | 'vpqc', StagedProjectMeta> = {
+  vql: {
+    id: 'vql',
+    name: 'VQL',
+    fullName: 'The V Quantum Library',
+    version: 'v0.1.0',
+    statusBadge: 'v0.1.0',
+    ciStatus: 'VQL Continuous Integration · V Lint',
+    tagline:
+      'Pure-V quantum circuits, state-vector, density-matrix, and Clifford stabilizer simulation, QIS metrics, and QEC decoders with pre-execution OOM admission control.',
+    summary:
+      'Zero-dependency Pure-V quantum computing, simulation, quantum information science (QIS), and error correction (QEC) built on canonical little-endian (q0 = LSB) qubit ordering and checked memory budgets.',
+    sitePath: '/vql/',
+    repoUrl: 'https://github.com/vlang-science/vql',
+    releasesUrl: 'https://github.com/vlang-science/vql/releases/tag/v0.1.0',
+    installGitCmd: 'v install --git https://github.com/vlang-science/vql',
+    apiNote: 'Run `v doc -m vql` locally (portal API docs coming soon)',
+    dependencies: 'dependencies: [] (Pure-V core; zero external runtime)',
+    highlights: [
+      'Checked 16 * 2^n state-vector & 16 * 4^n density-matrix OOM admission control',
+      'Canonical little-endian (q0 = LSB) ordering + O(n^2) Aaronson-Gottesman tableau',
+      'QIS fidelity/entropy/partial trace, QFT/Grover/VQE, Steane & surface-code QEC',
+    ],
+  },
+  vpqc: {
+    id: 'vpqc',
+    name: 'VPQC',
+    fullName: 'The V Post-Quantum Cryptography Library',
+    version: 'v0.1.0',
+    statusBadge: 'v0.1.0',
+    ciStatus: 'VPQC Continuous Integration · V Lint',
+    tagline:
+      'Pure-V NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), hybrid X25519+ML-KEM-768, constant-time zeroization, and NIST IR 8547 migration tooling with zero VSL/VTL/VQL dependencies.',
+    summary:
+      'Minimal-TCB post-quantum cryptography isolated from numerical and GPU stacks (dependencies: []), using V stdlib crypto primitives and capability-gating FIPS 205 SLH-DSA behind OpenSSL 3.5+ FFI.',
+    sitePath: '/vpqc/',
+    repoUrl: 'https://github.com/vlang-science/vpqc',
+    releasesUrl: 'https://github.com/vlang-science/vpqc/releases/tag/v0.1.0',
+    installGitCmd: 'v install --git https://github.com/vlang-science/vpqc',
+    apiNote: 'Run `v doc -m vpqc` locally (portal API docs coming soon)',
+    dependencies: 'dependencies: [] (ZERO dependency on VSL, VTL, or VQL)',
+    highlights: [
+      'Zero dependency on VSL, VTL, or VQL — relies strictly on V stdlib & Pure V',
+      'Pure-V FIPS 203 ML-KEM-512/768/1024 with constant-time implicit rejection',
+      'FIPS 204 ML-DSA wrapper, X25519+ML-KEM-768 hybrid & gated OpenSSL 3.5+ SLH-DSA',
+    ],
+  },
+};
+
+export const COMPUTE_MATURITY_MATRIX: ComputeBackendMaturity[] = [
+  {
+    backend: 'Pure-V CPU (vsl.blas, vsl.compute, vtl)',
+    flags: 'Default (no flags)',
+    maturity: 'stable',
+    maturityLabel: 'Stable (Beta API)',
+    verificationStatus: 'Verified on Linux, macOS, Windows CI and local Ryzen 9 5900X',
+    fallbackContract: 'Always available; canonical numerical reference path.',
+  },
+  {
+    backend: 'x86_64 AVX2 + FMA (vsl.blas, vsl.float)',
+    flags: 'Default + CPUID dispatch',
+    maturity: 'stable',
+    maturityLabel: 'Stable',
+    verificationStatus: 'Verified CPUID (avx2, fma) and x86_64 CI targets',
+    fallbackContract: 'Automatic Pure-V fallback when CPUID lacks AVX2/FMA or under TCC.',
+  },
+  {
+    backend: 'CBLAS / OpenBLAS',
+    flags: '-d vsl_blas_cblas / -d vsl_blas_generic_cblas',
+    maturity: 'beta',
+    maturityLabel: 'Beta',
+    verificationStatus: 'Verified on Ubuntu/macOS CI; libcblas present locally',
+    fallbackContract: 'Explicit compile-time opt-in; no silent fallback when requested.',
+  },
+  {
+    backend: 'LAPACKE',
+    flags: '-d vsl_lapack_lapacke',
+    maturity: 'beta',
+    maturityLabel: 'Beta',
+    verificationStatus: 'Verified on Ubuntu 24.04 & macOS CI (liblapacke absent locally)',
+    fallbackContract: 'Explicit compile-time opt-in; Pure-V Jacobi runs only when flag is omitted.',
+  },
+  {
+    backend: 'CUDA / cuBLAS / cuDNN',
+    flags: '-d cuda (+ VTL_USE_CUDA=1)',
+    maturity: 'experimental',
+    maturityLabel: 'Experimental',
+    verificationStatus: 'Hardware-unverified locally (NVML mismatch); skipped on hosted CI',
+    fallbackContract: 'Explicit error when device/op unavailable; never fakes GPU execution on CPU.',
+  },
+  {
+    backend: 'Vulkan Compute',
+    flags: '-d vulkan (+ VTL_USE_VULKAN=1)',
+    maturity: 'experimental',
+    maturityLabel: 'Experimental',
+    verificationStatus: 'Hardware-unverified locally (no ICD device); CI Mesa software checks',
+    fallbackContract: 'Explicit error when Vulkan device is unavailable.',
+  },
+  {
+    backend: 'OpenCL / VCL',
+    flags: '-d vcl / -d vsl_vcl_dlopencl',
+    maturity: 'experimental',
+    maturityLabel: 'Experimental',
+    verificationStatus: 'Hardware-unverified locally (clinfo absent); CI PoCL smoke (limited ops)',
+    fallbackContract: 'Explicit error on missing OpenCL device or unimplemented VTL tensor ops.',
+  },
+  {
+    backend: 'ROCm / Metal / WebGPU',
+    flags: 'Planned (ADR-002)',
+    maturity: 'planned',
+    maturityLabel: 'Planned',
+    verificationStatus: 'Hardware-unverified / not yet implemented',
+    fallbackContract: 'Not advertised as active; downstream apps use Vulkan/MoltenVK where supported.',
+  },
+];
+
+export const ADR_SUMMARIES: AdrSummary[] = [
+  {
+    id: 'ADR-001',
+    title: 'Ecosystem DAG & Module Boundaries',
+    status: 'Accepted',
+    scope: 'VSL · VTL · VQL · VPQC',
+    summary:
+      'Establishes an acyclic dependency DAG from V stdlib: VSL, VQL core, and VPQC each declare dependencies: [], while VTL pairs with VSL. VPQC never imports VSL, VTL, or VQL.',
+  },
+  {
+    id: 'ADR-002',
+    title: 'Compute Acceleration, Maturity Tiers & Fallback',
+    status: 'Accepted',
+    scope: 'VSL · VTL · Accelerators',
+    summary:
+      'Publishes explicit maturity tiers (stable, beta, experimental, planned), marks unverified GPU paths honestly as hardware-unverified locally, and forbids silent CPU fallback when a GPU backend is requested.',
+  },
+  {
+    id: 'ADR-003',
+    title: 'VQL Quantum Simulation & QEC Architecture',
+    status: 'Accepted',
+    scope: 'VQL v0.1.0',
+    summary:
+      'Locks Pure-V zero-dependency simulation, canonical little-endian (q0 = LSB) qubit ordering, and checked i64 pre-execution OOM admission control (16 * 2^n state-vector, 16 * 4^n density-matrix).',
+  },
+  {
+    id: 'ADR-004',
+    title: 'VPQC Cryptographic Isolation & NIST PQC Compliance',
+    status: 'Accepted',
+    scope: 'VPQC v0.1.0',
+    summary:
+      'Enforces dependencies: [] minimal-TCB isolation, Pure-V FIPS 203 ML-KEM + FIPS 204 ML-DSA + X25519+ML-KEM-768, and isolates FIPS 205 SLH-DSA behind -d vpqc_slhdsa_openssl for OpenSSL 3.5+.',
+  },
+];
+
 export const INSTALL_METHODS: InstallMethod[] = [
   {
     id: 'vpm',
@@ -142,10 +330,10 @@ export const INSTALL_METHODS: InstallMethod[] = [
   },
   {
     id: 'git',
-    label: 'Git (Latest main)',
-    title: 'Install latest main from GitHub',
-    code: `v install --git https://github.com/vlang-science/vsl\nv install --git https://github.com/vlang-science/vtl`,
-    note: 'Recommended when tracking paired main-branch VSL kernels used by VTL development builds.',
+    label: 'Git (GitHub)',
+    title: 'Install directly from GitHub',
+    code: `v install --git https://github.com/vlang-science/vsl\nv install --git https://github.com/vlang-science/vtl\nv install --git https://github.com/vlang-science/vql\nv install --git https://github.com/vlang-science/vpqc`,
+    note: 'Installs VSL, VTL, VQL (v0.1.0), and VPQC (v0.1.0) directly from the official vlang-science GitHub repositories.',
   },
   {
     id: 'vpkg',

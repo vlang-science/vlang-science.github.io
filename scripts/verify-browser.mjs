@@ -33,6 +33,9 @@ const ROUTES = [
   { name: 'vsl-getting-started', path: '/vsl/getting-started/' },
   { name: 'vtl', path: '/vtl/' },
   { name: 'vtl-getting-started', path: '/vtl/getting-started/' },
+  { name: 'vql', path: '/vql/' },
+  { name: 'vpqc', path: '/vpqc/' },
+  { name: 'architecture', path: '/architecture/' },
   { name: 'vsl-api', path: '/vsl/api/' },
   { name: 'vtl-api', path: '/vtl/api/' },
 ];
