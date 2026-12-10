@@ -71,7 +71,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     id: 'vsl',
     name: 'VSL',
     fullName: 'The V Scientific Library',
-    version: 'v0.2.0-beta.3',
+    version: 'v0.2.0-beta.4',
     tagline:
       'High-performance numerical methods, BLAS/LAPACK, FFT, special functions, statistics, classical ML, and GPU compute backends in V.',
     summary:
@@ -97,7 +97,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     id: 'vtl',
     name: 'VTL',
     fullName: 'The V Tensor Library',
-    version: 'v0.2.0-beta.3',
+    version: 'v0.2.0-beta.4',
     tagline:
       'N-dimensional tensors, reverse-mode autograd, neural networks, and VSL-backed CPU, CUDA, and Vulkan compute paths.',
     summary:
