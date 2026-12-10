@@ -42,6 +42,17 @@ export interface InstallMethod {
   note: string;
 }
 
+export interface CommunityProject {
+  name: string;
+  author: string;
+  repoUrl: string;
+  tagline: string;
+  description: string;
+  uses: string[];
+  highlights: string[];
+  license: string;
+}
+
 export const ECOSYSTEM = {
   orgName: 'Vlang Science',
   siteUrl: 'https://vlang-science.github.io',
@@ -193,11 +204,29 @@ export const ROADMAP_PROJECTS: RoadmapProject[] = [
   },
 ];
 
+export const COMMUNITY_SHOWCASE: CommunityProject[] = [
+  {
+    name: 'llama.v',
+    author: 'james-yusuke',
+    repoUrl: 'https://github.com/james-yusuke/llama.v',
+    tagline: 'LLM inference CLI for GGUF models on CPU and Vulkan GPU',
+    description:
+      'Pure-V inference engine for Llama, Qwen2, Qwen3, Qwen3-MoE, and text-only Qwen3.5 (Gated DeltaNet) GGUF v3 models. Uses VTL for CPU matmul and Vulkan tensor operations alongside direct VSL Vulkan compute pipelines for packed quantized matvec shaders on Linux and Apple Silicon (MoltenVK).',
+    uses: ['vtl', 'vtl.la', 'vtl.VulkanTensor', 'vsl.vulkan'],
+    highlights: [
+      'GGUF v3 models: F32, F16, Q4_0, Q4_1, Q8_0, Q4_K, Q5_K, Q6_K',
+      'CPU & Vulkan GPU execution (Linux Vulkan and macOS Apple M4 via MoltenVK)',
+      'Outputs verified against llama.cpp (stories260K/15M/42M, SmolLM2-135M, Qwen2.5/3/3.5)',
+    ],
+    license: 'MIT',
+  },
+];
+
 export const GOVERNANCE_RULES = [
   {
     title: 'Issue-First Pull Requests',
     detail:
-      'Every PR across VSL and VTL links an active GitHub issue (Closes #n / Refs #n), enforced automatically by DangerJS.',
+      'Every PR across VSL and VTL links an active GitHub issue (Closes #n / Refs #n), enforced by DangerJS with automatic closure of newly opened unlinked PRs (exempting bots).',
   },
   {
     title: 'Public API Documentation Gate',

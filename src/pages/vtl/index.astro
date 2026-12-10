@@ -218,6 +218,18 @@ const vtl = PROJECTS.vtl;
       </div>
     </div>
   </section>
+
+  <section id="showcase" class="section-tight" aria-labelledby="vtl-showcase-heading">
+    <div class="container">
+      <div class="callout callout-vtl">
+        <h3 id="vtl-showcase-heading">Built with VTL &amp; VSL: <a href="https://github.com/james-yusuke/llama.v" target="_blank" rel="noopener noreferrer"><code>llama.v</code></a></h3>
+        <p>
+          <a href="https://github.com/james-yusuke/llama.v" target="_blank" rel="noopener noreferrer"><strong>james-yusuke/llama.v</strong></a>
+          is an MIT-licensed LLM inference CLI written in pure V that runs Llama, Qwen2, Qwen3, Qwen3-MoE, and Qwen3.5 GGUF models on both CPU (<code>vtl</code> + <code>vtl.la.matmul</code>) and Vulkan GPUs (<code>vtl.VulkanTensor</code>, <code>vtl.gemm_vulkan</code>, and custom quantized matvec shaders on <code>vsl.vulkan</code>) across Linux and Apple Silicon (MoltenVK).
+        </p>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
