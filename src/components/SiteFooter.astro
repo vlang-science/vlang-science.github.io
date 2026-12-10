@@ -10,7 +10,7 @@ import { ECOSYSTEM, PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
         <strong>{ECOSYSTEM.orgName}</strong>
       </div>
       <p class="footer-desc">
-        Open-source scientific computing (VSL), tensor ML (VTL), staged quantum simulation (VQL), and isolated post-quantum cryptography (VPQC) in V.
+        Open-source scientific computing (VSL), tensor ML (VTL), quantum simulation &amp; QEC (VQL), and isolated post-quantum cryptography (VPQC) in V.
       </p>
     </div>
 
@@ -21,8 +21,8 @@ import { ECOSYSTEM, PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
         <li><a href={PROJECTS.vsl.gettingStartedPath}>VSL Getting Started</a></li>
         <li><a href={PROJECTS.vtl.sitePath}>VTL Overview</a></li>
         <li><a href={PROJECTS.vtl.gettingStartedPath}>VTL Getting Started</a></li>
-        <li><a href={STAGED_PROJECTS.vql.sitePath}>VQL (Staged)</a></li>
-        <li><a href={STAGED_PROJECTS.vpqc.sitePath}>VPQC (Staged)</a></li>
+        <li><a href={STAGED_PROJECTS.vql.sitePath}>VQL Overview</a></li>
+        <li><a href={STAGED_PROJECTS.vpqc.sitePath}>VPQC Overview</a></li>
       </ul>
     </div>
 
@@ -43,6 +43,8 @@ import { ECOSYSTEM, PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
         <li><a href={ECOSYSTEM.githubOrgUrl} target="_blank" rel="noopener noreferrer">GitHub Organization</a></li>
         <li><a href={PROJECTS.vsl.repoUrl} target="_blank" rel="noopener noreferrer">vlang-science/vsl</a></li>
         <li><a href={PROJECTS.vtl.repoUrl} target="_blank" rel="noopener noreferrer">vlang-science/vtl</a></li>
+        <li><a href={STAGED_PROJECTS.vql.repoUrl} target="_blank" rel="noopener noreferrer">vlang-science/vql</a></li>
+        <li><a href={STAGED_PROJECTS.vpqc.repoUrl} target="_blank" rel="noopener noreferrer">vlang-science/vpqc</a></li>
         <li><a href={ECOSYSTEM.dotGithubUrl} target="_blank" rel="noopener noreferrer">Org Standards (.github)</a></li>
       </ul>
     </div>
@@ -50,7 +52,7 @@ import { ECOSYSTEM, PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
 
   <div class="container footer-bottom">
     <span>MIT Licensed · Vlang Science</span>
-    <span class="mono">VSL {PROJECTS.vsl.version} · VTL {PROJECTS.vtl.version} · VQL &amp; VPQC Staged</span>
+    <span class="mono">VSL {PROJECTS.vsl.version} · VTL {PROJECTS.vtl.version} · VQL {STAGED_PROJECTS.vql.version} · VPQC {STAGED_PROJECTS.vpqc.version}</span>
   </div>
 </footer>
 

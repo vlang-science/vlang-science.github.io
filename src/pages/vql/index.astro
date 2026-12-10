@@ -12,43 +12,56 @@ const vql = STAGED_PROJECTS.vql;
 ---
 
 <BaseLayout
-  title="VQL (Staged / Pre-Release) — The V Quantum Library"
+  title="VQL — The V Quantum Library"
   description={vql.tagline}
 >
-  <section class="section staged-hero">
+  <section class="section vql-hero">
     <div class="container">
-      <div class="callout callout-vql staged-banner" role="status">
-        <div>
-          <span class="badge badge-staged">{vql.statusBadge}</span>
-          <strong>{vql.gateNote}</strong>
-        </div>
-        <p>
-          <strong>VQL</strong> is currently staged under <code>ADR-003</code>. The public GitHub repository, VPM installation (<code>v install</code>), and generated <code>v doc</code> API reference will be published only after independent Gate 2 architecture and code review sign-off.
-        </p>
-      </div>
-
       <div class="card hero-card-vql">
         <div class="hero-id-row">
           <div class="emblem-box mono" aria-hidden="true">|q⟩</div>
           <div>
             <div class="hero-badges">
               <span class="eyebrow eyebrow-vql">ADR-003 · Pure-V Quantum Computing &amp; QEC</span>
-              <span class="badge badge-staged">{vql.statusBadge}</span>
+              <span class="badge badge-vql">{vql.version}</span>
+              <span class="badge badge-v">{vql.ciStatus}</span>
             </div>
             <h1>{vql.fullName} (VQL)</h1>
           </div>
         </div>
         <p class="hero-lede">{vql.summary}</p>
         <div class="hero-actions">
-          <a class="btn btn-vql" href="/architecture/#domain-invariants">View ADR-003 Invariants</a>
-          <a class="btn" href="/architecture/#dag-boundaries">Ecosystem DAG</a>
-          <a class="btn" href="/vpqc/">Explore VPQC (Staged)</a>
+          <a class="btn btn-vql" href={vql.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a class="btn" href={vql.releasesUrl} target="_blank" rel="noopener noreferrer">Release {vql.version}</a>
+          <a class="btn" href="/architecture/#domain-invariants">ADR-003 Invariants</a>
+          <a class="btn" href="/vpqc/">Explore VPQC</a>
         </div>
         <div class="hero-meta mono">
           <span><strong>Manifest:</strong> {vql.dependencies}</span>
           <span><strong>Qubit Order:</strong> Little-endian (q0 = LSB)</span>
-          <span><strong>Gate Status:</strong> {vql.gateNote}</span>
+          <span><strong>API Docs:</strong> {vql.apiNote}</span>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="vql-install-heading">
+    <div class="container">
+      <div class="grid-2 vql-install-grid">
+        <div class="card install-card">
+          <span class="eyebrow eyebrow-vql">Quick Start</span>
+          <h2 id="vql-install-heading">Install &amp; Inspect Local Docs</h2>
+          <p>
+            Install directly from GitHub into <code>~/.vmodules/vql</code> with zero external C or Python runtime dependencies, and inspect module symbols locally with <code>v doc</code> (portal API docs coming soon).
+          </p>
+          <CodeBlock
+            title="Install VQL & generate local docs"
+            lang="sh"
+            code={`${vql.installGitCmd}\nv doc -m vql`}
+          />
+        </div>
+
+        <CodeBlock title="vql_bell_pair.v" lang="v" code={VQL_DESIGN_SNIPPET} />
       </div>
     </div>
   </section>
@@ -88,18 +101,11 @@ const vql = STAGED_PROJECTS.vql;
         </table>
       </div>
 
-      <div class="grid-2 vql-design-grid">
-        <div class="card">
-          <h3>Canonical Little-Endian Convention</h3>
-          <p>
-            Every gate, state vector, density matrix, partial trace, and QEC syndrome decoder in VQL locks <strong>little-endian (<code>q_0</code> = LSB, bitmask <code>i64(1) &lt;&lt; q</code>)</strong>, matching Qiskit, Stim, and bitmask indexing.
-          </p>
-          <p>
-            Basis state index <code>k</code> encodes <code>|q_(n-1) ... q_1 q_0&gt;</code> where qubit <code>q</code> equals <code>(k &gt;&gt; q) &amp; 1</code>. Unitarity, normalization, and Clifford-vs-state-vector equivalence are verified differentially against Python <code>numpy</code>.
-          </p>
-        </div>
-
-        <CodeBlock title="vql_staged_preview.v (Design Preview)" lang="v" code={VQL_DESIGN_SNIPPET} />
+      <div class="callout callout-vql ordering-callout">
+        <h3>Canonical Little-Endian Convention</h3>
+        <p>
+          Every gate, state vector, density matrix, partial trace, and QEC syndrome decoder in VQL locks <strong>little-endian (<code>q_0</code> = LSB, bitmask <code>i64(1) &lt;&lt; q</code>)</strong>, matching Qiskit, Stim, and bitmask indexing. Basis state index <code>k</code> encodes <code>|q_(n-1) ... q_1 q_0&gt;</code> where qubit <code>q</code> equals <code>(k &gt;&gt; q) &amp; 1</code>.
+        </p>
       </div>
     </div>
   </section>
@@ -107,10 +113,10 @@ const vql = STAGED_PROJECTS.vql;
   <section class="section-tight" aria-labelledby="vql-packages-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-vql">Staged Module Layout</span>
-        <h2 id="vql-packages-heading">Planned Pure-V Subpackages</h2>
+        <span class="eyebrow eyebrow-vql">Module Catalog</span>
+        <h2 id="vql-packages-heading">Pure-V Subpackages in VQL {vql.version}</h2>
         <p>
-          API documentation and installation commands will go live after Gate 2 sign-off and repository creation.
+          Browse source and docs in <a href={vql.repoUrl} target="_blank" rel="noopener noreferrer"><code>vlang-science/vql</code></a> or generate HTML reference docs locally with <code>v doc -m vql</code> (portal <code>v doc</code> integration coming soon).
         </p>
       </div>
 
@@ -120,7 +126,7 @@ const vql = STAGED_PROJECTS.vql;
             <article class="card pkg-card">
               <div class="pkg-head">
                 <code class="pkg-name">{pkg.name}</code>
-                <span class:list={['status-pill', pkg.status === 'Staged (M4)' ? 'status-part' : 'status-planned']}>
+                <span class:list={['status-pill', pkg.status === 'v0.1.0' ? 'status-yes' : 'status-planned']}>
                   {pkg.status}
                 </span>
               </div>
@@ -135,28 +141,9 @@ const vql = STAGED_PROJECTS.vql;
 </BaseLayout>
 
 <style>
-  .staged-hero {
+  .vql-hero {
     padding-top: 2.25rem;
     padding-bottom: 1.75rem;
-  }
-
-  .staged-banner {
-    margin-bottom: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .staged-banner > div {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-  }
-
-  .staged-banner p {
-    margin-bottom: 0;
-    font-size: 0.94rem;
   }
 
   .hero-card-vql {
@@ -231,9 +218,38 @@ const vql = STAGED_PROJECTS.vql;
     color: var(--ink-primary);
   }
 
-  .vql-design-grid {
-    margin-top: 1.35rem;
+  .vql-install-grid {
     align-items: start;
+  }
+
+  .install-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .install-card h2 {
+    margin-bottom: 0;
+    font-size: 1.35rem;
+  }
+
+  .install-card p {
+    margin-bottom: 0.15rem;
+    font-size: 0.93rem;
+  }
+
+  .ordering-callout {
+    margin-top: 1.25rem;
+  }
+
+  .ordering-callout h3 {
+    font-size: 1.02rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .ordering-callout p {
+    margin-bottom: 0;
+    font-size: 0.93rem;
   }
 
   .pkg-card {

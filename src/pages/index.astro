@@ -46,19 +46,19 @@ y.backprop()!`;
           <span class="eyebrow">Vlang Science · Four-Pillar Open-Source Ecosystem</span>
           <h1>Scientific Computing, Tensor ML, Quantum &amp; Post-Quantum Crypto in V</h1>
           <p class="hero-lede">
-            Portable, zero-dependency-by-default numerical foundations (<strong>VSL</strong>) and N-dimensional tensor autograd and neural networks (<strong>VTL</strong>) — expanding with staged Pure-V quantum simulation (<strong>VQL</strong>) and isolated NIST post-quantum cryptography (<strong>VPQC</strong>).
+            Portable, zero-dependency-by-default numerical foundations (<strong>VSL</strong>) and N-dimensional tensor autograd and neural networks (<strong>VTL</strong>) — alongside Pure-V quantum simulation (<strong>VQL</strong>) and isolated NIST post-quantum cryptography (<strong>VPQC</strong>).
           </p>
           <div class="hero-actions">
             <a class="btn btn-vsl" href={PROJECTS.vsl.sitePath}>Explore VSL</a>
             <a class="btn btn-vtl" href={PROJECTS.vtl.sitePath}>Explore VTL</a>
-            <a class="btn" href={STAGED_PROJECTS.vql.sitePath}>VQL (Staged)</a>
-            <a class="btn" href={STAGED_PROJECTS.vpqc.sitePath}>VPQC (Staged)</a>
+            <a class="btn btn-vql" href={STAGED_PROJECTS.vql.sitePath}>Explore VQL</a>
+            <a class="btn btn-vpqc" href={STAGED_PROJECTS.vpqc.sitePath}>Explore VPQC</a>
             <a class="btn" href="/architecture/">Architecture &amp; Maturity</a>
           </div>
           <div class="hero-meta mono" aria-label="Ecosystem metadata">
             <span>MIT Licensed</span>
             <span>VSL &amp; VTL {PROJECTS.vsl.version}</span>
-            <span>VQL &amp; VPQC: Staged / Pre-Release</span>
+            <span>VQL &amp; VPQC {STAGED_PROJECTS.vql.version}</span>
             <span>Pure V + Explicit Accelerators</span>
           </div>
         </div>
@@ -69,10 +69,10 @@ y.backprop()!`;
   <section class="section-tight" aria-labelledby="pillars-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow">Core &amp; Staged Ecosystem</span>
+        <span class="eyebrow">Core Ecosystem</span>
         <h2 id="pillars-heading">Four Modular Pillars, Zero Unwanted Coupling</h2>
         <p>
-          Build today with <strong>VSL</strong> and <strong>VTL</strong>, and review our ADR-governed expansion into <strong>VQL</strong> and <strong>VPQC</strong> (staged pending Gate 2 sign-off and repository creation).
+          Build with <strong>VSL</strong>, <strong>VTL</strong>, <strong>VQL</strong>, and <strong>VPQC</strong> under an acyclic dependency DAG with strict cryptographic isolation and verified backend maturity.
         </p>
       </div>
 
@@ -126,8 +126,8 @@ y.backprop()!`;
             <div class="staged-emblem staged-emblem-vql mono" aria-hidden="true">|q⟩</div>
             <div>
               <div class="pillar-badges">
-                <span class="badge badge-vql">{STAGED_PROJECTS.vql.statusBadge}</span>
-                <span class="badge badge-staged">{STAGED_PROJECTS.vql.gateNote}</span>
+                <span class="badge badge-vql">{STAGED_PROJECTS.vql.version}</span>
+                <span class="badge badge-v">Pure V · dependencies: []</span>
               </div>
               <h3>{STAGED_PROJECTS.vql.fullName} (VQL)</h3>
             </div>
@@ -137,8 +137,9 @@ y.backprop()!`;
             {STAGED_PROJECTS.vql.highlights.map((item) => <li>{item}</li>)}
           </ul>
           <div class="pillar-links">
-            <a class="btn btn-vql" href={STAGED_PROJECTS.vql.sitePath}>VQL Overview (Staged)</a>
-            <a class="btn" href="/architecture/#domain-invariants">OOM &amp; Ordering Spec</a>
+            <a class="btn btn-vql" href={STAGED_PROJECTS.vql.sitePath}>VQL Portal</a>
+            <a class="btn" href={STAGED_PROJECTS.vql.releasesUrl} target="_blank" rel="noopener noreferrer">Release {STAGED_PROJECTS.vql.version}</a>
+            <a class="btn" href={STAGED_PROJECTS.vql.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
           </div>
         </article>
 
@@ -147,8 +148,8 @@ y.backprop()!`;
             <div class="staged-emblem staged-emblem-vpqc mono" aria-hidden="true">PQC</div>
             <div>
               <div class="pillar-badges">
-                <span class="badge badge-vpqc">{STAGED_PROJECTS.vpqc.statusBadge}</span>
-                <span class="badge badge-staged">{STAGED_PROJECTS.vpqc.gateNote}</span>
+                <span class="badge badge-vpqc">{STAGED_PROJECTS.vpqc.version}</span>
+                <span class="badge badge-v">Isolated · dependencies: []</span>
               </div>
               <h3>{STAGED_PROJECTS.vpqc.fullName} (VPQC)</h3>
             </div>
@@ -158,8 +159,9 @@ y.backprop()!`;
             {STAGED_PROJECTS.vpqc.highlights.map((item) => <li>{item}</li>)}
           </ul>
           <div class="pillar-links">
-            <a class="btn btn-vpqc" href={STAGED_PROJECTS.vpqc.sitePath}>VPQC Overview (Staged)</a>
-            <a class="btn" href="/architecture/#domain-invariants">Isolation &amp; NIST Spec</a>
+            <a class="btn btn-vpqc" href={STAGED_PROJECTS.vpqc.sitePath}>VPQC Portal</a>
+            <a class="btn" href={STAGED_PROJECTS.vpqc.releasesUrl} target="_blank" rel="noopener noreferrer">Release {STAGED_PROJECTS.vpqc.version}</a>
+            <a class="btn" href={STAGED_PROJECTS.vpqc.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
           </div>
         </article>
       </div>

@@ -12,43 +12,56 @@ const vpqc = STAGED_PROJECTS.vpqc;
 ---
 
 <BaseLayout
-  title="VPQC (Staged / Pre-Release) — The V Post-Quantum Cryptography Library"
+  title="VPQC — The V Post-Quantum Cryptography Library"
   description={vpqc.tagline}
 >
-  <section class="section staged-hero">
+  <section class="section vpqc-hero">
     <div class="container">
-      <div class="callout callout-vpqc staged-banner" role="status">
-        <div>
-          <span class="badge badge-staged">{vpqc.statusBadge}</span>
-          <strong>{vpqc.gateNote}</strong>
-        </div>
-        <p>
-          <strong>VPQC</strong> is currently staged under <code>ADR-004</code>. The public GitHub repository, VPM installation (<code>v install</code>), and generated <code>v doc</code> API reference will be published only after independent Gate 2 architecture, security, and code review sign-off.
-        </p>
-      </div>
-
       <div class="card hero-card-vpqc">
         <div class="hero-id-row">
           <div class="emblem-box mono" aria-hidden="true">PQC</div>
           <div>
             <div class="hero-badges">
               <span class="eyebrow eyebrow-vpqc">ADR-004 · Isolated NIST PQC &amp; Migration</span>
-              <span class="badge badge-staged">{vpqc.statusBadge}</span>
+              <span class="badge badge-vpqc">{vpqc.version}</span>
+              <span class="badge badge-v">{vpqc.ciStatus}</span>
             </div>
             <h1>{vpqc.fullName} (VPQC)</h1>
           </div>
         </div>
         <p class="hero-lede">{vpqc.summary}</p>
         <div class="hero-actions">
-          <a class="btn btn-vpqc" href="/architecture/#domain-invariants">View ADR-004 Isolation Rules</a>
-          <a class="btn" href="/architecture/#dag-boundaries">Ecosystem DAG</a>
-          <a class="btn" href="/vql/">Explore VQL (Staged)</a>
+          <a class="btn btn-vpqc" href={vpqc.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a class="btn" href={vpqc.releasesUrl} target="_blank" rel="noopener noreferrer">Release {vpqc.version}</a>
+          <a class="btn" href="/architecture/#domain-invariants">ADR-004 Isolation Rules</a>
+          <a class="btn" href="/vql/">Explore VQL</a>
         </div>
         <div class="hero-meta mono">
           <span><strong>Manifest:</strong> {vpqc.dependencies}</span>
           <span><strong>Standards:</strong> FIPS 203 · 204 · 205 · IR 8547</span>
-          <span><strong>Gate Status:</strong> {vpqc.gateNote}</span>
+          <span><strong>API Docs:</strong> {vpqc.apiNote}</span>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="vpqc-install-heading">
+    <div class="container">
+      <div class="grid-2 vpqc-install-grid">
+        <div class="card install-card">
+          <span class="eyebrow eyebrow-vpqc">Quick Start</span>
+          <h2 id="vpqc-install-heading">Install &amp; Verify Isolation</h2>
+          <p>
+            Install directly from GitHub into <code>~/.vmodules/vpqc</code> with zero dependencies on VSL, VTL, VQL, or <code>-lcrypto</code> in default Pure-V mode. Inspect symbols locally with <code>v doc</code> (portal API docs coming soon).
+          </p>
+          <CodeBlock
+            title="Install VPQC & generate local docs"
+            lang="sh"
+            code={`${vpqc.installGitCmd}\nv doc -m vpqc`}
+          />
+        </div>
+
+        <CodeBlock title="vpqc_mlkem768.v" lang="v" code={VPQC_DESIGN_SNIPPET} />
       </div>
     </div>
   </section>
@@ -74,18 +87,11 @@ const vpqc = STAGED_PROJECTS.vpqc;
         }
       </div>
 
-      <div class="grid-2 vpqc-design-grid">
-        <div class="callout callout-vpqc slhdsa-callout">
-          <h3>FIPS 205 SLH-DSA OpenSSL 3.5+ FFI Caveat</h3>
-          <p>
-            V stdlib&apos;s <code>x.crypto.slhdsa</code> emits <code>#flag -lcrypto</code> unconditionally and installs an <code>init()</code> check that panics if <code>OpenSSL &lt; 3.5</code>.
-          </p>
-          <p>
-            To protect Pure-V builds from unexpected C linkage or startup crashes, <code>vpqc.slhdsa</code> imports <code>x.crypto.slhdsa</code> exclusively behind <code>-d vpqc_slhdsa_openssl</code>. Default Pure-V builds return <code>is_available() == false</code> and an explicit error on SLH-DSA calls.
-          </p>
-        </div>
-
-        <CodeBlock title="vpqc_staged_preview.v (Design Preview)" lang="v" code={VPQC_DESIGN_SNIPPET} />
+      <div class="callout callout-vpqc slhdsa-callout">
+        <h3>FIPS 205 SLH-DSA OpenSSL 3.5+ FFI Caveat</h3>
+        <p>
+          V stdlib&apos;s <code>x.crypto.slhdsa</code> emits <code>#flag -lcrypto</code> unconditionally and installs an <code>init()</code> check that panics if <code>OpenSSL &lt; 3.5</code>. To protect Pure-V builds from unexpected C linkage or startup crashes, <code>vpqc.slhdsa</code> imports <code>x.crypto.slhdsa</code> exclusively behind <code>-d vpqc_slhdsa_openssl</code>; default Pure-V builds return <code>is_available() == false</code> and an explicit error on SLH-DSA calls.
+        </p>
       </div>
     </div>
   </section>
@@ -93,10 +99,10 @@ const vpqc = STAGED_PROJECTS.vpqc;
   <section class="section-tight" aria-labelledby="vpqc-packages-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-vpqc">Staged Module Layout</span>
-        <h2 id="vpqc-packages-heading">NIST Standards, Hybrid KEM &amp; Migration Tooling</h2>
+        <span class="eyebrow eyebrow-vpqc">Module Catalog</span>
+        <h2 id="vpqc-packages-heading">NIST Standards, Hybrid KEM &amp; Migration Tooling ({vpqc.version})</h2>
         <p>
-          API documentation and installation commands will go live after Gate 2 sign-off and repository creation.
+          Browse source and security policies in <a href={vpqc.repoUrl} target="_blank" rel="noopener noreferrer"><code>vlang-science/vpqc</code></a> or generate HTML reference docs locally with <code>v doc -m vpqc</code> (portal <code>v doc</code> integration coming soon).
         </p>
       </div>
 
@@ -117,7 +123,7 @@ const vpqc = STAGED_PROJECTS.vpqc;
                   <td>
                     <code>{pkg.name}</code>
                     <div>
-                      <span class:list={['status-pill', pkg.status === 'Staged (M5)' ? 'status-part' : 'status-planned']}>
+                      <span class:list={['status-pill', pkg.status === 'v0.1.0 (Pure V)' ? 'status-yes' : 'status-part']}>
                         {pkg.status}
                       </span>
                     </div>
@@ -136,28 +142,9 @@ const vpqc = STAGED_PROJECTS.vpqc;
 </BaseLayout>
 
 <style>
-  .staged-hero {
+  .vpqc-hero {
     padding-top: 2.25rem;
     padding-bottom: 1.75rem;
-  }
-
-  .staged-banner {
-    margin-bottom: 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .staged-banner > div {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-  }
-
-  .staged-banner p {
-    margin-bottom: 0;
-    font-size: 0.94rem;
   }
 
   .hero-card-vpqc {
@@ -232,6 +219,26 @@ const vpqc = STAGED_PROJECTS.vpqc;
     color: var(--ink-primary);
   }
 
+  .vpqc-install-grid {
+    align-items: start;
+  }
+
+  .install-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .install-card h2 {
+    margin-bottom: 0;
+    font-size: 1.35rem;
+  }
+
+  .install-card p {
+    margin-bottom: 0.15rem;
+    font-size: 0.93rem;
+  }
+
   .rule-card h3 {
     font-size: 1rem;
     margin-bottom: 0.4rem;
@@ -242,9 +249,8 @@ const vpqc = STAGED_PROJECTS.vpqc;
     margin-bottom: 0;
   }
 
-  .vpqc-design-grid {
-    margin-top: 1.35rem;
-    align-items: start;
+  .slhdsa-callout {
+    margin-top: 1.25rem;
   }
 
   .slhdsa-callout h3 {
@@ -254,6 +260,7 @@ const vpqc = STAGED_PROJECTS.vpqc;
 
   .slhdsa-callout p {
     font-size: 0.92rem;
+    margin-bottom: 0;
   }
 
   @media (max-width: 600px) {

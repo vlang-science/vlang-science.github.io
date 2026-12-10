@@ -30,11 +30,16 @@ export interface StagedProjectMeta {
   id: 'vql' | 'vpqc';
   name: string;
   fullName: string;
+  version: string;
   statusBadge: string;
-  gateNote: string;
+  ciStatus: string;
   tagline: string;
   summary: string;
   sitePath: string;
+  repoUrl: string;
+  releasesUrl: string;
+  installGitCmd: string;
+  apiNote: string;
   dependencies: string;
   highlights: string[];
 }
@@ -93,7 +98,7 @@ export const ECOSYSTEM = {
   codeOfConductUrl: 'https://github.com/vlang-science/.github/blob/main/CODE_OF_CONDUCT.md',
   assetsUrl: 'https://github.com/vlang-science/.github/blob/main/ASSETS.md',
   description:
-    'Open-source scientific computing, tensor machine learning, staged quantum simulation (VQL), and isolated post-quantum cryptography (VPQC) built in the V programming language.',
+    'Open-source scientific computing (VSL), tensor machine learning (VTL), quantum simulation & QEC (VQL), and isolated post-quantum cryptography (VPQC) built in the V programming language.',
   logo: '/assets/brand/vlang-science-logo.svg',
   logoAlt: 'Vlang Science official Veasel and orbital vector logo',
 } as const;
@@ -169,14 +174,19 @@ export const STAGED_PROJECTS: Record<'vql' | 'vpqc', StagedProjectMeta> = {
     id: 'vql',
     name: 'VQL',
     fullName: 'The V Quantum Library',
-    statusBadge: 'Staged / Pre-Release',
-    gateNote: 'Pending Gate 2 & Repo Creation',
+    version: 'v0.1.0',
+    statusBadge: 'v0.1.0',
+    ciStatus: 'VQL Continuous Integration · V Lint',
     tagline:
       'Pure-V quantum circuits, state-vector, density-matrix, and Clifford stabilizer simulation, QIS metrics, and QEC decoders with pre-execution OOM admission control.',
     summary:
       'Zero-dependency Pure-V quantum computing, simulation, quantum information science (QIS), and error correction (QEC) built on canonical little-endian (q0 = LSB) qubit ordering and checked memory budgets.',
     sitePath: '/vql/',
-    dependencies: 'dependencies: [] (Pure-V core; optional isolated vsl adapter)',
+    repoUrl: 'https://github.com/vlang-science/vql',
+    releasesUrl: 'https://github.com/vlang-science/vql/releases/tag/v0.1.0',
+    installGitCmd: 'v install --git https://github.com/vlang-science/vql',
+    apiNote: 'Run `v doc -m vql` locally (portal API docs coming soon)',
+    dependencies: 'dependencies: [] (Pure-V core; zero external runtime)',
     highlights: [
       'Checked 16 * 2^n state-vector & 16 * 4^n density-matrix OOM admission control',
       'Canonical little-endian (q0 = LSB) ordering + O(n^2) Aaronson-Gottesman tableau',
@@ -187,13 +197,18 @@ export const STAGED_PROJECTS: Record<'vql' | 'vpqc', StagedProjectMeta> = {
     id: 'vpqc',
     name: 'VPQC',
     fullName: 'The V Post-Quantum Cryptography Library',
-    statusBadge: 'Staged / Pre-Release',
-    gateNote: 'Pending Gate 2 & Repo Creation',
+    version: 'v0.1.0',
+    statusBadge: 'v0.1.0',
+    ciStatus: 'VPQC Continuous Integration · V Lint',
     tagline:
       'Pure-V NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), hybrid X25519+ML-KEM-768, constant-time zeroization, and NIST IR 8547 migration tooling with zero VSL/VTL/VQL dependencies.',
     summary:
       'Minimal-TCB post-quantum cryptography isolated from numerical and GPU stacks (dependencies: []), using V stdlib crypto primitives and capability-gating FIPS 205 SLH-DSA behind OpenSSL 3.5+ FFI.',
     sitePath: '/vpqc/',
+    repoUrl: 'https://github.com/vlang-science/vpqc',
+    releasesUrl: 'https://github.com/vlang-science/vpqc/releases/tag/v0.1.0',
+    installGitCmd: 'v install --git https://github.com/vlang-science/vpqc',
+    apiNote: 'Run `v doc -m vpqc` locally (portal API docs coming soon)',
     dependencies: 'dependencies: [] (ZERO dependency on VSL, VTL, or VQL)',
     highlights: [
       'Zero dependency on VSL, VTL, or VQL — relies strictly on V stdlib & Pure V',
@@ -290,16 +305,16 @@ export const ADR_SUMMARIES: AdrSummary[] = [
   {
     id: 'ADR-003',
     title: 'VQL Quantum Simulation & QEC Architecture',
-    status: 'Proposed',
-    scope: 'VQL (Staged)',
+    status: 'Accepted',
+    scope: 'VQL v0.1.0',
     summary:
       'Locks Pure-V zero-dependency simulation, canonical little-endian (q0 = LSB) qubit ordering, and checked i64 pre-execution OOM admission control (16 * 2^n state-vector, 16 * 4^n density-matrix).',
   },
   {
     id: 'ADR-004',
     title: 'VPQC Cryptographic Isolation & NIST PQC Compliance',
-    status: 'Proposed',
-    scope: 'VPQC (Staged)',
+    status: 'Accepted',
+    scope: 'VPQC v0.1.0',
     summary:
       'Enforces dependencies: [] minimal-TCB isolation, Pure-V FIPS 203 ML-KEM + FIPS 204 ML-DSA + X25519+ML-KEM-768, and isolates FIPS 205 SLH-DSA behind -d vpqc_slhdsa_openssl for OpenSSL 3.5+.',
   },
@@ -315,10 +330,10 @@ export const INSTALL_METHODS: InstallMethod[] = [
   },
   {
     id: 'git',
-    label: 'Git (Latest main)',
-    title: 'Install latest main from GitHub',
-    code: `v install --git https://github.com/vlang-science/vsl\nv install --git https://github.com/vlang-science/vtl`,
-    note: 'Recommended when tracking paired main-branch VSL kernels used by VTL development builds.',
+    label: 'Git (GitHub)',
+    title: 'Install directly from GitHub',
+    code: `v install --git https://github.com/vlang-science/vsl\nv install --git https://github.com/vlang-science/vtl\nv install --git https://github.com/vlang-science/vql\nv install --git https://github.com/vlang-science/vpqc`,
+    note: 'Installs VSL, VTL, VQL (v0.1.0), and VPQC (v0.1.0) directly from the official vlang-science GitHub repositories.',
   },
   {
     id: 'vpkg',

@@ -1,7 +1,7 @@
 export interface PlannedSubpackage {
   name: string;
   target: string;
-  status: 'Staged (M4)' | 'Roadmap';
+  status: 'v0.1.0' | 'Roadmap';
   summary: string;
 }
 
@@ -16,44 +16,44 @@ export const VQL_SUBPACKAGES: PlannedSubpackage[] = [
   {
     name: 'vql.core',
     target: 'Qubits, Gates, Circuit, OpenQASM',
-    status: 'Staged (M4)',
+    status: 'v0.1.0',
     summary:
-      'Qubit registers, standard 1/2/3-qubit gates (X, Y, Z, H, S, T, Rx/Ry/Rz, U3, CX, CZ, SWAP, CCX), fluent Circuit builder, and OpenQASM 2.0 subset export/import.',
+      'Qubit registers, standard & parameterized gates (X, Y, Z, H, S, T, Rx/Ry/Rz, U3, CX, CZ, SWAP, CCX), fluent Circuit builder, and OpenQASM 2.0/3.0 export & import.',
   },
   {
     name: 'vql.sim',
     target: 'StateVector, DensityMatrix, Stabilizer, Memory Guard',
-    status: 'Staged (M4)',
+    status: 'v0.1.0',
     summary:
       'Pre-execution OOM admission control (memory.v), Complex[f64] StateVector, noisy DensityMatrix with Kraus channels, and O(n^2) Aaronson-Gottesman Clifford tableau.',
   },
   {
     name: 'vql.qis',
     target: 'Quantum Information Metrics',
-    status: 'Staged (M4)',
+    status: 'v0.1.0',
     summary:
-      'State fidelity, purity Tr(rho^2), von Neumann entropy, reduced density matrices via partial trace, and Pauli expectation values verified against NumPy.',
+      'fidelity, trace_distance, purity Tr(rho^2), von_neumann_entropy, reduced density matrices via partial_trace, and Pauli expectation values verified against NumPy.',
   },
   {
     name: 'vql.algo',
     target: 'Reference Quantum Algorithms',
-    status: 'Staged (M4)',
+    status: 'v0.1.0',
     summary:
-      'Canonical Bell and GHZ states, Quantum Fourier Transform (QFT), Grover search, Deutsch-Jozsa, and parameterized VQE ansatz circuits.',
+      'bell_pair, ghz_state, qft, iqft, deutsch_jozsa, grover_search, and vqe_hardware_efficient_ansatz reference circuits.',
   },
   {
     name: 'vql.qec',
     target: 'QEC Codes & Syndrome Decoders',
-    status: 'Staged (M4)',
+    status: 'v0.1.0',
     summary:
-      'Pauli strings, bit-flip and phase-flip [[3,1,1]] codes, Steane [[7,1,3]], distance-3 surface-code stabilizers, syndrome extraction, and lookup/MWPM-style decoding.',
+      'Symplectic PauliString, bit_flip_3, phase_flip_3, steane_7_1_3, surface_distance_3 stabilizers, syndrome extraction, and lookup/minimum-weight decoding.',
   },
   {
     name: 'Tensor-Network / MPS',
-    target: 'Post-M4 Large-Scale Simulation',
+    target: 'Large-Scale Non-Clifford Simulation',
     status: 'Roadmap',
     summary:
-      'Matrix Product State and tensor-network contraction backends deferred to a follow-up phase after core simulators stabilize.',
+      'Matrix Product State and tensor-network contraction backends planned as a follow-up phase beyond v0.1.0.',
   },
 ];
 
@@ -78,20 +78,17 @@ export const VQL_MEMORY_BUDGETS: MemoryBudgetRow[] = [
   },
 ];
 
-export const VQL_DESIGN_SNIPPET = `// Staged API design (ADR-003) — pending Gate 2 & repository creation
-import vql.core
+export const VQL_DESIGN_SNIPPET = `import vql.algo
 import vql.sim
 
 fn main() {
-	mut circ := core.new_circuit(2)! // little-endian: q0 = LSB (1 << 0)
-	circ.h(0)!
-	circ.cx(0, 1)!
+	circ := algo.bell_pair(0, 1)! // little-endian: q0 = LSB (1 << 0)
 
 	// Enforces checked i64 16 * 2^n admission control before allocation
 	cfg := sim.SimulationConfig{
 		max_memory_bytes: 512 * 1024 * 1024
 		respect_host_mem: true
 	}
-	state := sim.run_statevector(circ, cfg)!
-	println(state.probabilities()) // [0.5, 0.0, 0.0, 0.5]
+	sv := sim.simulate_statevector(circ, cfg)!
+	println(sv.probabilities()) // [0.5, 0.0, 0.0, 0.5]
 }`;

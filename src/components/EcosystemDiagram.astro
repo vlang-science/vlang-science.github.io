@@ -7,7 +7,7 @@ import { PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
     <span class="eyebrow">ADR-001 · Acyclic Ecosystem DAG</span>
     <h3>Four-Pillar Architecture with Strict Security Isolation</h3>
     <p>
-      VTL builds on VSL for numerical and GPU compute, while staged VQL and VPQC cores declare <code>dependencies: []</code>—ensuring post-quantum cryptography never depends on VSL, VTL, or quantum simulation.
+      VTL builds on VSL for numerical and GPU compute, while VQL and VPQC cores declare <code>dependencies: []</code>—ensuring post-quantum cryptography never depends on VSL, VTL, or quantum simulation.
     </p>
   </div>
 
@@ -54,8 +54,8 @@ import { PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
           <span class="pillar-glyph glyph-vql mono" aria-hidden="true">|q⟩</span>
           <div>
             <div class="layer-title-row">
-              <strong>VQL</strong>
-              <span class="badge badge-staged">{STAGED_PROJECTS.vql.statusBadge}</span>
+              <strong>VQL {STAGED_PROJECTS.vql.version}</strong>
+              <span class="badge badge-vql">{STAGED_PROJECTS.vql.statusBadge}</span>
             </div>
             <span>Pure-V Circuits · OOM-Guarded Sim · QIS · QEC</span>
           </div>
@@ -68,8 +68,8 @@ import { PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
           <span class="pillar-glyph glyph-vpqc mono" aria-hidden="true">PQC</span>
           <div>
             <div class="layer-title-row">
-              <strong>VPQC</strong>
-              <span class="badge badge-staged">{STAGED_PROJECTS.vpqc.statusBadge}</span>
+              <strong>VPQC {STAGED_PROJECTS.vpqc.version}</strong>
+              <span class="badge badge-vpqc">{STAGED_PROJECTS.vpqc.statusBadge}</span>
             </div>
             <span>FIPS 203/204/205 · Zero VSL/VTL/VQL deps</span>
           </div>
@@ -233,7 +233,6 @@ import { PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
     display: inline-flex;
     font-size: 0.68rem;
     padding: 0.1rem 0.45rem;
-    color: var(--status-part-ink);
   }
 
   .layer-link {

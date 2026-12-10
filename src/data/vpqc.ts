@@ -2,7 +2,7 @@ export interface VpqcSubpackage {
   name: string;
   standard: string;
   buildMode: string;
-  status: 'Staged (M5)' | 'Gated FFI (M5)';
+  status: 'v0.1.0 (Pure V)' | 'v0.1.0 (Gated FFI)';
   summary: string;
 }
 
@@ -11,7 +11,7 @@ export const VPQC_SUBPACKAGES: VpqcSubpackage[] = [
     name: 'vpqc.subtle',
     standard: 'Constant-time & Memory Wipe Hygiene',
     buildMode: 'Pure V (default)',
-    status: 'Staged (M5)',
+    status: 'v0.1.0 (Pure V)',
     summary:
       'Wraps V stdlib crypto.subtle (constant_time_compare, constant_time_copy, constant_time_select) and provides zeroize(mut buf []u8) with a barrier/volatile wipe pattern.',
   },
@@ -19,7 +19,7 @@ export const VPQC_SUBPACKAGES: VpqcSubpackage[] = [
     name: 'vpqc.mlkem',
     standard: 'NIST FIPS 203 (ML-KEM-512 / 768 / 1024)',
     buildMode: 'Pure V (default)',
-    status: 'Staged (M5)',
+    status: 'v0.1.0 (Pure V)',
     summary:
       'Pure-V NTT over Z_3329[X]/(X^256 + 1), SampleNTT, SamplePolyCBD, ByteEncode/Decode, K-PKE, KeyGen/Encaps/Decaps with constant-time implicit rejection and full modulus validation.',
   },
@@ -27,7 +27,7 @@ export const VPQC_SUBPACKAGES: VpqcSubpackage[] = [
     name: 'vpqc.mldsa',
     standard: 'NIST FIPS 204 (ML-DSA-44 / 65 / 87)',
     buildMode: 'Pure V (default)',
-    status: 'Staged (M5)',
+    status: 'v0.1.0 (Pure V)',
     summary:
       'Audited validation wrapper around V stdlib x.crypto.mldsa enforcing key/signature lengths, context bounds (<= 255 bytes), zeroization helpers, and NIST KAT coverage.',
   },
@@ -35,7 +35,7 @@ export const VPQC_SUBPACKAGES: VpqcSubpackage[] = [
     name: 'vpqc.slhdsa',
     standard: 'NIST FIPS 205 (SLH-DSA, 12 parameter sets)',
     buildMode: 'Optional -d vpqc_slhdsa_openssl',
-    status: 'Gated FFI (M5)',
+    status: 'v0.1.0 (Gated FFI)',
     summary:
       'Capability-gated OpenSSL 3.5+ FFI provider via paired conditional files. Default Pure-V builds link zero -lcrypto, never panic on OpenSSL < 3.5, and report is_available() == false.',
   },
@@ -43,7 +43,7 @@ export const VPQC_SUBPACKAGES: VpqcSubpackage[] = [
     name: 'vpqc.hybrid',
     standard: 'IETF draft-ietf-tls-ecdhe-mlkem (X25519MLKEM768)',
     buildMode: 'Pure V (default)',
-    status: 'Staged (M5)',
+    status: 'v0.1.0 (Pure V)',
     summary:
       'Composes x.crypto.curve25519 + vpqc.mlkem with explicit SHA3-256 / HKDF combiners, cross-checked differentially against Python cryptography X25519/SHA3/HKDF.',
   },
@@ -51,7 +51,7 @@ export const VPQC_SUBPACKAGES: VpqcSubpackage[] = [
     name: 'vpqc.migration',
     standard: 'NIST IR 8547 & SP 800-227',
     buildMode: 'Pure V (default)',
-    status: 'Staged (M5)',
+    status: 'v0.1.0 (Pure V)',
     summary:
       'Cryptographic inventory scanner classifying primitives into quantum-vulnerable, quantum-weakened, pqc-standardized, or hybrid-recommended with JSON/Markdown reports.',
   },
@@ -75,18 +75,17 @@ export const VPQC_HYGIENE_RULES = [
   },
 ];
 
-export const VPQC_DESIGN_SNIPPET = `// Staged API design (ADR-004) — pending Gate 2 & repository creation
-import vpqc.mlkem
+export const VPQC_DESIGN_SNIPPET = `import vpqc.mlkem
 import vpqc.subtle
 
 fn main() {
-	mut dk, ek := mlkem.keygen_768()!
+	ek, mut dk := mlkem.keygen(.ml_kem_768)!
 	defer {
-		subtle.zeroize(mut dk)
+		dk.zeroize()
 	}
 
-	ct, mut ss_sender := mlkem.encaps_768(ek)!
-	mut ss_receiver := mlkem.decaps_768(dk, ct)!
+	ct, mut ss_sender := mlkem.encaps(&ek)!
+	mut ss_receiver := mlkem.decaps(&dk, ct)!
 	defer {
 		subtle.zeroize(mut ss_sender)
 		subtle.zeroize(mut ss_receiver)

@@ -19,7 +19,7 @@ import {
         <span class="eyebrow">ADR-001 · ADR-002 · ADR-003 · ADR-004</span>
         <h1>Ecosystem Architecture &amp; Compute Acceleration Maturity</h1>
         <p class="arch-lede">
-          Every repository in <strong>Vlang Science</strong> follows explicit dependency boundaries, verified backend maturity reporting, and domain-specific safety invariants. Unverified GPU hardware is never marked verified, and staged modules (<strong>VQL</strong>, <strong>VPQC</strong>) remain pre-release until Gate 2 sign-off.
+          Every repository in <strong>Vlang Science</strong> follows explicit dependency boundaries, verified backend maturity reporting, and domain-specific safety invariants. Unverified GPU hardware is never marked verified, and <strong>VQL</strong> / <strong>VPQC</strong> ship as isolated <code>v0.1.0</code> Pure-V modules.
         </p>
         <div class="arch-actions">
           <a class="btn btn-primary" href="#compute-matrix">Compute Maturity Matrix</a>
@@ -69,20 +69,20 @@ import {
             <div class="boundary-item">
               <div class="boundary-head">
                 <strong>VQL</strong>
-                <span class="badge badge-staged">{STAGED_PROJECTS.vql.statusBadge} · dependencies: []</span>
+                <span class="badge badge-vql">{STAGED_PROJECTS.vql.version} · dependencies: []</span>
               </div>
               <p>
-                Pure-V core (circuits, simulators, QIS, algorithms, QEC) with zero external dependencies. Future optional VSL acceleration must live in an isolated adapter subpackage.
+                Pure-V core (circuits, simulators, QIS, algorithms, QEC) with zero external dependencies. Any future optional VSL acceleration lives in an isolated adapter subpackage.
               </p>
             </div>
 
             <div class="boundary-item">
               <div class="boundary-head">
                 <strong>VPQC</strong>
-                <span class="badge badge-staged">{STAGED_PROJECTS.vpqc.statusBadge} · dependencies: []</span>
+                <span class="badge badge-vpqc">{STAGED_PROJECTS.vpqc.version} · dependencies: []</span>
               </div>
               <p>
-                Strict minimal-TCB isolation: relies exclusively on V stdlib (<code>crypto.*</code>, <code>x.crypto.*</code>) and Pure V. Importing VSL, VTL, or VQL is forbidden.
+                Strict minimal-TCB isolation: relies exclusively on V stdlib (<code>crypto.*</code>, <code>x.crypto.*</code>) and Pure V. Importing VSL, VTL, or VQL is forbidden by CI.
               </p>
             </div>
           </div>
@@ -156,14 +156,14 @@ import {
     <div class="container">
       <div class="section-header">
         <span class="eyebrow">ADR-003 &amp; ADR-004 · Safety &amp; Standards</span>
-        <h2 id="invariants-heading">Staged Pillar Invariants (VQL &amp; VPQC)</h2>
+        <h2 id="invariants-heading">VQL &amp; VPQC Safety &amp; Isolation Invariants</h2>
       </div>
 
       <div class="grid-2">
         <article class="card inv-card inv-vql">
           <div class="inv-top">
-            <span class="badge badge-vql">ADR-003 · VQL</span>
-            <span class="badge badge-staged">{STAGED_PROJECTS.vql.gateNote}</span>
+            <span class="badge badge-vql">ADR-003 · VQL {STAGED_PROJECTS.vql.version}</span>
+            <span class="badge badge-v">{STAGED_PROJECTS.vql.ciStatus}</span>
           </div>
           <h3>Pre-Execution OOM Admission Control &amp; Qubit Ordering</h3>
           <ul class="inv-list">
@@ -177,13 +177,13 @@ import {
               <strong>Canonical Ordering:</strong> Locked <strong>little-endian (<code>q_0</code> = LSB, bitmask <code>1 &lt;&lt; q</code>)</strong> across all gates, simulators, partial trace, algorithms, and QEC decoders.
             </li>
           </ul>
-          <a class="btn btn-vql" href={STAGED_PROJECTS.vql.sitePath}>View Staged VQL Portal →</a>
+          <a class="btn btn-vql" href={STAGED_PROJECTS.vql.sitePath}>Explore VQL Portal →</a>
         </article>
 
         <article class="card inv-card inv-vpqc">
           <div class="inv-top">
-            <span class="badge badge-vpqc">ADR-004 · VPQC</span>
-            <span class="badge badge-staged">{STAGED_PROJECTS.vpqc.gateNote}</span>
+            <span class="badge badge-vpqc">ADR-004 · VPQC {STAGED_PROJECTS.vpqc.version}</span>
+            <span class="badge badge-v">{STAGED_PROJECTS.vpqc.ciStatus}</span>
           </div>
           <h3>Cryptographic Isolation &amp; OpenSSL 3.5+ FFI Caveat</h3>
           <ul class="inv-list">
@@ -197,7 +197,7 @@ import {
               <strong>SLH-DSA OpenSSL 3.5+ Caveat:</strong> V stdlib <code>x.crypto.slhdsa</code> links <code>-lcrypto</code> and panics on OpenSSL &lt; 3.5; VPQC isolates it strictly behind <code>-d vpqc_slhdsa_openssl</code> so default builds have zero C linkage.
             </li>
           </ul>
-          <a class="btn btn-vpqc" href={STAGED_PROJECTS.vpqc.sitePath}>View Staged VPQC Portal →</a>
+          <a class="btn btn-vpqc" href={STAGED_PROJECTS.vpqc.sitePath}>Explore VPQC Portal →</a>
         </article>
       </div>
     </div>
