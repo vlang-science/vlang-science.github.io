@@ -168,10 +168,10 @@ import {
           <h3>Pre-Execution OOM Admission Control &amp; Qubit Ordering</h3>
           <ul class="inv-list">
             <li>
-              <strong>State-Vector Budget:</strong> Checked <code>i64</code> computation <code>16 * (1 &lt;&lt; n)</code> bytes before allocation, rejecting <code>n &lt; 0</code> or <code>n &gt; 60</code> prior to shifting.
+              <strong>State-Vector Budget:</strong> Checked <code>i64</code> + slice-element bounds on <code>16 * (1 &lt;&lt; n)</code> bytes before allocation, rejecting <code>n &lt; 0</code> or <code>n &gt; 30</code> prior to shifting.
             </li>
             <li>
-              <strong>Density-Matrix Budget:</strong> Checked <code>i64</code> computation <code>16 * (1 &lt;&lt; (2 * n))</code> bytes before allocation, rejecting <code>n &lt; 0</code> or <code>n &gt; 30</code> prior to shifting.
+              <strong>Density-Matrix &amp; MPS Budgets:</strong> Checked <code>i64</code> computation <code>16 * (1 &lt;&lt; (2 * n))</code> (rejecting <code>n &gt; 15</code>) and bounded <code>MatrixProductState</code> (<code>O(n * chi^2)</code>).
             </li>
             <li>
               <strong>Canonical Ordering:</strong> Locked <strong>little-endian (<code>q_0</code> = LSB, bitmask <code>1 &lt;&lt; q</code>)</strong> across all gates, simulators, partial trace, algorithms, and QEC decoders.
@@ -191,10 +191,10 @@ import {
               <strong>Zero-Dependency TCB:</strong> Declares <code>dependencies: []</code> and forbids any import from VSL, VTL, or VQL.
             </li>
             <li>
-              <strong>Pure-V PQC Core:</strong> FIPS 203 ML-KEM-512/768/1024 (with constant-time implicit rejection), FIPS 204 ML-DSA wrapper, X25519+ML-KEM-768 hybrid KEM, <code>zeroize</code>, and NIST IR 8547 auditing run in Pure V.
+              <strong>Pure-V PQC Core:</strong> FIPS 203 ML-KEM-512/768/1024, FIPS 204 ML-DSA, Pure-V FIPS 205 SLH-DSA-SHAKE-128f/128s, X25519MLKEM768 &amp; Ed25519+ML-DSA-65 hybrids, authenticated KEM-DEM envelopes, PEM/OID codecs, <code>zeroize</code>, and NIST IR 8547 auditing run in Pure V.
             </li>
             <li>
-              <strong>SLH-DSA OpenSSL 3.5+ Caveat:</strong> V stdlib <code>x.crypto.slhdsa</code> links <code>-lcrypto</code> and panics on OpenSSL &lt; 3.5; VPQC isolates it strictly behind <code>-d vpqc_slhdsa_openssl</code> so default builds have zero C linkage.
+              <strong>SLH-DSA OpenSSL 3.5+ Caveat:</strong> V stdlib <code>x.crypto.slhdsa</code> links <code>-lcrypto</code> and panics on OpenSSL &lt; 3.5; VPQC isolates the 10 additional OpenSSL variants behind <code>-d vpqc_slhdsa_openssl</code> so default Pure-V builds have zero C linkage.
             </li>
           </ul>
           <a class="btn btn-vpqc" href={STAGED_PROJECTS.vpqc.sitePath}>Explore VPQC Portal →</a>

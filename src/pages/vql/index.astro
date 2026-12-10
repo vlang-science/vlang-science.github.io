@@ -3,6 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import { STAGED_PROJECTS } from '../../data/ecosystem';
 import {
+  VQL_ACKNOWLEDGEMENTS,
+  VQL_BENCHMARKS,
   VQL_DESIGN_SNIPPET,
   VQL_MEMORY_BUDGETS,
   VQL_SUBPACKAGES,
@@ -33,6 +35,7 @@ const vql = STAGED_PROJECTS.vql;
         <div class="hero-actions">
           <a class="btn btn-vql" href={vql.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           <a class="btn" href={vql.releasesUrl} target="_blank" rel="noopener noreferrer">Release {vql.version}</a>
+          <a class="btn" href={`${vql.repoUrl}/tree/main/examples`} target="_blank" rel="noopener noreferrer">9 Runnable Examples</a>
           <a class="btn" href="/architecture/#domain-invariants">ADR-003 Invariants</a>
           <a class="btn" href="/vpqc/">Explore VPQC</a>
         </div>
@@ -50,9 +53,9 @@ const vql = STAGED_PROJECTS.vql;
       <div class="grid-2 vql-install-grid">
         <div class="card install-card">
           <span class="eyebrow eyebrow-vql">Quick Start</span>
-          <h2 id="vql-install-heading">Install &amp; Inspect Local Docs</h2>
+          <h2 id="vql-install-heading">Install &amp; Run 9 Examples</h2>
           <p>
-            Install directly from GitHub into <code>~/.vmodules/vql</code> with zero external C or Python runtime dependencies, and inspect module symbols locally with <code>v doc</code> (portal API docs coming soon).
+            Install directly from GitHub into <code>~/.vmodules/vql</code> with zero external C or Python runtime dependencies. Inspect module symbols locally with <code>v doc -m vql</code> (portal API docs coming soon).
           </p>
           <CodeBlock
             title="Install VQL & generate local docs"
@@ -72,7 +75,7 @@ const vql = STAGED_PROJECTS.vql;
         <span class="eyebrow eyebrow-vql">Safety &amp; Correctness Architecture</span>
         <h2 id="vql-safety-heading">OOM Admission Control &amp; Little-Endian Ordering</h2>
         <p>
-          Dense quantum simulation scales exponentially with qubit count. VQL computes exact <code>i64</code> memory requirements before allocating buffers, rejecting oversized or overflowing requests with explicit errors rather than crashing workstations.
+          Dense quantum simulation scales exponentially with qubit count. VQL computes exact <code>i64</code> and slice-element bounds before allocating buffers, while <code>StabilizerTableau</code> (100+ qubits) and bounded <code>MatrixProductState</code> (50+ qubits) scale without exponential RAM.
         </p>
       </div>
 
@@ -82,8 +85,8 @@ const vql = STAGED_PROJECTS.vql;
             <tr>
               <th>Simulator</th>
               <th>Checked Memory Formula</th>
-              <th>Pre-Shift Bounds Guard</th>
-              <th>Budget Examples</th>
+              <th>Pre-Allocation Guard</th>
+              <th>Budget &amp; Scale</th>
             </tr>
           </thead>
           <tbody>
@@ -104,7 +107,7 @@ const vql = STAGED_PROJECTS.vql;
       <div class="callout callout-vql ordering-callout">
         <h3>Canonical Little-Endian Convention</h3>
         <p>
-          Every gate, state vector, density matrix, partial trace, and QEC syndrome decoder in VQL locks <strong>little-endian (<code>q_0</code> = LSB, bitmask <code>i64(1) &lt;&lt; q</code>)</strong>, matching Qiskit, Stim, and bitmask indexing. Basis state index <code>k</code> encodes <code>|q_(n-1) ... q_1 q_0&gt;</code> where qubit <code>q</code> equals <code>(k &gt;&gt; q) &amp; 1</code>.
+          Every gate, state vector, density matrix, MPS tensor, partial trace, and QEC syndrome decoder in VQL locks <strong>little-endian (<code>q_0</code> = LSB, bitmask <code>i64(1) &lt;&lt; q</code>)</strong>, matching Qiskit, Stim, and bitmask indexing. Basis state index <code>k</code> encodes <code>|q_(n-1) ... q_1 q_0&gt;</code> where qubit <code>q</code> equals <code>(k &gt;&gt; q) &amp; 1</code>.
         </p>
       </div>
     </div>
@@ -116,7 +119,7 @@ const vql = STAGED_PROJECTS.vql;
         <span class="eyebrow eyebrow-vql">Module Catalog</span>
         <h2 id="vql-packages-heading">Pure-V Subpackages in VQL {vql.version}</h2>
         <p>
-          Browse source and docs in <a href={vql.repoUrl} target="_blank" rel="noopener noreferrer"><code>vlang-science/vql</code></a> or generate HTML reference docs locally with <code>v doc -m vql</code> (portal <code>v doc</code> integration coming soon).
+          Covers Euler ZYZ &amp; 2-qubit SU(4) KAK synthesis, 50-qubit MPS &amp; stochastic trajectories, Pauli tomography &amp; entanglement, QPE/Teleportation/BV/QAOA/Shor-15/VQE-H<sub>2</sub>, and Shor/CSS QEC codes &amp; decoders.
         </p>
       </div>
 
@@ -126,12 +129,78 @@ const vql = STAGED_PROJECTS.vql;
             <article class="card pkg-card">
               <div class="pkg-head">
                 <code class="pkg-name">{pkg.name}</code>
-                <span class:list={['status-pill', pkg.status === 'v0.1.0' ? 'status-yes' : 'status-planned']}>
-                  {pkg.status}
-                </span>
+                <span class="status-pill status-yes">{pkg.status}</span>
               </div>
               <h3>{pkg.target}</h3>
               <p>{pkg.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="section-tight" aria-labelledby="vql-bench-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vql">Reproducible -prod Benchmarks</span>
+        <h2 id="vql-bench-heading">Measured Execution vs NumPy &amp; Large-Qubit Simulators</h2>
+        <p>
+          Measured on AMD Ryzen 9 5900X with <code>v -no-parallel -prod -no-prod-options -cc gcc -cflags -O3 -cflags -fno-lto</code> (single-threaded, warm-up outside timing loops). See <a href={`${vql.repoUrl}/blob/main/benchmarks/README.md`} target="_blank" rel="noopener noreferrer"><code>benchmarks/README.md</code></a>.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Workload</th>
+              <th>Size &amp; Iterations</th>
+              <th>VQL (-prod)</th>
+              <th>Reference Baseline</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              VQL_BENCHMARKS.map((row) => (
+                <tr>
+                  <td><strong>{row.benchmark}</strong></td>
+                  <td><code>{row.size}</code></td>
+                  <td><strong class="mono">{row.vqlMs}</strong></td>
+                  <td>{row.baseline}</td>
+                  <td>{row.notes}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="acknowledgements" class="section-tight" aria-labelledby="vql-ack-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vql">Community Acknowledgements &amp; Prior Art</span>
+        <h2 id="vql-ack-heading">Open-Source Attribution in the V Ecosystem</h2>
+        <p>
+          We respectfully acknowledge independent prior open-source quantum work in V while clearly distinguishing external project ownership and licensing.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {
+          VQL_ACKNOWLEDGEMENTS.map((item) => (
+            <article class="card ack-card">
+              <div class="ack-head">
+                <h3>
+                  <a href={item.url} target="_blank" rel="noopener noreferrer">{item.name}</a>
+                </h3>
+                <span class="badge badge-v">{item.license}</span>
+              </div>
+              <p class="ack-role mono">{item.role}</p>
+              <p>{item.note}</p>
             </article>
           ))
         }
@@ -252,13 +321,15 @@ const vql = STAGED_PROJECTS.vql;
     font-size: 0.93rem;
   }
 
-  .pkg-card {
+  .pkg-card,
+  .ack-card {
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
   }
 
-  .pkg-head {
+  .pkg-head,
+  .ack-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -271,11 +342,19 @@ const vql = STAGED_PROJECTS.vql;
     color: var(--accent-vql);
   }
 
-  .pkg-card h3 {
+  .pkg-card h3,
+  .ack-card h3 {
     margin-bottom: 0;
   }
 
-  .pkg-card p {
+  .ack-role {
+    font-size: 0.78rem;
+    color: var(--accent-vql);
+    margin-bottom: 0;
+  }
+
+  .pkg-card p,
+  .ack-card p {
     margin-bottom: 0;
     font-size: 0.92rem;
   }

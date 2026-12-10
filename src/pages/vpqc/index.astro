@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import { STAGED_PROJECTS } from '../../data/ecosystem';
 import {
+  VPQC_ACKNOWLEDGEMENTS,
   VPQC_DESIGN_SNIPPET,
   VPQC_HYGIENE_RULES,
   VPQC_SUBPACKAGES,
@@ -33,6 +34,7 @@ const vpqc = STAGED_PROJECTS.vpqc;
         <div class="hero-actions">
           <a class="btn btn-vpqc" href={vpqc.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           <a class="btn" href={vpqc.releasesUrl} target="_blank" rel="noopener noreferrer">Release {vpqc.version}</a>
+          <a class="btn" href={`${vpqc.repoUrl}/tree/main/examples`} target="_blank" rel="noopener noreferrer">6 Runnable Examples</a>
           <a class="btn" href="/architecture/#domain-invariants">ADR-004 Isolation Rules</a>
           <a class="btn" href="/vql/">Explore VQL</a>
         </div>
@@ -50,14 +52,14 @@ const vpqc = STAGED_PROJECTS.vpqc;
       <div class="grid-2 vpqc-install-grid">
         <div class="card install-card">
           <span class="eyebrow eyebrow-vpqc">Quick Start</span>
-          <h2 id="vpqc-install-heading">Install &amp; Verify Isolation</h2>
+          <h2 id="vpqc-install-heading">Install, Run Examples &amp; Benchmark</h2>
           <p>
-            Install directly from GitHub into <code>~/.vmodules/vpqc</code> with zero dependencies on VSL, VTL, VQL, or <code>-lcrypto</code> in default Pure-V mode. Inspect symbols locally with <code>v doc</code> (portal API docs coming soon).
+            Install directly from GitHub into <code>~/.vmodules/vpqc</code> with zero dependencies on VSL, VTL, VQL, or <code>-lcrypto</code> in default Pure-V mode (including Pure-V <code>SLH-DSA-SHAKE-128f/128s</code>). Inspect symbols locally with <code>v doc -m vpqc</code> (portal API docs coming soon).
           </p>
           <CodeBlock
-            title="Install VPQC & generate local docs"
+            title="Install VPQC, inspect docs & run -prod benchmarks"
             lang="sh"
-            code={`${vpqc.installGitCmd}\nv doc -m vpqc`}
+            code={`${vpqc.installGitCmd}\nv doc -m vpqc\n# Reproducible -prod benchmarks vs OpenSSL 4.1.1:\n# python3 ~/.vmodules/vpqc/benchmarks/run_benchmarks.py`}
           />
         </div>
 
@@ -70,9 +72,9 @@ const vpqc = STAGED_PROJECTS.vpqc;
     <div class="container">
       <div class="section-header">
         <span class="eyebrow eyebrow-vpqc">Minimal Trusted Computing Base</span>
-        <h2 id="vpqc-isolation-heading">Cryptographic Isolation &amp; OpenSSL 3.5+ Caveat</h2>
+        <h2 id="vpqc-isolation-heading">Cryptographic Isolation &amp; Dual-Mode SLH-DSA</h2>
         <p>
-          Security-critical cryptography never pulls in scientific BLAS/LAPACK, tensor autograd, GPU bindings, or quantum simulators. Default Pure-V builds compile without <code>-lcrypto</code>.
+          Security-critical cryptography never pulls in scientific BLAS/LAPACK, tensor autograd, GPU bindings, or quantum simulators. Default Pure-V builds compile without <code>-lcrypto</code> while delivering ML-KEM, ML-DSA, Pure-V SLH-DSA-SHAKE-128f/128s, hybrids, authenticated KEM-DEM envelopes, and PEM/OID codecs.
         </p>
       </div>
 
@@ -88,9 +90,9 @@ const vpqc = STAGED_PROJECTS.vpqc;
       </div>
 
       <div class="callout callout-vpqc slhdsa-callout">
-        <h3>FIPS 205 SLH-DSA OpenSSL 3.5+ FFI Caveat</h3>
+        <h3>FIPS 205 SLH-DSA: Pure-V SHAKE-128f/128s + OpenSSL 3.5+ FFI Caveat</h3>
         <p>
-          V stdlib&apos;s <code>x.crypto.slhdsa</code> emits <code>#flag -lcrypto</code> unconditionally and installs an <code>init()</code> check that panics if <code>OpenSSL &lt; 3.5</code>. To protect Pure-V builds from unexpected C linkage or startup crashes, <code>vpqc.slhdsa</code> imports <code>x.crypto.slhdsa</code> exclusively behind <code>-d vpqc_slhdsa_openssl</code>; default Pure-V builds return <code>is_available() == false</code> and an explicit error on SLH-DSA calls.
+          In <code>vpqc {vpqc.version}</code>, <code>vpqc.slhdsa</code> includes 100% Pure-V <code>SLH-DSA-SHAKE-128f</code> and <code>SLH-DSA-SHAKE-128s</code> cross-checked against OpenSSL 4.1.1 with zero <code>-lcrypto</code> linkage. Because V stdlib&apos;s <code>x.crypto.slhdsa</code> emits <code>#flag -lcrypto</code> unconditionally and installs an <code>init()</code> check that panics if <code>OpenSSL &lt; 3.5</code>, all 10 additional OpenSSL-backed variants remain isolated behind <code>-d vpqc_slhdsa_openssl</code> so default Pure-V builds never crash on older OpenSSL hosts.
         </p>
       </div>
     </div>
@@ -100,9 +102,9 @@ const vpqc = STAGED_PROJECTS.vpqc;
     <div class="container">
       <div class="section-header">
         <span class="eyebrow eyebrow-vpqc">Module Catalog</span>
-        <h2 id="vpqc-packages-heading">NIST Standards, Hybrid KEM &amp; Migration Tooling ({vpqc.version})</h2>
+        <h2 id="vpqc-packages-heading">NIST Standards, Authenticated Envelopes &amp; Migration ({vpqc.version})</h2>
         <p>
-          Browse source and security policies in <a href={vpqc.repoUrl} target="_blank" rel="noopener noreferrer"><code>vlang-science/vpqc</code></a> or generate HTML reference docs locally with <code>v doc -m vpqc</code> (portal <code>v doc</code> integration coming soon).
+          Browse source, 6 runnable examples, <code>-prod</code> benchmarks vs OpenSSL 4.1.1, and security policies in <a href={vpqc.repoUrl} target="_blank" rel="noopener noreferrer"><code>vlang-science/vpqc</code></a>, or generate HTML reference docs locally with <code>v doc -m vpqc</code>.
         </p>
       </div>
 
@@ -123,7 +125,7 @@ const vpqc = STAGED_PROJECTS.vpqc;
                   <td>
                     <code>{pkg.name}</code>
                     <div>
-                      <span class:list={['status-pill', pkg.status === 'v0.1.0 (Pure V)' ? 'status-yes' : 'status-part']}>
+                      <span class:list={['status-pill', pkg.status === 'v0.2.0 (Pure V)' ? 'status-yes' : 'status-part']}>
                         {pkg.status}
                       </span>
                     </div>
@@ -136,6 +138,39 @@ const vpqc = STAGED_PROJECTS.vpqc;
             }
           </tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="acknowledgements" class="section-tight" aria-labelledby="vpqc-ack-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vpqc">Community Acknowledgements &amp; Prior Art</span>
+        <h2 id="vpqc-ack-heading">Upstream Cryptography &amp; Standards Attribution</h2>
+        <p>
+          <code>vpqc</code> gratefully acknowledges community V cryptography projects, upstream V stdlib / Go cryptographic authors, and public NIST/IETF standards.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        {
+          VPQC_ACKNOWLEDGEMENTS.map((item) => (
+            <article class="card ack-card">
+              <div class="ack-head">
+                <h3>
+                  {
+                    item.url
+                      ? <a href={item.url} target="_blank" rel="noopener noreferrer">{item.name}</a>
+                      : item.name
+                  }
+                </h3>
+                <span class="badge badge-v">{item.license}</span>
+              </div>
+              <p class="ack-role mono">{item.role}</p>
+              <p>{item.note}</p>
+            </article>
+          ))
+        }
       </div>
     </div>
   </section>
@@ -261,6 +296,36 @@ const vpqc = STAGED_PROJECTS.vpqc;
   .slhdsa-callout p {
     font-size: 0.92rem;
     margin-bottom: 0;
+  }
+
+  .ack-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .ack-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .ack-card h3 {
+    margin-bottom: 0;
+    font-size: 1.05rem;
+  }
+
+  .ack-role {
+    font-size: 0.77rem;
+    color: var(--accent-vpqc);
+    margin-bottom: 0;
+  }
+
+  .ack-card p {
+    margin-bottom: 0;
+    font-size: 0.91rem;
   }
 
   @media (max-width: 600px) {
