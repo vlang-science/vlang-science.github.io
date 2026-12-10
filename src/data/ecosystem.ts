@@ -82,7 +82,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     id: 'vsl',
     name: 'VSL',
     fullName: 'The V Scientific Library',
-    version: 'v0.2.0-beta.4',
+    version: 'v0.2.0-beta.5',
     tagline:
       'High-performance numerical methods, BLAS/LAPACK, FFT, special functions, statistics, classical ML, and GPU compute backends in V.',
     summary:
@@ -108,7 +108,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     id: 'vtl',
     name: 'VTL',
     fullName: 'The V Tensor Library',
-    version: 'v0.2.0-beta.4',
+    version: 'v0.2.0-beta.5',
     tagline:
       'N-dimensional tensors, reverse-mode autograd, neural networks, and VSL-backed CPU, CUDA, and Vulkan compute paths.',
     summary:
@@ -159,7 +159,7 @@ export const INSTALL_METHODS: InstallMethod[] = [
     label: 'create-vlang-app',
     title: 'Scaffold a starter project',
     code: `# Install the create-vlang-app CLI (once)\ncurl -fsSL \\\n  https://create-awesome-vlang-app.vercel.app/install.sh | sh\n\n# Scaffold a VSL or VTL starter project\ncreate-vlang-app my-vsl-app --template vsl-starter\ncreate-vlang-app my-vtl-app --template vtl-starter`,
-    note: 'Generates a runnable project pinned to vlang-science/vsl and vlang-science/vtl v0.2.0-beta.4 with tests and optional addons.',
+    note: 'Generates a runnable project pinned to vlang-science/vsl and vlang-science/vtl v0.2.0-beta.5 with tests and optional addons.',
   },
 ];
 
