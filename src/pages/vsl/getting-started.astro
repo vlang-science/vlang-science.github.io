@@ -13,6 +13,16 @@ v install vsl
 # Or install the latest main branch from GitHub
 v install --git https://github.com/vlang-science/vsl`;
 
+const scaffoldCva = `# Install the create-vlang-app CLI (once)
+curl -fsSL https://create-awesome-vlang-app.vercel.app/install.sh | sh
+
+# Scaffold a VSL starter pinned to vlang-science/vsl@v0.2.0-beta.4
+create-vlang-app my-vsl-app --template vsl-starter
+cd my-vsl-app && v run . && v test .
+
+# Optional: include scientific addons (vsl-classical-ml, vsl-plotting)
+create-vlang-app my-vsl-ml --template vsl-starter --addons vsl-classical-ml,vsl-plotting`;
+
 const dockerInstall = `git clone https://github.com/ulises-jeremias/hello-vsl
 cd hello-vsl
 # Follow the setup instructions in the template README`;
@@ -82,11 +92,17 @@ v -prod -o /tmp/vsl-bench ~/.vmodules/vsl/examples/blas_performance_comparison/m
     <div class="container guide-steps">
       <article class="card step-card">
         <span class="step-num mono">Step 01</span>
-        <h2>Install V and VSL</h2>
+        <h2>Install V and VSL (or Scaffold a Starter Project)</h2>
         <p>
-          Ensure you have an up-to-date <a href="https://vlang.io" target="_blank" rel="noopener noreferrer">V compiler</a> installed, then install VSL into <code>~/.vmodules/vsl</code>.
+          Ensure you have an up-to-date <a href="https://vlang.io" target="_blank" rel="noopener noreferrer">V compiler</a> installed, then install VSL into <code>~/.vmodules/vsl</code> — or scaffold a ready-to-run project with <a href="https://create-awesome-vlang-app.vercel.app/templates/vsl-starter" target="_blank" rel="noopener noreferrer"><code>create-vlang-app</code></a> (<code>vsl-starter</code>).
         </p>
-        <CodeBlock title="Install VSL" lang="sh" code={installVpm} />
+        <div class="step-blocks">
+          <CodeBlock title="Install VSL module" lang="sh" code={installVpm} />
+          <CodeBlock title="Quick scaffold with create-vlang-app" lang="sh" code={scaffoldCva} />
+        </div>
+        <p class="step-note">
+          Need classical ML or plotting helpers out of the box? Compose compatible addons such as <code>vsl-classical-ml</code> or <code>vsl-plotting</code> via <code>--addons</code>.
+        </p>
       </article>
 
       <article class="card step-card">
@@ -197,6 +213,19 @@ v -prod -o /tmp/vsl-bench ~/.vmodules/vsl/examples/blas_performance_comparison/m
 
   .step-card p {
     margin-bottom: 0.15rem;
+  }
+
+  .step-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .step-note {
+    margin-top: 0.15rem;
+    margin-bottom: 0;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
   }
 
   .guide-next {

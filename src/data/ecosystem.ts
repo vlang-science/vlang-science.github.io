@@ -154,6 +154,13 @@ export const INSTALL_METHODS: InstallMethod[] = [
     code: `vpkg get https://github.com/vlang-science/vsl\nvpkg get https://github.com/vlang-science/vtl`,
     note: 'Alternative package installation for workflows using vpkg manifests.',
   },
+  {
+    id: 'cva',
+    label: 'create-vlang-app',
+    title: 'Scaffold a starter project',
+    code: `# Install the create-vlang-app CLI (once)\ncurl -fsSL \\\n  https://create-awesome-vlang-app.vercel.app/install.sh | sh\n\n# Scaffold a VSL or VTL starter project\ncreate-vlang-app my-vsl-app --template vsl-starter\ncreate-vlang-app my-vtl-app --template vtl-starter`,
+    note: 'Generates a runnable project pinned to vlang-science/vsl and vlang-science/vtl v0.2.0-beta.4 with tests and optional addons.',
+  },
 ];
 
 export const ECOSYSTEM_PRINCIPLES = [
