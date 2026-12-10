@@ -21,7 +21,7 @@ const vql = STAGED_PROJECTS.vql;
     <div class="container">
       <div class="card hero-card-vql">
         <div class="hero-id-row">
-          <div class="emblem-box mono" aria-hidden="true">|q⟩</div>
+          <img src={vql.logo} width="84" height="84" alt={vql.logoAlt} />
           <div>
             <div class="hero-badges">
               <span class="eyebrow eyebrow-vql">ADR-003 · Pure-V Quantum Computing &amp; QEC</span>
@@ -35,6 +35,7 @@ const vql = STAGED_PROJECTS.vql;
         <div class="hero-actions">
           <a class="btn btn-vql" href={vql.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           <a class="btn" href={vql.releasesUrl} target="_blank" rel="noopener noreferrer">Release {vql.version}</a>
+          <a class="btn" href={vql.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #4)</a>
           <a class="btn" href={`${vql.repoUrl}/tree/main/examples`} target="_blank" rel="noopener noreferrer">9 Runnable Examples</a>
           <a class="btn" href="/architecture/#domain-invariants">ADR-003 Invariants</a>
           <a class="btn" href="/vpqc/">Explore VPQC</a>
@@ -229,19 +230,11 @@ const vql = STAGED_PROJECTS.vql;
     gap: 1.15rem;
   }
 
-  .emblem-box {
-    width: 76px;
-    height: 76px;
+  .hero-id-row img {
+    width: 84px;
+    height: 84px;
     flex-shrink: 0;
-    border-radius: var(--radius-md);
-    background-color: var(--accent-vql-soft);
-    border: 1px solid rgba(3, 105, 161, 0.28);
-    color: var(--accent-vql);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.65rem;
-    font-weight: 700;
+    display: block;
   }
 
   .hero-badges {

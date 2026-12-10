@@ -20,7 +20,7 @@ const vpqc = STAGED_PROJECTS.vpqc;
     <div class="container">
       <div class="card hero-card-vpqc">
         <div class="hero-id-row">
-          <div class="emblem-box mono" aria-hidden="true">PQC</div>
+          <img src={vpqc.logo} width="84" height="84" alt={vpqc.logoAlt} />
           <div>
             <div class="hero-badges">
               <span class="eyebrow eyebrow-vpqc">ADR-004 · Isolated NIST PQC &amp; Migration</span>
@@ -34,6 +34,7 @@ const vpqc = STAGED_PROJECTS.vpqc;
         <div class="hero-actions">
           <a class="btn btn-vpqc" href={vpqc.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           <a class="btn" href={vpqc.releasesUrl} target="_blank" rel="noopener noreferrer">Release {vpqc.version}</a>
+          <a class="btn" href={vpqc.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #5)</a>
           <a class="btn" href={`${vpqc.repoUrl}/tree/main/examples`} target="_blank" rel="noopener noreferrer">6 Runnable Examples</a>
           <a class="btn" href="/architecture/#domain-invariants">ADR-004 Isolation Rules</a>
           <a class="btn" href="/vql/">Explore VQL</a>
@@ -196,19 +197,11 @@ const vpqc = STAGED_PROJECTS.vpqc;
     gap: 1.15rem;
   }
 
-  .emblem-box {
-    width: 76px;
-    height: 76px;
+  .hero-id-row img {
+    width: 84px;
+    height: 84px;
     flex-shrink: 0;
-    border-radius: var(--radius-md);
-    background-color: var(--accent-vpqc-soft);
-    border: 1px solid rgba(180, 83, 9, 0.28);
-    color: var(--accent-vpqc);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.35rem;
-    font-weight: 700;
+    display: block;
   }
 
   .hero-badges {

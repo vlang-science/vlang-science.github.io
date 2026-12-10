@@ -123,7 +123,7 @@ y.backprop()!`;
       <div class="grid-2 staged-pillars-grid">
         <article class="card pillar-card pillar-vql">
           <div class="pillar-top">
-            <div class="staged-emblem staged-emblem-vql mono" aria-hidden="true">|q⟩</div>
+            <img src={STAGED_PROJECTS.vql.logo} width="64" height="64" alt={STAGED_PROJECTS.vql.logoAlt} />
             <div>
               <div class="pillar-badges">
                 <span class="badge badge-vql">{STAGED_PROJECTS.vql.version}</span>
@@ -145,7 +145,7 @@ y.backprop()!`;
 
         <article class="card pillar-card pillar-vpqc">
           <div class="pillar-top">
-            <div class="staged-emblem staged-emblem-vpqc mono" aria-hidden="true">PQC</div>
+            <img src={STAGED_PROJECTS.vpqc.logo} width="64" height="64" alt={STAGED_PROJECTS.vpqc.logoAlt} />
             <div>
               <div class="pillar-badges">
                 <span class="badge badge-vpqc">{STAGED_PROJECTS.vpqc.version}</span>
@@ -311,11 +311,11 @@ y.backprop()!`;
         <span class="eyebrow">Roadmaps &amp; Governance</span>
         <h2 id="roadmap-heading">Open-Source Organization Projects &amp; Standards</h2>
         <p>
-          Issues across <code>vsl</code> and <code>vtl</code> are tracked publicly in three GitHub Projects under shared engineering and documentation standards.
+          Issues across <code>vsl</code>, <code>vtl</code>, <code>vql</code>, and <code>vpqc</code> are tracked publicly in five GitHub Projects under shared engineering and documentation standards.
         </p>
       </div>
 
-      <div class="grid-3 roadmap-grid">
+      <div class="roadmap-grid">
         {
           ROADMAP_PROJECTS.map((proj) => (
             <article class="card roadmap-card">
@@ -444,30 +444,6 @@ y.backprop()!`;
     margin-top: 1.5rem;
   }
 
-  .staged-emblem {
-    width: 64px;
-    height: 64px;
-    flex-shrink: 0;
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 1.2rem;
-  }
-
-  .staged-emblem-vql {
-    background-color: var(--accent-vql-soft);
-    border: 1px solid rgba(3, 105, 161, 0.28);
-    color: var(--accent-vql);
-  }
-
-  .staged-emblem-vpqc {
-    background-color: var(--accent-vpqc-soft);
-    border: 1px solid rgba(180, 83, 9, 0.28);
-    color: var(--accent-vpqc);
-  }
-
   .pillar-badges {
     display: flex;
     flex-wrap: wrap;
@@ -522,13 +498,32 @@ y.backprop()!`;
   }
 
   .roadmap-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.25rem;
     margin-bottom: 1.5rem;
   }
 
   .roadmap-card {
+    grid-column: span 2;
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
+  }
+
+  .roadmap-card:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  @media (max-width: 900px) {
+    .roadmap-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .roadmap-card,
+    .roadmap-card:nth-child(n + 4) {
+      grid-column: span 1;
+    }
   }
 
   .roadmap-top {

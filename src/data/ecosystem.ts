@@ -35,9 +35,13 @@ export interface StagedProjectMeta {
   ciStatus: string;
   tagline: string;
   summary: string;
+  logo: string;
+  logoAlt: string;
+  accentColor: string;
   sitePath: string;
   repoUrl: string;
   releasesUrl: string;
+  projectUrl: string;
   installGitCmd: string;
   apiNote: string;
   dependencies: string;
@@ -181,9 +185,13 @@ export const STAGED_PROJECTS: Record<'vql' | 'vpqc', StagedProjectMeta> = {
       'Pure-V quantum circuits, Euler/KAK synthesis, OOM-safe state-vector, density-matrix, Clifford stabilizer, trajectory, and 50q MPS simulators, QIS tomography, algorithms, and Shor/CSS QEC.',
     summary:
       'Zero-dependency Pure-V quantum computing (v0.2.0): canonical little-endian (q0 = LSB) circuits, Euler ZYZ & SU(4) KAK synthesis, bounded 50q Matrix Product State & trajectory simulators, Pauli tomography, Shor-15 / QAOA / VQE-H2, and Shor/CSS QEC.',
+    logo: '/assets/brand/vql-logo.svg',
+    logoAlt: 'VQL Bloch sphere quantum vector logo',
+    accentColor: '#0369A1',
     sitePath: '/vql/',
     repoUrl: 'https://github.com/vlang-science/vql',
     releasesUrl: 'https://github.com/vlang-science/vql/releases/tag/v0.2.0',
+    projectUrl: 'https://github.com/orgs/vlang-science/projects/4',
     installGitCmd: 'v install --git https://github.com/vlang-science/vql',
     apiNote: 'Run `v doc -m vql` locally (portal API docs coming soon)',
     dependencies: 'dependencies: [] (Pure-V core; zero external runtime)',
@@ -204,9 +212,13 @@ export const STAGED_PROJECTS: Record<'vql' | 'vpqc', StagedProjectMeta> = {
       'Pure-V NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), Pure-V FIPS 205 (SLH-DSA-SHAKE-128f/128s) + gated OpenSSL 3.5+ FFI, hybrid KEM/signatures, KEM-DEM envelopes, PEM/OID codecs, and NIST IR 8547 auditing.',
     summary:
       'Minimal-TCB post-quantum cryptography (v0.2.0) isolated from numerical and GPU stacks (dependencies: []), featuring Pure-V ML-KEM, ML-DSA, SLH-DSA-SHAKE-128f/128s, X25519MLKEM768 & Ed25519+ML-DSA-65 hybrids, authenticated KEM-DEM envelopes, and PEM/OID codecs.',
+    logo: '/assets/brand/vpqc-logo.svg',
+    logoAlt: 'VPQC cryptographic shield and lattice vector logo',
+    accentColor: '#B45309',
     sitePath: '/vpqc/',
     repoUrl: 'https://github.com/vlang-science/vpqc',
     releasesUrl: 'https://github.com/vlang-science/vpqc/releases/tag/v0.2.0',
+    projectUrl: 'https://github.com/orgs/vlang-science/projects/5',
     installGitCmd: 'v install --git https://github.com/vlang-science/vpqc',
     apiNote: 'Run `v doc -m vpqc` locally (portal API docs coming soon)',
     dependencies: 'dependencies: [] (ZERO dependency on VSL, VTL, or VQL)',
@@ -397,6 +409,22 @@ export const ROADMAP_PROJECTS: RoadmapProject[] = [
       'Core tensor operations, Array API & NumPy parity, NPY/NPZ & CSV I/O, device naming contracts, documentation, and developer workflows.',
     url: 'https://github.com/orgs/vlang-science/projects/3',
   },
+  {
+    number: '#4',
+    title: 'VQL Quantum Computing & QEC',
+    focus: 'Pure-V circuits, simulators & QEC',
+    scope:
+      'Quantum circuits, state-vector/density-matrix/Clifford/MPS simulators, OOM admission controls, QIS metrics, algorithms, and QEC decoders in pure V.',
+    url: 'https://github.com/orgs/vlang-science/projects/4',
+  },
+  {
+    number: '#5',
+    title: 'VPQC Post-Quantum Cryptography & Security',
+    focus: 'Isolated NIST PQC & migration',
+    scope:
+      'Strictly isolated pure-V post-quantum cryptography (FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA, X25519+ML-KEM-768, KEM-DEM envelopes, NIST IR 8547 migration).',
+    url: 'https://github.com/orgs/vlang-science/projects/5',
+  },
 ];
 
 export const COMMUNITY_SHOWCASE: CommunityProject[] = [
@@ -421,12 +449,12 @@ export const GOVERNANCE_RULES = [
   {
     title: 'Issue-First Pull Requests',
     detail:
-      'Every PR across VSL and VTL links an active GitHub issue (Closes #n / Refs #n), enforced by DangerJS with automatic closure of newly opened unlinked PRs (exempting bots).',
+      'Every PR across VSL, VTL, VQL, and VPQC links an active GitHub issue (Closes #n / Refs #n), enforced by DangerJS with automatic closure of newly opened unlinked PRs (exempting bots).',
   },
   {
     title: 'Public API Documentation Gate',
     detail:
-      'Every public symbol is checked by tools/audit_public_docs.py (missing_public_docs=0) and built directly into /vsl/api/ and /vtl/api/.',
+      'Every public symbol is checked by tools/audit_public_docs.py (missing_public_docs=0), with VSL and VTL API docs built directly into /vsl/api/ and /vtl/api/.',
   },
   {
     title: 'Scoped, Memory-Safe CI & Benchmarks',

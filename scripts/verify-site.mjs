@@ -16,6 +16,10 @@ const REQUIRED_BRAND_ASSETS = [
   'assets/brand/vsl-logo.png',
   'assets/brand/vtl-logo.svg',
   'assets/brand/vtl-logo.png',
+  'assets/brand/vql-logo.svg',
+  'assets/brand/vql-logo.png',
+  'assets/brand/vpqc-logo.svg',
+  'assets/brand/vpqc-logo.png',
 ];
 
 const REQUIRED_ROUTES = [
