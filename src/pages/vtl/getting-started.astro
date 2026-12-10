@@ -14,6 +14,16 @@ v install vtl
 v install --git https://github.com/vlang-science/vsl
 v install --git https://github.com/vlang-science/vtl`;
 
+const scaffoldCva = `# Install the create-vlang-app CLI (once)
+curl -fsSL https://create-awesome-vlang-app.vercel.app/install.sh | sh
+
+# Scaffold a VTL starter pinned to vlang-science/vtl@v0.2.0-beta.4
+create-vlang-app my-vtl-app --template vtl-starter
+cd my-vtl-app && v run . && v test .
+
+# Optional: include CPU NN or VSL plotting bridge addons
+create-vlang-app my-vtl-nn --template vtl-starter --addons vtl-nn-cpu,vtl-vsl-bridge`;
+
 const firstTensor = `module main
 
 import vtl
@@ -74,11 +84,17 @@ systemd-run --user --scope --property=MemoryMax=4G --property=MemorySwapMax=0 \\
     <div class="container guide-steps">
       <article class="card step-card">
         <span class="step-num mono">Step 01</span>
-        <h2>Install VTL and VSL</h2>
+        <h2>Install VTL and VSL (or Scaffold a Starter Project)</h2>
         <p>
-          VTL depends on <a href={PROJECTS.vsl.sitePath}>VSL</a> for linear algebra, FFTs, and backend compute kernels. Installing via <code>v install vtl</code> resolves both modules into <code>~/.vmodules/</code>.
+          VTL depends on <a href={PROJECTS.vsl.sitePath}>VSL</a> for linear algebra, FFTs, and backend compute kernels. Installing via <code>v install vtl</code> resolves both modules into <code>~/.vmodules/</code>, or you can scaffold a complete workspace using <a href="https://create-awesome-vlang-app.vercel.app/templates/vtl-starter" target="_blank" rel="noopener noreferrer"><code>create-vlang-app</code></a> (<code>vtl-starter</code>).
         </p>
-        <CodeBlock title="Install VTL" lang="sh" code={installVtl} />
+        <div class="step-blocks">
+          <CodeBlock title="Install VTL module" lang="sh" code={installVtl} />
+          <CodeBlock title="Quick scaffold with create-vlang-app" lang="sh" code={scaffoldCva} />
+        </div>
+        <p class="step-note">
+          Optional addons: add <code>vtl-nn-cpu</code> for a CPU neural-network training loop or <code>vtl-vsl-bridge</code> to connect VTL tensors with <code>vsl.plot</code>.
+        </p>
       </article>
 
       <article class="card step-card">
@@ -196,6 +212,19 @@ systemd-run --user --scope --property=MemoryMax=4G --property=MemorySwapMax=0 \\
 
   .step-card p {
     margin-bottom: 0.15rem;
+  }
+
+  .step-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .step-note {
+    margin-top: 0.15rem;
+    margin-bottom: 0;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
   }
 
   .guide-next {
