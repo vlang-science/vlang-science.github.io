@@ -1,0 +1,265 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { STAGED_PROJECTS } from '../../data/ecosystem';
+import {
+  VPQC_DESIGN_SNIPPET,
+  VPQC_HYGIENE_RULES,
+  VPQC_SUBPACKAGES,
+} from '../../data/vpqc';
+
+const vpqc = STAGED_PROJECTS.vpqc;
+---
+
+<BaseLayout
+  title="VPQC (Staged / Pre-Release) — The V Post-Quantum Cryptography Library"
+  description={vpqc.tagline}
+>
+  <section class="section staged-hero">
+    <div class="container">
+      <div class="callout callout-vpqc staged-banner" role="status">
+        <div>
+          <span class="badge badge-staged">{vpqc.statusBadge}</span>
+          <strong>{vpqc.gateNote}</strong>
+        </div>
+        <p>
+          <strong>VPQC</strong> is currently staged under <code>ADR-004</code>. The public GitHub repository, VPM installation (<code>v install</code>), and generated <code>v doc</code> API reference will be published only after independent Gate 2 architecture, security, and code review sign-off.
+        </p>
+      </div>
+
+      <div class="card hero-card-vpqc">
+        <div class="hero-id-row">
+          <div class="emblem-box mono" aria-hidden="true">PQC</div>
+          <div>
+            <div class="hero-badges">
+              <span class="eyebrow eyebrow-vpqc">ADR-004 · Isolated NIST PQC &amp; Migration</span>
+              <span class="badge badge-staged">{vpqc.statusBadge}</span>
+            </div>
+            <h1>{vpqc.fullName} (VPQC)</h1>
+          </div>
+        </div>
+        <p class="hero-lede">{vpqc.summary}</p>
+        <div class="hero-actions">
+          <a class="btn btn-vpqc" href="/architecture/#domain-invariants">View ADR-004 Isolation Rules</a>
+          <a class="btn" href="/architecture/#dag-boundaries">Ecosystem DAG</a>
+          <a class="btn" href="/vql/">Explore VQL (Staged)</a>
+        </div>
+        <div class="hero-meta mono">
+          <span><strong>Manifest:</strong> {vpqc.dependencies}</span>
+          <span><strong>Standards:</strong> FIPS 203 · 204 · 205 · IR 8547</span>
+          <span><strong>Gate Status:</strong> {vpqc.gateNote}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="vpqc-isolation-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vpqc">Minimal Trusted Computing Base</span>
+        <h2 id="vpqc-isolation-heading">Cryptographic Isolation &amp; OpenSSL 3.5+ Caveat</h2>
+        <p>
+          Security-critical cryptography never pulls in scientific BLAS/LAPACK, tensor autograd, GPU bindings, or quantum simulators. Default Pure-V builds compile without <code>-lcrypto</code>.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        {
+          VPQC_HYGIENE_RULES.map((rule) => (
+            <article class="card rule-card">
+              <h3>{rule.title}</h3>
+              <p>{rule.detail}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="grid-2 vpqc-design-grid">
+        <div class="callout callout-vpqc slhdsa-callout">
+          <h3>FIPS 205 SLH-DSA OpenSSL 3.5+ FFI Caveat</h3>
+          <p>
+            V stdlib&apos;s <code>x.crypto.slhdsa</code> emits <code>#flag -lcrypto</code> unconditionally and installs an <code>init()</code> check that panics if <code>OpenSSL &lt; 3.5</code>.
+          </p>
+          <p>
+            To protect Pure-V builds from unexpected C linkage or startup crashes, <code>vpqc.slhdsa</code> imports <code>x.crypto.slhdsa</code> exclusively behind <code>-d vpqc_slhdsa_openssl</code>. Default Pure-V builds return <code>is_available() == false</code> and an explicit error on SLH-DSA calls.
+          </p>
+        </div>
+
+        <CodeBlock title="vpqc_staged_preview.v (Design Preview)" lang="v" code={VPQC_DESIGN_SNIPPET} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="vpqc-packages-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vpqc">Staged Module Layout</span>
+        <h2 id="vpqc-packages-heading">NIST Standards, Hybrid KEM &amp; Migration Tooling</h2>
+        <p>
+          API documentation and installation commands will go live after Gate 2 sign-off and repository creation.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Subpackage</th>
+              <th>Standard / Specification</th>
+              <th>Build Mode</th>
+              <th>Scope &amp; Verification</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              VPQC_SUBPACKAGES.map((pkg) => (
+                <tr>
+                  <td>
+                    <code>{pkg.name}</code>
+                    <div>
+                      <span class:list={['status-pill', pkg.status === 'Staged (M5)' ? 'status-part' : 'status-planned']}>
+                        {pkg.status}
+                      </span>
+                    </div>
+                  </td>
+                  <td><strong>{pkg.standard}</strong></td>
+                  <td><code>{pkg.buildMode}</code></td>
+                  <td>{pkg.summary}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .staged-hero {
+    padding-top: 2.25rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .staged-banner {
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .staged-banner > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .staged-banner p {
+    margin-bottom: 0;
+    font-size: 0.94rem;
+  }
+
+  .hero-card-vpqc {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    border-top: 3px solid var(--accent-vpqc);
+    padding: 2rem;
+  }
+
+  .hero-id-row {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+  }
+
+  .emblem-box {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    background-color: var(--accent-vpqc-soft);
+    border: 1px solid rgba(180, 83, 9, 0.28);
+    color: var(--accent-vpqc);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .hero-badges .eyebrow {
+    margin-bottom: 0;
+  }
+
+  .hero-id-row h1 {
+    margin-bottom: 0;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+  }
+
+  .hero-lede {
+    max-width: 72ch;
+    font-size: 1.03rem;
+    margin-bottom: 0;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .hero-meta strong {
+    color: var(--ink-primary);
+  }
+
+  .rule-card h3 {
+    font-size: 1rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .rule-card p {
+    font-size: 0.91rem;
+    margin-bottom: 0;
+  }
+
+  .vpqc-design-grid {
+    margin-top: 1.35rem;
+    align-items: start;
+  }
+
+  .slhdsa-callout h3 {
+    font-size: 1.02rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .slhdsa-callout p {
+    font-size: 0.92rem;
+  }
+
+  @media (max-width: 600px) {
+    .hero-id-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

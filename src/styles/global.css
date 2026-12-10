@@ -21,6 +21,12 @@
   --accent-vtl: #6d4ec7;
   --accent-vtl-hover: #583ca8;
   --accent-vtl-soft: rgba(109, 78, 199, 0.09);
+  --accent-vql: #0369a1;
+  --accent-vql-hover: #075985;
+  --accent-vql-soft: rgba(3, 105, 161, 0.09);
+  --accent-vpqc: #b45309;
+  --accent-vpqc-hover: #92400e;
+  --accent-vpqc-soft: rgba(180, 83, 9, 0.09);
   --accent-coral: #e45c3e;
   --accent-coral-soft: rgba(228, 92, 62, 0.09);
 
@@ -30,11 +36,19 @@
   --btn-vsl-hover: #0f766e;
   --btn-vtl-bg: #6d4ec7;
   --btn-vtl-hover: #583ca8;
+  --btn-vql-bg: #0369a1;
+  --btn-vql-hover: #075985;
+  --btn-vpqc-bg: #b45309;
+  --btn-vpqc-hover: #92400e;
 
   --status-yes-bg: rgba(13, 148, 136, 0.11);
   --status-yes-ink: #0f766e;
+  --status-beta-bg: rgba(43, 91, 153, 0.11);
+  --status-beta-ink: #1e40af;
   --status-part-bg: rgba(217, 119, 6, 0.12);
   --status-part-ink: #b45309;
+  --status-planned-bg: rgba(100, 116, 139, 0.14);
+  --status-planned-ink: #475569;
 
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -70,6 +84,12 @@ html[data-theme='dark'] {
   --accent-vtl: #a78bfa;
   --accent-vtl-hover: #c0abff;
   --accent-vtl-soft: rgba(167, 139, 250, 0.16);
+  --accent-vql: #38bdf8;
+  --accent-vql-hover: #7dd3fc;
+  --accent-vql-soft: rgba(56, 189, 248, 0.16);
+  --accent-vpqc: #fbbf24;
+  --accent-vpqc-hover: #fcd34d;
+  --accent-vpqc-soft: rgba(251, 191, 36, 0.16);
   --accent-coral: #ff8a6b;
   --accent-coral-soft: rgba(255, 138, 107, 0.16);
 
@@ -79,11 +99,19 @@ html[data-theme='dark'] {
   --btn-vsl-hover: #13a093;
   --btn-vtl-bg: #6a4bc6;
   --btn-vtl-hover: #7c5cd8;
+  --btn-vql-bg: #0284c7;
+  --btn-vql-hover: #0ea5e9;
+  --btn-vpqc-bg: #b45309;
+  --btn-vpqc-hover: #d97706;
 
   --status-yes-bg: rgba(54, 201, 184, 0.16);
   --status-yes-ink: #5ce0d0;
+  --status-beta-bg: rgba(109, 163, 230, 0.18);
+  --status-beta-ink: #8bb8f0;
   --status-part-bg: rgba(245, 158, 11, 0.18);
   --status-part-ink: #fbbf24;
+  --status-planned-bg: rgba(148, 163, 184, 0.18);
+  --status-planned-ink: #cbd5e1;
 
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.34), 0 8px 24px rgba(0, 0, 0, 0.28);
 }
@@ -274,6 +302,14 @@ pre code {
   color: var(--accent-vtl);
 }
 
+.eyebrow-vql {
+  color: var(--accent-vql);
+}
+
+.eyebrow-vpqc {
+  color: var(--accent-vpqc);
+}
+
 .card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
@@ -316,11 +352,30 @@ pre code {
   color: var(--accent-vtl);
 }
 
+.badge-vql {
+  background-color: var(--accent-vql-soft);
+  border-color: rgba(3, 105, 161, 0.26);
+  color: var(--accent-vql);
+}
+
+.badge-vpqc {
+  background-color: var(--accent-vpqc-soft);
+  border-color: rgba(180, 83, 9, 0.26);
+  color: var(--accent-vpqc);
+}
+
+.badge-staged {
+  background-color: var(--status-part-bg);
+  border-color: rgba(217, 119, 6, 0.28);
+  color: var(--status-part-ink);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
+  max-width: 100%;
   font-family: var(--font-sans);
   font-size: 0.925rem;
   font-weight: 600;
@@ -330,9 +385,16 @@ pre code {
   background-color: var(--bg-surface);
   color: var(--ink-primary);
   text-decoration: none;
+  text-align: center;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
   white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .btn {
+    white-space: normal;
+  }
 }
 
 .btn:hover {
@@ -374,6 +436,30 @@ pre code {
 .btn-vtl:hover {
   background-color: var(--btn-vtl-hover);
   border-color: var(--btn-vtl-hover);
+  color: #ffffff;
+}
+
+.btn-vql {
+  background-color: var(--btn-vql-bg);
+  border-color: var(--btn-vql-bg);
+  color: #ffffff;
+}
+
+.btn-vql:hover {
+  background-color: var(--btn-vql-hover);
+  border-color: var(--btn-vql-hover);
+  color: #ffffff;
+}
+
+.btn-vpqc {
+  background-color: var(--btn-vpqc-bg);
+  border-color: var(--btn-vpqc-bg);
+  color: #ffffff;
+}
+
+.btn-vpqc:hover {
+  background-color: var(--btn-vpqc-hover);
+  border-color: var(--btn-vpqc-hover);
   color: #ffffff;
 }
 
@@ -469,9 +555,19 @@ pre code {
   color: var(--status-yes-ink);
 }
 
+.status-beta {
+  background-color: var(--status-beta-bg);
+  color: var(--status-beta-ink);
+}
+
 .status-part {
   background-color: var(--status-part-bg);
   color: var(--status-part-ink);
+}
+
+.status-planned {
+  background-color: var(--status-planned-bg);
+  color: var(--status-planned-ink);
 }
 
 .callout {
@@ -489,6 +585,14 @@ pre code {
 
 .callout-vtl {
   border-left-color: var(--accent-vtl);
+}
+
+.callout-vql {
+  border-left-color: var(--accent-vql);
+}
+
+.callout-vpqc {
+  border-left-color: var(--accent-vpqc);
 }
 
 .sr-only {

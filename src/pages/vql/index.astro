@@ -1,0 +1,273 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { STAGED_PROJECTS } from '../../data/ecosystem';
+import {
+  VQL_DESIGN_SNIPPET,
+  VQL_MEMORY_BUDGETS,
+  VQL_SUBPACKAGES,
+} from '../../data/vql';
+
+const vql = STAGED_PROJECTS.vql;
+---
+
+<BaseLayout
+  title="VQL (Staged / Pre-Release) — The V Quantum Library"
+  description={vql.tagline}
+>
+  <section class="section staged-hero">
+    <div class="container">
+      <div class="callout callout-vql staged-banner" role="status">
+        <div>
+          <span class="badge badge-staged">{vql.statusBadge}</span>
+          <strong>{vql.gateNote}</strong>
+        </div>
+        <p>
+          <strong>VQL</strong> is currently staged under <code>ADR-003</code>. The public GitHub repository, VPM installation (<code>v install</code>), and generated <code>v doc</code> API reference will be published only after independent Gate 2 architecture and code review sign-off.
+        </p>
+      </div>
+
+      <div class="card hero-card-vql">
+        <div class="hero-id-row">
+          <div class="emblem-box mono" aria-hidden="true">|q⟩</div>
+          <div>
+            <div class="hero-badges">
+              <span class="eyebrow eyebrow-vql">ADR-003 · Pure-V Quantum Computing &amp; QEC</span>
+              <span class="badge badge-staged">{vql.statusBadge}</span>
+            </div>
+            <h1>{vql.fullName} (VQL)</h1>
+          </div>
+        </div>
+        <p class="hero-lede">{vql.summary}</p>
+        <div class="hero-actions">
+          <a class="btn btn-vql" href="/architecture/#domain-invariants">View ADR-003 Invariants</a>
+          <a class="btn" href="/architecture/#dag-boundaries">Ecosystem DAG</a>
+          <a class="btn" href="/vpqc/">Explore VPQC (Staged)</a>
+        </div>
+        <div class="hero-meta mono">
+          <span><strong>Manifest:</strong> {vql.dependencies}</span>
+          <span><strong>Qubit Order:</strong> Little-endian (q0 = LSB)</span>
+          <span><strong>Gate Status:</strong> {vql.gateNote}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="vql-safety-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vql">Safety &amp; Correctness Architecture</span>
+        <h2 id="vql-safety-heading">OOM Admission Control &amp; Little-Endian Ordering</h2>
+        <p>
+          Dense quantum simulation scales exponentially with qubit count. VQL computes exact <code>i64</code> memory requirements before allocating buffers, rejecting oversized or overflowing requests with explicit errors rather than crashing workstations.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Simulator</th>
+              <th>Checked Memory Formula</th>
+              <th>Pre-Shift Bounds Guard</th>
+              <th>Budget Examples</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              VQL_MEMORY_BUDGETS.map((row) => (
+                <tr>
+                  <td><strong>{row.simulator}</strong></td>
+                  <td><code>{row.formula}</code></td>
+                  <td>{row.guard}</td>
+                  <td>{row.sampleCap}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2 vql-design-grid">
+        <div class="card">
+          <h3>Canonical Little-Endian Convention</h3>
+          <p>
+            Every gate, state vector, density matrix, partial trace, and QEC syndrome decoder in VQL locks <strong>little-endian (<code>q_0</code> = LSB, bitmask <code>i64(1) &lt;&lt; q</code>)</strong>, matching Qiskit, Stim, and bitmask indexing.
+          </p>
+          <p>
+            Basis state index <code>k</code> encodes <code>|q_(n-1) ... q_1 q_0&gt;</code> where qubit <code>q</code> equals <code>(k &gt;&gt; q) &amp; 1</code>. Unitarity, normalization, and Clifford-vs-state-vector equivalence are verified differentially against Python <code>numpy</code>.
+          </p>
+        </div>
+
+        <CodeBlock title="vql_staged_preview.v (Design Preview)" lang="v" code={VQL_DESIGN_SNIPPET} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="vql-packages-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vql">Staged Module Layout</span>
+        <h2 id="vql-packages-heading">Planned Pure-V Subpackages</h2>
+        <p>
+          API documentation and installation commands will go live after Gate 2 sign-off and repository creation.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {
+          VQL_SUBPACKAGES.map((pkg) => (
+            <article class="card pkg-card">
+              <div class="pkg-head">
+                <code class="pkg-name">{pkg.name}</code>
+                <span class:list={['status-pill', pkg.status === 'Staged (M4)' ? 'status-part' : 'status-planned']}>
+                  {pkg.status}
+                </span>
+              </div>
+              <h3>{pkg.target}</h3>
+              <p>{pkg.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .staged-hero {
+    padding-top: 2.25rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .staged-banner {
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .staged-banner > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .staged-banner p {
+    margin-bottom: 0;
+    font-size: 0.94rem;
+  }
+
+  .hero-card-vql {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    border-top: 3px solid var(--accent-vql);
+    padding: 2rem;
+  }
+
+  .hero-id-row {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+  }
+
+  .emblem-box {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    background-color: var(--accent-vql-soft);
+    border: 1px solid rgba(3, 105, 161, 0.28);
+    color: var(--accent-vql);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+    font-weight: 700;
+  }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .hero-badges .eyebrow {
+    margin-bottom: 0;
+  }
+
+  .hero-id-row h1 {
+    margin-bottom: 0;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+  }
+
+  .hero-lede {
+    max-width: 72ch;
+    font-size: 1.03rem;
+    margin-bottom: 0;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .hero-meta strong {
+    color: var(--ink-primary);
+  }
+
+  .vql-design-grid {
+    margin-top: 1.35rem;
+    align-items: start;
+  }
+
+  .pkg-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .pkg-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .pkg-name {
+    font-weight: 600;
+    color: var(--accent-vql);
+  }
+
+  .pkg-card h3 {
+    margin-bottom: 0;
+  }
+
+  .pkg-card p {
+    margin-bottom: 0;
+    font-size: 0.92rem;
+  }
+
+  @media (max-width: 600px) {
+    .hero-id-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

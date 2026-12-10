@@ -5,11 +5,13 @@ import EcosystemDiagram from '../components/EcosystemDiagram.astro';
 import InstallTabs from '../components/InstallTabs.astro';
 import {
   COMMUNITY_SHOWCASE,
+  COMPUTE_MATURITY_MATRIX,
   ECOSYSTEM,
   ECOSYSTEM_PRINCIPLES,
   GOVERNANCE_RULES,
   PROJECTS,
   ROADMAP_PROJECTS,
+  STAGED_PROJECTS,
 } from '../data/ecosystem';
 
 const vslHeroSnippet = `import vsl.la
@@ -28,7 +30,7 @@ mut y := x.multiply(x)!
 y.backprop()!`;
 ---
 
-<BaseLayout title="Vlang Science — Scientific Computing & Tensor ML in V">
+<BaseLayout title="Vlang Science — Scientific Computing, Tensor ML, Quantum & PQC in V">
   <section class="section hero-section">
     <div class="container">
       <div class="hero-card card">
@@ -41,22 +43,23 @@ y.backprop()!`;
           />
         </div>
         <div class="hero-copy">
-          <span class="eyebrow">Vlang Science · Open-Source Organization</span>
-          <h1>Scientific Computing and Tensor Machine Learning in V</h1>
+          <span class="eyebrow">Vlang Science · Four-Pillar Open-Source Ecosystem</span>
+          <h1>Scientific Computing, Tensor ML, Quantum &amp; Post-Quantum Crypto in V</h1>
           <p class="hero-lede">
-            Fast, portable, zero-dependency-by-default numerical foundations (<strong>VSL</strong>) and N-dimensional tensor autograd and neural networks (<strong>VTL</strong>) — with opt-in AVX2+FMA, OpenBLAS, CUDA, Vulkan, and OpenCL acceleration.
+            Portable, zero-dependency-by-default numerical foundations (<strong>VSL</strong>) and N-dimensional tensor autograd and neural networks (<strong>VTL</strong>) — expanding with staged Pure-V quantum simulation (<strong>VQL</strong>) and isolated NIST post-quantum cryptography (<strong>VPQC</strong>).
           </p>
           <div class="hero-actions">
             <a class="btn btn-vsl" href={PROJECTS.vsl.sitePath}>Explore VSL</a>
             <a class="btn btn-vtl" href={PROJECTS.vtl.sitePath}>Explore VTL</a>
-            <a class="btn" href={PROJECTS.vsl.apiPath}>VSL API Docs</a>
-            <a class="btn" href={PROJECTS.vtl.apiPath}>VTL API Docs</a>
+            <a class="btn" href={STAGED_PROJECTS.vql.sitePath}>VQL (Staged)</a>
+            <a class="btn" href={STAGED_PROJECTS.vpqc.sitePath}>VPQC (Staged)</a>
+            <a class="btn" href="/architecture/">Architecture &amp; Maturity</a>
           </div>
           <div class="hero-meta mono" aria-label="Ecosystem metadata">
             <span>MIT Licensed</span>
-            <span>VSL {PROJECTS.vsl.version}</span>
-            <span>VTL {PROJECTS.vtl.version}</span>
-            <span>Pure V + Opt-In Accelerators</span>
+            <span>VSL &amp; VTL {PROJECTS.vsl.version}</span>
+            <span>VQL &amp; VPQC: Staged / Pre-Release</span>
+            <span>Pure V + Explicit Accelerators</span>
           </div>
         </div>
       </div>
@@ -66,10 +69,10 @@ y.backprop()!`;
   <section class="section-tight" aria-labelledby="pillars-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow">Core Ecosystem</span>
-        <h2 id="pillars-heading">Two Layered Libraries, One Cohesive Stack</h2>
+        <span class="eyebrow">Core &amp; Staged Ecosystem</span>
+        <h2 id="pillars-heading">Four Modular Pillars, Zero Unwanted Coupling</h2>
         <p>
-          Use VSL standalone for numerical computing and GPU dispatch, or build with VTL for tensors, reverse-mode autograd, and neural network training.
+          Build today with <strong>VSL</strong> and <strong>VTL</strong>, and review our ADR-governed expansion into <strong>VQL</strong> and <strong>VPQC</strong> (staged pending Gate 2 sign-off and repository creation).
         </p>
       </div>
 
@@ -116,6 +119,50 @@ y.backprop()!`;
           </div>
         </article>
       </div>
+
+      <div class="grid-2 staged-pillars-grid">
+        <article class="card pillar-card pillar-vql">
+          <div class="pillar-top">
+            <div class="staged-emblem staged-emblem-vql mono" aria-hidden="true">|q⟩</div>
+            <div>
+              <div class="pillar-badges">
+                <span class="badge badge-vql">{STAGED_PROJECTS.vql.statusBadge}</span>
+                <span class="badge badge-staged">{STAGED_PROJECTS.vql.gateNote}</span>
+              </div>
+              <h3>{STAGED_PROJECTS.vql.fullName} (VQL)</h3>
+            </div>
+          </div>
+          <p>{STAGED_PROJECTS.vql.summary}</p>
+          <ul class="pillar-list">
+            {STAGED_PROJECTS.vql.highlights.map((item) => <li>{item}</li>)}
+          </ul>
+          <div class="pillar-links">
+            <a class="btn btn-vql" href={STAGED_PROJECTS.vql.sitePath}>VQL Overview (Staged)</a>
+            <a class="btn" href="/architecture/#domain-invariants">OOM &amp; Ordering Spec</a>
+          </div>
+        </article>
+
+        <article class="card pillar-card pillar-vpqc">
+          <div class="pillar-top">
+            <div class="staged-emblem staged-emblem-vpqc mono" aria-hidden="true">PQC</div>
+            <div>
+              <div class="pillar-badges">
+                <span class="badge badge-vpqc">{STAGED_PROJECTS.vpqc.statusBadge}</span>
+                <span class="badge badge-staged">{STAGED_PROJECTS.vpqc.gateNote}</span>
+              </div>
+              <h3>{STAGED_PROJECTS.vpqc.fullName} (VPQC)</h3>
+            </div>
+          </div>
+          <p>{STAGED_PROJECTS.vpqc.summary}</p>
+          <ul class="pillar-list">
+            {STAGED_PROJECTS.vpqc.highlights.map((item) => <li>{item}</li>)}
+          </ul>
+          <div class="pillar-links">
+            <a class="btn btn-vpqc" href={STAGED_PROJECTS.vpqc.sitePath}>VPQC Overview (Staged)</a>
+            <a class="btn" href="/architecture/#domain-invariants">Isolation &amp; NIST Spec</a>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
@@ -128,6 +175,62 @@ y.backprop()!`;
       <div class="grid-2 stack-install-grid">
         <EcosystemDiagram />
         <InstallTabs />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="maturity-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">ADR-002 · Compute Acceleration Maturity</span>
+        <h2 id="maturity-heading">Verified CPU Defaults &amp; Honest Accelerator Status</h2>
+        <p>
+          Pure V and x86_64 AVX2+FMA are verified CPU defaults; CUDA, Vulkan, and OpenCL remain <code>experimental</code> and <code>hardware-unverified</code> locally, with explicit errors instead of silent CPU fallback.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Backend</th>
+              <th>Flag / Opt-In</th>
+              <th>Maturity</th>
+              <th>Fallback Contract</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              COMPUTE_MATURITY_MATRIX.map((row) => (
+                <tr>
+                  <td><strong>{row.backend}</strong></td>
+                  <td><code>{row.flags}</code></td>
+                  <td>
+                    <span
+                      class:list={[
+                        'status-pill',
+                        row.maturity === 'stable'
+                          ? 'status-yes'
+                          : row.maturity === 'beta'
+                            ? 'status-beta'
+                            : row.maturity === 'experimental'
+                              ? 'status-part'
+                              : 'status-planned',
+                      ]}
+                    >
+                      {row.maturityLabel}
+                    </span>
+                  </td>
+                  <td>{row.fallbackContract}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="maturity-footer">
+        <a class="btn btn-primary" href="/architecture/">Explore Architecture &amp; ADRs →</a>
       </div>
     </div>
   </section>
@@ -325,6 +428,52 @@ y.backprop()!`;
 
   .pillar-vtl {
     border-top: 3px solid var(--accent-vtl);
+  }
+
+  .pillar-vql {
+    border-top: 3px solid var(--accent-vql);
+  }
+
+  .pillar-vpqc {
+    border-top: 3px solid var(--accent-vpqc);
+  }
+
+  .staged-pillars-grid {
+    margin-top: 1.5rem;
+  }
+
+  .staged-emblem {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+
+  .staged-emblem-vql {
+    background-color: var(--accent-vql-soft);
+    border: 1px solid rgba(3, 105, 161, 0.28);
+    color: var(--accent-vql);
+  }
+
+  .staged-emblem-vpqc {
+    background-color: var(--accent-vpqc-soft);
+    border: 1px solid rgba(180, 83, 9, 0.28);
+    color: var(--accent-vpqc);
+  }
+
+  .pillar-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .maturity-footer {
+    margin-top: 1.1rem;
   }
 
   .pillar-top {

@@ -1,5 +1,5 @@
 ---
-import { ECOSYSTEM, PROJECTS } from '../data/ecosystem';
+import { ECOSYSTEM, PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
 ---
 
 <footer class="site-footer">
@@ -10,7 +10,7 @@ import { ECOSYSTEM, PROJECTS } from '../data/ecosystem';
         <strong>{ECOSYSTEM.orgName}</strong>
       </div>
       <p class="footer-desc">
-        Open-source scientific computing, numerical linear algebra, and tensor machine learning built in the V programming language.
+        Open-source scientific computing (VSL), tensor ML (VTL), staged quantum simulation (VQL), and isolated post-quantum cryptography (VPQC) in V.
       </p>
     </div>
 
@@ -21,16 +21,19 @@ import { ECOSYSTEM, PROJECTS } from '../data/ecosystem';
         <li><a href={PROJECTS.vsl.gettingStartedPath}>VSL Getting Started</a></li>
         <li><a href={PROJECTS.vtl.sitePath}>VTL Overview</a></li>
         <li><a href={PROJECTS.vtl.gettingStartedPath}>VTL Getting Started</a></li>
+        <li><a href={STAGED_PROJECTS.vql.sitePath}>VQL (Staged)</a></li>
+        <li><a href={STAGED_PROJECTS.vpqc.sitePath}>VPQC (Staged)</a></li>
       </ul>
     </div>
 
     <div class="footer-col">
-      <h3>API Reference</h3>
+      <h3>Docs &amp; Architecture</h3>
       <ul>
+        <li><a href="/architecture/">Architecture &amp; ADRs</a></li>
+        <li><a href="/architecture/#compute-matrix">Compute Maturity</a></li>
         <li><a href={PROJECTS.vsl.apiPath}>VSL API Docs</a></li>
         <li><a href={PROJECTS.vtl.apiPath}>VTL API Docs</a></li>
         <li><a href="https://vlang.io" target="_blank" rel="noopener noreferrer">V Language</a></li>
-        <li><a href="https://docs.vlang.io" target="_blank" rel="noopener noreferrer">V Documentation</a></li>
       </ul>
     </div>
 
@@ -47,7 +50,7 @@ import { ECOSYSTEM, PROJECTS } from '../data/ecosystem';
 
   <div class="container footer-bottom">
     <span>MIT Licensed · Vlang Science</span>
-    <span class="mono">VSL {PROJECTS.vsl.version} · VTL {PROJECTS.vtl.version}</span>
+    <span class="mono">VSL {PROJECTS.vsl.version} · VTL {PROJECTS.vtl.version} · VQL &amp; VPQC Staged</span>
   </div>
 </footer>
 
