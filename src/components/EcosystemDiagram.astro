@@ -1,81 +1,115 @@
 ---
-import { PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
+import { ALL_PRODUCTS } from '../data/ecosystem';
+
+const byId = Object.fromEntries(ALL_PRODUCTS.map((p) => [p.id, p]));
 ---
 
 <div class="diagram-card card">
   <div class="diagram-header">
-    <span class="eyebrow">ADR-001 · Acyclic Ecosystem DAG</span>
-    <h3>Four-Pillar Architecture with Strict Security Isolation</h3>
+    <span class="eyebrow">ADR-001 · Acyclic 10-Product Ecosystem DAG</span>
+    <h3>Zero Circular Dependencies, Strict PQC &amp; Safety Isolation</h3>
     <p>
-      VTL builds on VSL for numerical and GPU compute, while VQL and VPQC cores declare <code>dependencies: []</code>—ensuring post-quantum cryptography never depends on VSL, VTL, or quantum simulation.
+      Every library builds cleanly from <code>V 0.5.3</code> stdlib without duplicating compute engines. <strong>VPQC</strong> declares <code>dependencies: []</code> and never imports numerical/AI/quantum stacks; <strong>Studio</strong>, <strong>Science MCP</strong>, and <strong>VSim</strong> enforce sandboxed/bounded/simulation-only defaults.
     </p>
   </div>
 
   <div class="dag-root mono">
-    <span>V 0.5.3 Stdlib</span>
-    <small>crypto.* · x.crypto.* · math.* · sync.*</small>
+    <span>V 0.5.3 Stdlib (vlib)</span>
+    <small>mcp · x.dataframe · compress.* · crypto.* · x.crypto.* · sync · math.*</small>
   </div>
 
-  <div class="dag-columns">
-    <div class="dag-branch">
-      <div class="stack-layer layer-vtl">
-        <div class="layer-brand">
-          <img src={PROJECTS.vtl.logo} width="32" height="32" alt={PROJECTS.vtl.logoAlt} />
-          <div>
-            <strong>VTL {PROJECTS.vtl.version}</strong>
-            <span>Tensor[T] · Autograd · NN · NPY/NPZ</span>
-          </div>
+  <div class="dag-tier">
+    <span class="tier-label mono">Layer 1 · Zero-Dependency Foundations &amp; Isolated Stacks</span>
+    <div class="tier-grid-4">
+      <a href={byId.vsl.sitePath} class="node-card node-vsl">
+        <img src={byId.vsl.logo} width="26" height="26" alt={byId.vsl.logoAlt} />
+        <div>
+          <strong>VSL <small>{byId.vsl.version}</small></strong>
+          <span>BLAS · FFT · ODE · ML · Compute</span>
         </div>
-        <a href={PROJECTS.vtl.sitePath} class="layer-link mono">/vtl/</a>
-      </div>
-
-      <div class="stack-connector" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 16 18" fill="none">
-          <path d="M8 1V15M8 15L3 10M8 15L13 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <span class="mono">lockstep vsl.la · vsl.fft · vsl.compute</span>
-      </div>
-
-      <div class="stack-layer layer-vsl">
-        <div class="layer-brand">
-          <img src={PROJECTS.vsl.logo} width="32" height="32" alt={PROJECTS.vsl.logoAlt} />
-          <div>
-            <strong>VSL {PROJECTS.vsl.version}</strong>
-            <span>BLAS/LAPACK · PocketFFT · ODE · Classical ML</span>
-          </div>
+      </a>
+      <a href={byId.vql.sitePath} class="node-card node-vql">
+        <img src={byId.vql.logo} width="26" height="26" alt={byId.vql.logoAlt} />
+        <div>
+          <strong>VQL <small>{byId.vql.version}</small></strong>
+          <span>Pure-V Quantum &amp; QEC (-d vql_vsl opt)</span>
         </div>
-        <a href={PROJECTS.vsl.sitePath} class="layer-link mono">/vsl/</a>
-      </div>
+      </a>
+      <a href={byId.langchainv.sitePath} class="node-card node-lcv">
+        <img src={byId.langchainv.logo} width="26" height="26" alt={byId.langchainv.logoAlt} />
+        <div>
+          <strong>LangChainV <small>{byId.langchainv.version}</small></strong>
+          <span>Agents · RAG · MCP · Prompt-Guard</span>
+        </div>
+      </a>
+      <a href={byId.vpqc.sitePath} class="node-card node-vpqc">
+        <img src={byId.vpqc.logo} width="26" height="26" alt={byId.vpqc.logoAlt} />
+        <div>
+          <strong>VPQC <small>{byId.vpqc.version}</small></strong>
+          <span>ISOLATED · libcrypto_count=0</span>
+        </div>
+      </a>
     </div>
+  </div>
 
-    <div class="dag-side-stack">
-      <div class="stack-layer layer-vql">
-        <div class="layer-brand">
-          <img src={STAGED_PROJECTS.vql.logo} width="32" height="32" alt={STAGED_PROJECTS.vql.logoAlt} />
-          <div>
-            <div class="layer-title-row">
-              <strong>VQL {STAGED_PROJECTS.vql.version}</strong>
-              <span class="badge badge-vql">{STAGED_PROJECTS.vql.statusBadge}</span>
-            </div>
-            <span>Pure-V Circuits · OOM-Guarded Sim · QIS · QEC</span>
-          </div>
+  <div class="dag-tier">
+    <span class="tier-label mono">Layer 2 · Tensors, DataFrames &amp; External Inference (Depends on VSL / VTL)</span>
+    <div class="tier-grid-3">
+      <a href={byId.vtl.sitePath} class="node-card node-vtl">
+        <img src={byId.vtl.logo} width="26" height="26" alt={byId.vtl.logoAlt} />
+        <div>
+          <strong>VTL <small>{byId.vtl.version}</small></strong>
+          <span>deps: [vsl] · Autograd · SDPA · GGUF</span>
         </div>
-        <a href={STAGED_PROJECTS.vql.sitePath} class="layer-link mono">/vql/</a>
-      </div>
+      </a>
+      <a href={byId.vdl.sitePath} class="node-card node-vdl">
+        <img src={byId.vdl.logo} width="26" height="26" alt={byId.vdl.logoAlt} />
+        <div>
+          <strong>VDL <small>{byId.vdl.version}</small></strong>
+          <span>deps: [vsl] · Arrow · Parquet · Lazy</span>
+        </div>
+      </a>
+      <a href="https://github.com/james-yusuke/llama.v" target="_blank" rel="noopener noreferrer" class="node-card node-ext">
+        <span class="ext-pill mono">MIT</span>
+        <div>
+          <strong>llama.v <small>external</small></strong>
+          <span>deps: [vtl] · GGUF CPU &amp; Vulkan</span>
+        </div>
+      </a>
+    </div>
+  </div>
 
-      <div class="stack-layer layer-vpqc">
-        <div class="layer-brand">
-          <img src={STAGED_PROJECTS.vpqc.logo} width="32" height="32" alt={STAGED_PROJECTS.vpqc.logoAlt} />
-          <div>
-            <div class="layer-title-row">
-              <strong>VPQC {STAGED_PROJECTS.vpqc.version}</strong>
-              <span class="badge badge-vpqc">{STAGED_PROJECTS.vpqc.statusBadge}</span>
-            </div>
-            <span>FIPS 203/204/205 · Zero VSL/VTL/VQL deps</span>
-          </div>
+  <div class="dag-tier">
+    <span class="tier-label mono">Layer 3 · Scientific AI, Robotics &amp; Safe Tooling (Compose Layer 1 + Layer 2)</span>
+    <div class="tier-grid-4">
+      <a href={byId.vsciml.sitePath} class="node-card node-vsciml">
+        <img src={byId.vsciml.logo} width="26" height="26" alt={byId.vsciml.logoAlt} />
+        <div>
+          <strong>VSciML <small>{byId.vsciml.version}</small></strong>
+          <span>vsl+vtl · PINNs · FNO · SINDy</span>
         </div>
-        <a href={STAGED_PROJECTS.vpqc.sitePath} class="layer-link mono">/vpqc/</a>
-      </div>
+      </a>
+      <a href={byId.vsim.sitePath} class="node-card node-vsim">
+        <img src={byId.vsim.logo} width="26" height="26" alt={byId.vsim.logoAlt} />
+        <div>
+          <strong>VSim <small>{byId.vsim.version}</small></strong>
+          <span>vsl+vtl · LQR/MPC · Sim-Only</span>
+        </div>
+      </a>
+      <a href={byId.studio.sitePath} class="node-card node-studio">
+        <img src={byId.studio.logo} width="26" height="26" alt={byId.studio.logoAlt} />
+        <div>
+          <strong>Studio <small>{byId.studio.version}</small></strong>
+          <span>Sandboxed DAG · WCAG SVG</span>
+        </div>
+      </a>
+      <a href={byId['science-mcp'].sitePath} class="node-card node-mcp">
+        <img src={byId['science-mcp'].logo} width="26" height="26" alt={byId['science-mcp'].logoAlt} />
+        <div>
+          <strong>Science MCP <small>{byId['science-mcp'].version}</small></strong>
+          <span>vlib/mcp · Zero Arbitrary Exec</span>
+        </div>
+      </a>
     </div>
   </div>
 
@@ -88,7 +122,7 @@ import { PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
       <span class="backend-pill backend-stable mono">Pure V · stable</span>
       <span class="backend-pill backend-stable mono">AVX2+FMA · stable</span>
       <span class="backend-pill backend-beta mono">CBLAS / LAPACKE · beta</span>
-      <span class="backend-pill backend-exp mono">CUDA / Vulkan / OpenCL · experimental</span>
+      <span class="backend-pill backend-exp mono">CUDA / Vulkan / OpenCL · HW-unverified</span>
       <span class="backend-pill backend-plan mono">ROCm / Metal / WebGPU · planned</span>
     </div>
   </div>
@@ -106,7 +140,7 @@ import { PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
   }
 
   .diagram-header p {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     margin-bottom: 0;
   }
 
@@ -115,13 +149,13 @@ import { PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.4rem 0.75rem;
-    padding: 0.55rem 0.9rem;
+    gap: 0.35rem 0.75rem;
+    padding: 0.55rem 0.85rem;
     border-radius: var(--radius-sm);
     background-color: var(--accent-v-soft);
     border: 1px solid rgba(43, 91, 153, 0.25);
     color: var(--accent-v);
-    font-size: 0.8rem;
+    font-size: 0.79rem;
   }
 
   .dag-root span {
@@ -130,106 +164,110 @@ import { PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
 
   .dag-root small {
     color: var(--ink-secondary);
-    font-size: 0.76rem;
+    font-size: 0.74rem;
   }
 
-  .dag-columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-  }
-
-  .dag-branch,
-  .dag-side-stack {
+  .dag-tier {
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.4rem;
   }
 
-  .stack-layer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.75rem 0.95rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-hairline);
-    background-color: var(--bg-canvas);
-  }
-
-  .layer-vtl {
-    border-left: 4px solid var(--accent-vtl);
-  }
-
-  .layer-vsl {
-    border-left: 4px solid var(--accent-vsl);
-  }
-
-  .layer-vql {
-    border-left: 4px solid var(--accent-vql);
-  }
-
-  .layer-vpqc {
-    border-left: 4px solid var(--accent-vpqc);
-  }
-
-  .layer-brand {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-width: 0;
-  }
-
-  .layer-brand img {
-    flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-  }
-
-  .layer-title-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem;
-  }
-
-  .layer-brand strong {
-    display: block;
-    font-size: 0.94rem;
-    color: var(--ink-primary);
-  }
-
-  .layer-brand span {
-    display: block;
-    font-size: 0.81rem;
-    color: var(--ink-secondary);
-  }
-
-  .layer-title-row .badge {
-    display: inline-flex;
-    font-size: 0.68rem;
-    padding: 0.1rem 0.45rem;
-  }
-
-  .layer-link {
-    font-size: 0.8rem;
-    font-weight: 600;
-    flex-shrink: 0;
-    padding: 0.22rem 0.5rem;
-    border-radius: 4px;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-hairline);
-  }
-
-  .stack-connector {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.05rem 0.65rem;
-    margin-left: 0.9rem;
-    font-size: 0.74rem;
+  .tier-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     color: var(--ink-muted);
   }
+
+  .tier-grid-4,
+  .tier-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 540px) {
+    .tier-grid-4,
+    .tier-grid-3 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .node-card {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+    border-left-width: 4px;
+    background-color: var(--bg-canvas);
+    text-decoration: none;
+    color: inherit;
+    min-width: 0;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .node-card:hover {
+    text-decoration: none;
+    background-color: var(--bg-muted);
+    border-color: var(--border-strong);
+  }
+
+  .node-card img {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .node-card strong {
+    display: block;
+    font-size: 0.84rem;
+    color: var(--ink-primary);
+    line-height: 1.25;
+  }
+
+  .node-card strong small {
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .node-card span {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+    line-height: 1.3;
+  }
+
+  .ext-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    background-color: var(--accent-vtl-soft);
+    color: var(--accent-vtl);
+    flex-shrink: 0;
+  }
+
+  .node-vsl { border-left-color: var(--accent-vsl); }
+  .node-vtl { border-left-color: var(--accent-vtl); }
+  .node-vql { border-left-color: var(--accent-vql); }
+  .node-vpqc { border-left-color: var(--accent-vpqc); }
+  .node-lcv { border-left-color: var(--accent-lcv); }
+  .node-vdl { border-left-color: var(--accent-vdl); }
+  .node-vsciml { border-left-color: var(--accent-vsciml); }
+  .node-studio { border-left-color: var(--accent-studio); }
+  .node-mcp { border-left-color: var(--accent-mcp); }
+  .node-vsim { border-left-color: var(--accent-vsim); }
+  .node-ext { border-left-color: var(--ink-muted); }
 
   .backends-section {
     padding-top: 0.55rem;
@@ -257,7 +295,7 @@ import { PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
   .backend-pill {
     font-size: 0.73rem;
     font-weight: 600;
-    padding: 0.26rem 0.55rem;
+    padding: 0.25rem 0.55rem;
     border-radius: var(--radius-sm);
     background-color: var(--bg-muted);
     border: 1px solid var(--border-hairline);

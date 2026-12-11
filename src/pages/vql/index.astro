@@ -26,7 +26,7 @@ const vql = STAGED_PROJECTS.vql;
             <div>
               <div class="hero-badges">
                 <span class="eyebrow eyebrow-vql">ADR-003 · Pure-V Quantum Computing &amp; QEC</span>
-                <span class="badge badge-vql">{vql.version}</span>
+                <span class="badge badge-vql">{vql.statusBadge}</span>
                 <span class="badge badge-v">{vql.ciStatus}</span>
               </div>
               <h1>{vql.fullName} (VQL)</h1>
@@ -34,11 +34,12 @@ const vql = STAGED_PROJECTS.vql;
           </div>
           <p class="hero-lede">{vql.summary}</p>
           <div class="hero-actions">
-            <a class="btn btn-vql" href={vql.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+            <a class="btn btn-vql" href="/vql/api/">API Reference</a>
+            <a class="btn" href={vql.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
             <a class="btn" href={vql.releasesUrl} target="_blank" rel="noopener noreferrer">Release {vql.version}</a>
             <a class="btn" href={vql.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #4)</a>
             <a class="btn" href={`${vql.repoUrl}/tree/main/examples`} target="_blank" rel="noopener noreferrer">9 Runnable Examples</a>
-            <a class="btn" href="/architecture/#domain-invariants">ADR-003 Invariants</a>
+            <a class="btn" href="/architecture/#security-audit">ADR-003 Invariants</a>
             <a class="btn" href="/vpqc/">Explore VPQC</a>
           </div>
           <div class="hero-meta mono">
@@ -142,7 +143,7 @@ const vql = STAGED_PROJECTS.vql;
         <span class="eyebrow eyebrow-vql">Module Catalog</span>
         <h2 id="vql-packages-heading">Pure-V Subpackages in VQL {vql.version}</h2>
         <p>
-          Covers DAG transpilation, zero-alloc fused StateVector, bit-packed <code>u64</code> Clifford stabilizer (500q+), 64-shot Pauli-Frame QEC + DEM &amp; Union-Find decoders, Adjoint Differentiation, Lindblad RK4, Euler ZYZ &amp; SU(4) KAK synthesis, and 50-qubit MPS.
+          Covers DAG transpilation, OpenQASM 3.0 bounded <code>if</code>/<code>for</code> control flow, zero-alloc fused StateVector, bit-packed <code>u64</code> Clifford stabilizer (500q+), circuit-level QEC noise channels, 64-shot Pauli-Frame QEC + DEM &amp; Union-Find decoders, Adjoint Differentiation, Lindblad RK4, Euler ZYZ &amp; SU(4) KAK synthesis, 50-qubit MPS, and isolated <code>-d vql_vsl</code> statistics bridge.
         </p>
       </div>
 

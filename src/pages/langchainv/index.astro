@@ -1,0 +1,180 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { ALL_PRODUCTS } from '../../data/ecosystem';
+import { LANGCHAINV_DATA } from '../../data/new-products';
+
+const prod = ALL_PRODUCTS.find((p) => p.id === 'langchainv')!;
+---
+
+<BaseLayout title="LangChainV — AI Engineering Framework in V" description={prod.tagline}>
+  <section class="section prod-hero">
+    <div class="container">
+      <div class="card hero-card-lcv">
+        <div class="hero-id-row">
+          <img src={prod.logo} width="84" height="84" alt={prod.logoAlt} />
+          <div>
+            <div class="hero-badges">
+              <span class="eyebrow eyebrow-lcv">Initiative #1 · ADR-006 · AI Engineering in V</span>
+              <span class="badge badge-lcv">{prod.maturityLabel}</span>
+              <span class="badge badge-v">dependencies: []</span>
+            </div>
+            <h1>{prod.fullName} (LangChainV)</h1>
+          </div>
+        </div>
+        <p class="hero-lede">{prod.summary}</p>
+        <div class="hero-actions">
+          <a class="btn btn-lcv" href="/langchainv/api/">API Reference</a>
+          <a class="btn" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #6)</a>
+          <a class="btn" href="#migration">Migration Guide (v0.2.0)</a>
+          <a class="btn" href="#benchmarks">Benchmarks</a>
+          <a class="btn" href="/architecture/#security-audit">Security &amp; Audit</a>
+        </div>
+        <div class="hero-meta mono">
+          <span><strong>Manifest:</strong> {prod.dependencies}</span>
+          <span><strong>Namespace:</strong> import langchainv.*</span>
+          <span><strong>Safety:</strong> Prompt-Guard · Secret Redaction</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="migration" class="section-tight" aria-labelledby="lcv-migration-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-lcv">Namespace Migration · v0.1.0 → v0.2.0</span>
+        <h2 id="lcv-migration-heading">Migrating from <code>ulises_jeremias.langchainv</code></h2>
+        <p>
+          Following transfer to <code>vlang-science/langchainv</code>, <code>v.mod</code> adopts the canonical flat identifier <code>name: 'langchainv'</code> (<code>version: '0.2.0'</code>), aligning with V 0.5.3 VPM URL resolution and <code>$VMODULES/langchainv</code>.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        {
+          LANGCHAINV_DATA.migrationSteps.map((m) => (
+            <article class="card step-card">
+              <h3>{m.step}</h3>
+              <CodeBlock title={m.step} lang="sh" code={m.cmd} />
+              <p>{m.note}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="callout callout-lcv lcv-callout">
+        <h3>Native Local Inference via <code>llms.llamav</code> &amp; External <code>llama.v</code></h3>
+        <p>
+          LangChainV ships an opt-in, capability-gated <code>langchainv.llms.llamav</code> adapter for GGUF inference alongside <a href="https://github.com/james-yusuke/llama.v" target="_blank" rel="noopener noreferrer"><code>james-yusuke/llama.v</code></a> (external MIT repository) without forcing <code>vtl</code> into LangChainV's zero-dependency <code>v.mod</code> core.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="lcv-quick-heading">
+    <div class="container">
+      <div class="grid-2 quick-grid">
+        <div class="card install-card">
+          <span class="eyebrow eyebrow-lcv">Quick Start</span>
+          <h2 id="lcv-quick-heading">Install &amp; Run Offline Tests</h2>
+          <p>
+            Every provider adapter accepts an injectable bounded HTTP transport so the full test suite runs offline with zero API keys or network calls.
+          </p>
+          <CodeBlock
+            title="Install LangChainV"
+            lang="sh"
+            code={`${prod.installCmd}\n# Run offline text splitter & AI engineering demos:\nv run ~/.vmodules/langchainv/examples/text_splitter/main.v`}
+          />
+        </div>
+        <CodeBlock title="langchainv_rag_guard.v" lang="v" code={LANGCHAINV_DATA.snippet} />
+      </div>
+    </div>
+  </section>
+
+  <section id="security" class="section-tight" aria-labelledby="lcv-packages-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-lcv">AI Engineering Vertical Slice (v0.2.0)</span>
+        <h2 id="lcv-packages-heading">Streaming, Structured Outputs, Stateful Agents, RAG, MCP &amp; Prompt-Guard</h2>
+        <p>
+          Covers 16+ model adapters, 13 vector stores, SSE/NDJSON streaming, JSON-Schema retry/repair, SQLite/in-memory checkpointed agents, hybrid BM25+dense RRF retrieval, <code>vlib/mcp</code> + A2A + OTel, evals, and prompt-injection defenses.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {
+          LANGCHAINV_DATA.packages.map((pkg) => (
+            <article class="card pkg-card">
+              <div class="pkg-head">
+                <code class="pkg-name">{pkg.name}</code>
+                <span class="status-pill status-beta">{pkg.status}</span>
+              </div>
+              <h3>{pkg.target}</h3>
+              <p>{pkg.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="section-tight" aria-labelledby="lcv-bench-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-lcv">2026-12-11 Offline -prod Benchmarks</span>
+        <h2 id="lcv-bench-heading">Hybrid RRF Retrieval, Prompt-Guard &amp; Structured JSON Repair</h2>
+        <p>
+          Measured on AMD Ryzen 9 5900X (<code>x86_64</code>, single-core <code>taskset -c 0</code>, <code>V 0.5.3</code>, <code>gcc 16.2.1</code>, <code>-prod -fno-lto</code>) with warm-up outside timing loops.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Workload</th>
+              <th>Measured (-prod)</th>
+              <th>Scope &amp; Batch</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LANGCHAINV_DATA.benchmarks.map((row) => (
+                <tr>
+                  <td><strong>{row.workload}</strong></td>
+                  <td><strong class="mono">{row.measured}</strong></td>
+                  <td>{row.comparator}</td>
+                  <td>{row.notes}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prod-hero { padding-top: 2.25rem; padding-bottom: 1.75rem; }
+  .hero-card-lcv { display: flex; flex-direction: column; gap: 1.1rem; border-top: 3px solid var(--accent-lcv); padding: 2rem; }
+  .hero-id-row { display: flex; align-items: center; gap: 1.15rem; }
+  .hero-id-row img { width: 84px; height: 84px; flex-shrink: 0; display: block; }
+  .hero-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+  .hero-badges .eyebrow { margin-bottom: 0; }
+  .hero-id-row h1 { margin-bottom: 0; font-size: clamp(1.7rem, 3vw, 2.35rem); }
+  .hero-lede { max-width: 72ch; font-size: 1.02rem; margin-bottom: 0; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.8rem; color: var(--ink-muted); padding-top: 0.85rem; border-top: 1px solid var(--border-hairline); }
+  .hero-meta strong { color: var(--ink-primary); }
+  .step-card, .install-card, .pkg-card { display: flex; flex-direction: column; gap: 0.7rem; }
+  .step-card h3, .install-card h2, .pkg-card h3 { margin-bottom: 0; }
+  .step-card p, .install-card p, .pkg-card p { margin-bottom: 0; font-size: 0.91rem; }
+  .lcv-callout { margin-top: 1.25rem; }
+  .lcv-callout h3 { font-size: 1.02rem; margin-bottom: 0.35rem; }
+  .quick-grid { align-items: start; }
+  .pkg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .pkg-name { font-weight: 600; color: var(--accent-lcv); }
+  @media (max-width: 600px) { .hero-id-row { flex-direction: column; align-items: flex-start; } }
+</style>

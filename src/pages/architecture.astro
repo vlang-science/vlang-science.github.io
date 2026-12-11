@@ -1,30 +1,34 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EcosystemDiagram from '../components/EcosystemDiagram.astro';
+import BenchmarkDashboard from '../components/BenchmarkDashboard.astro';
 import {
   ADR_SUMMARIES,
+  ALL_PRODUCTS,
   COMPUTE_MATURITY_MATRIX,
-  PROJECTS,
-  STAGED_PROJECTS,
+  PARITY_OVERVIEW_ROWS,
+  SECURITY_AUDIT_ITEMS,
 } from '../data/ecosystem';
 ---
 
 <BaseLayout
-  title="Ecosystem Architecture & Compute Maturity — Vlang Science"
-  description="ADR-001 through ADR-004: dependency DAG boundaries, compute acceleration maturity matrix, VQL OOM admission controls, and VPQC cryptographic isolation."
+  title="Ecosystem Architecture, Benchmarks & Security Audit — Vlang Science"
+  description="ADR-001 through ADR-009: 10-product dependency DAG, verified Ryzen 9 5900X -prod benchmark dashboard, VPQC v0.4.0 expert-review gate, Studio/MCP/VSim safety boundaries, and hardware-unverified GPU matrix."
 >
   <section class="section arch-hero">
     <div class="container">
       <div class="card arch-hero-card">
-        <span class="eyebrow">ADR-001 · ADR-002 · ADR-003 · ADR-004</span>
-        <h1>Ecosystem Architecture &amp; Compute Acceleration Maturity</h1>
+        <span class="eyebrow">ADR-001 – ADR-009 · 10 Products · 9 Strategic Initiatives</span>
+        <h1>Ecosystem Architecture, Benchmark &amp; Security Dashboards</h1>
         <p class="arch-lede">
-          Every repository in <strong>Vlang Science</strong> follows explicit dependency boundaries, verified backend maturity reporting, and domain-specific safety invariants. Unverified GPU hardware is never marked verified, and <strong>VQL</strong> / <strong>VPQC</strong> ship as isolated <code>{STAGED_PROJECTS.vql.version}</code> Pure-V modules.
+          Every repository in <strong>Vlang Science</strong> follows explicit acyclic DAG boundaries, honest maturity labels, pinned single-core <code>-prod</code> benchmarks, and strict security/sandbox defaults. Unverified local GPU paths (CUDA, Vulkan, OpenCL) remain <code>hardware-unverified</code>, and <strong>VPQC</strong> <code>v1.0.0</code> remains blocked until external expert cryptographic review signs off.
         </p>
         <div class="arch-actions">
-          <a class="btn btn-primary" href="#compute-matrix">Compute Maturity Matrix</a>
+          <a class="btn btn-primary" href="#benchmarks">Benchmark Dashboard</a>
+          <a class="btn" href="#security-audit">Security &amp; Audit Gate</a>
+          <a class="btn" href="#parity-matrix">10-Product Parity Matrix</a>
+          <a class="btn" href="#compute-matrix">Compute Maturity</a>
           <a class="btn" href="#dag-boundaries">Dependency DAG</a>
-          <a class="btn" href="#domain-invariants">VQL &amp; VPQC Invariants</a>
         </div>
       </div>
     </div>
@@ -34,9 +38,9 @@ import {
     <div class="container">
       <div class="section-header">
         <span class="eyebrow">ADR-001 · Module Boundaries</span>
-        <h2 id="dag-heading">Acyclic Dependency DAG &amp; Package Isolation</h2>
+        <h2 id="dag-heading">Acyclic 10-Product Dependency DAG &amp; Isolation</h2>
         <p>
-          Security-critical cryptography (<code>vpqc</code>) and Pure-V quantum simulation (<code>vql</code>) never pull in numerical, BLAS/LAPACK, or GPU stacks unless explicitly opted into via isolated subpackages.
+          Zero circular dependencies and zero duplicated compute engines. <code>vpqc</code> declares <code>dependencies: []</code> (<code>libcrypto_count=0</code>), while <code>vdl</code>, <code>vsciml</code>, <code>vsim</code>, <code>studio</code>, and <code>science_mcp</code> compose <code>vsl</code>, <code>vtl</code>, <code>vql</code>, and <code>langchainv</code> cleanly.
         </p>
       </div>
 
@@ -44,49 +48,150 @@ import {
         <EcosystemDiagram />
 
         <div class="card boundary-card">
-          <h3>Normative Boundary Contracts</h3>
+          <h3>Normative Boundary &amp; Maturity Contracts</h3>
           <div class="boundary-list">
-            <div class="boundary-item">
-              <div class="boundary-head">
-                <strong>VSL</strong>
-                <span class="badge badge-vsl">{PROJECTS.vsl.version} · dependencies: []</span>
-              </div>
-              <p>
-                Owns BLAS/LAPACK, sparse/dense linear algebra, PocketFFT, special functions, ODEs, classical ML, and <code>vsl.compute</code> / GPU drivers. Never imports VTL, VQL, or VPQC.
-              </p>
-            </div>
-
-            <div class="boundary-item">
-              <div class="boundary-head">
-                <strong>VTL</strong>
-                <span class="badge badge-vtl">{PROJECTS.vtl.version} · lockstep vsl</span>
-              </div>
-              <p>
-                Pins <code>vsl@v&lt;version&gt;</code> in lockstep. Owns strided <code>Tensor[T]</code>, reverse/functional autograd, NN layers, AMP, quantization, and NPY/NPZ I/O.
-              </p>
-            </div>
-
-            <div class="boundary-item">
-              <div class="boundary-head">
-                <strong>VQL</strong>
-                <span class="badge badge-vql">{STAGED_PROJECTS.vql.version} · dependencies: []</span>
-              </div>
-              <p>
-                Pure-V core (circuits, simulators, QIS, algorithms, QEC) with zero external dependencies. Any future optional VSL acceleration lives in an isolated adapter subpackage.
-              </p>
-            </div>
-
-            <div class="boundary-item">
-              <div class="boundary-head">
-                <strong>VPQC</strong>
-                <span class="badge badge-vpqc">{STAGED_PROJECTS.vpqc.version} · dependencies: []</span>
-              </div>
-              <p>
-                Strict minimal-TCB isolation: relies exclusively on V stdlib (<code>crypto.*</code>, <code>x.crypto.*</code>) and Pure V. Importing VSL, VTL, or VQL is forbidden by CI.
-              </p>
-            </div>
+            {
+              ALL_PRODUCTS.map((p) => (
+                <div class="boundary-item">
+                  <div class="boundary-head">
+                    <a href={p.sitePath} class="boundary-link"><strong>{p.name}</strong></a>
+                    <span
+                      class:list={[
+                        'badge',
+                        p.maturityTier === 'pre-audit-gate'
+                          ? 'badge-gate'
+                          : `badge-${p.cssSlug}`,
+                      ]}
+                    >
+                      {p.maturityLabel}
+                    </span>
+                    <code class="dep-code">{p.dependencies}</code>
+                  </div>
+                  <p>{p.tagline}</p>
+                </div>
+              ))
+            }
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="section-tight" aria-labelledby="bench-dash-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Verified Ryzen 9 5900X -prod Benchmarks</span>
+        <h2 id="bench-dash-heading">Ecosystem Benchmark Dashboard</h2>
+        <p>
+          Every measurement below was captured on <strong>2026-12-11</strong> on AMD Ryzen 9 5900X (<code>x86_64</code>, AVX2+FMA, Linux) using single-core pinned (<code>taskset -c 0</code>, <code>VJOBS=1</code>) <code>-prod</code> binaries with warm-up outside timing loops. Host <code>NumPy 2.5.5</code> links Arch reference <code>cblas/lapack 3.12.0</code>, so direct C11, <code>GCC 16</code>, <code>GSL 2.9</code>, and <code>OpenSSL 4.1.1</code> baselines are disclosed alongside NumPy.
+        </p>
+      </div>
+
+      <BenchmarkDashboard />
+    </div>
+  </section>
+
+  <section id="security-audit" class="section-tight" aria-labelledby="sec-audit-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">ADR-004 · ADR-006 · ADR-008 · ADR-009</span>
+        <h2 id="sec-audit-heading">Security, Cryptographic Standards &amp; Sandbox Audit Dashboard</h2>
+        <p>
+          Honest audit posture across post-quantum cryptography, sandboxed notebooks, bounded MCP tooling, robotics actuation interlocks, and prompt-injection defenses.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Surface</th>
+              <th>Standard / ADR</th>
+              <th>Audit &amp; Safety State</th>
+              <th>Enforced Default</th>
+              <th>Details &amp; Blockers</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SECURITY_AUDIT_ITEMS.map((item) => (
+                <tr>
+                  <td>
+                    <a href={item.href}><strong>{item.surface}</strong></a>
+                  </td>
+                  <td><code class="mono">{item.standardOrAdr}</code></td>
+                  <td>
+                    <span
+                      class:list={[
+                        'status-pill',
+                        item.status === 'verified'
+                          ? 'status-yes'
+                          : item.status === 'gated'
+                            ? 'status-part'
+                            : 'status-gate',
+                      ]}
+                    >
+                      {item.statusLabel}
+                    </span>
+                  </td>
+                  <td><code>{item.defaultContract}</code></td>
+                  <td>{item.detail}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="parity-matrix" class="section-tight" aria-labelledby="parity-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Cross-Ecosystem Parity &amp; Honest Caveats</span>
+        <h2 id="parity-heading">10-Product Maturity &amp; Parity Matrix</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Peer Targets</th>
+              <th>Honest Maturity</th>
+              <th>Verified Scope (CPU)</th>
+              <th>Known Gaps &amp; Caveats</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              PARITY_OVERVIEW_ROWS.map((row) => (
+                <tr>
+                  <td><a href={row.href}><strong>{row.product}</strong></a></td>
+                  <td>{row.peerTargets}</td>
+                  <td>
+                    <span
+                      class:list={[
+                        'status-pill',
+                        row.maturity === 'beta'
+                          ? 'status-yes'
+                          : row.maturity === 'pre-audit-gate'
+                            ? 'status-gate'
+                            : row.maturity === 'alpha'
+                              ? 'status-beta'
+                              : 'status-part',
+                      ]}
+                    >
+                      {row.maturityLabel}
+                    </span>
+                  </td>
+                  <td>{row.verifiedScope}</td>
+                  <td>{row.honestCaveat}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -97,7 +202,7 @@ import {
         <span class="eyebrow">ADR-002 · Honest Hardware Reporting</span>
         <h2 id="compute-heading">Compute Acceleration Maturity Matrix</h2>
         <p>
-          Every backend declares its maturity tier, local and CI verification status, and fallback behavior. Explicit accelerator requests return actionable errors when unavailable — CPU execution is never disguised as GPU acceleration.
+          Pure-V CPU and x86_64 AVX2+FMA are verified defaults; CUDA, Vulkan, and OpenCL remain <code>experimental</code> and <code>hardware-unverified</code> locally where driver/ICD devices are unavailable.
         </p>
       </div>
 
@@ -142,64 +247,6 @@ import {
           </tbody>
         </table>
       </div>
-
-      <div class="callout fallback-callout">
-        <h3>Explicit Fallback &amp; Verification Rules</h3>
-        <p>
-          Local workstation audits verify Pure-V CPU and x86_64 AVX2+FMA dispatch (Ryzen 9 5900X). CUDA, Vulkan Compute, and OpenCL remain <code>experimental</code> and <code>hardware-unverified</code> locally where driver/ICD devices are unavailable; promotion to <code>beta</code> or <code>stable</code> requires passing execution on verified hardware CI runners.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="domain-invariants" class="section-tight" aria-labelledby="invariants-heading">
-    <div class="container">
-      <div class="section-header">
-        <span class="eyebrow">ADR-003 &amp; ADR-004 · Safety &amp; Standards</span>
-        <h2 id="invariants-heading">VQL &amp; VPQC Safety &amp; Isolation Invariants</h2>
-      </div>
-
-      <div class="grid-2">
-        <article class="card inv-card inv-vql">
-          <div class="inv-top">
-            <span class="badge badge-vql">ADR-003 · VQL {STAGED_PROJECTS.vql.version}</span>
-            <span class="badge badge-v">{STAGED_PROJECTS.vql.ciStatus}</span>
-          </div>
-          <h3>Pre-Execution OOM Admission Control &amp; Qubit Ordering</h3>
-          <ul class="inv-list">
-            <li>
-              <strong>State-Vector Budget:</strong> Checked <code>i64</code> + slice-element bounds on <code>16 * (1 &lt;&lt; n)</code> bytes before allocation, rejecting <code>n &lt; 0</code> or <code>n &gt; 30</code> prior to shifting.
-            </li>
-            <li>
-              <strong>Density-Matrix &amp; MPS Budgets:</strong> Checked <code>i64</code> computation <code>16 * (1 &lt;&lt; (2 * n))</code> (rejecting <code>n &gt; 15</code>) and bounded <code>MatrixProductState</code> (<code>O(n * chi^2)</code>).
-            </li>
-            <li>
-              <strong>Canonical Ordering:</strong> Locked <strong>little-endian (<code>q_0</code> = LSB, bitmask <code>1 &lt;&lt; q</code>)</strong> across all gates, simulators, partial trace, algorithms, and QEC decoders.
-            </li>
-          </ul>
-          <a class="btn btn-vql" href={STAGED_PROJECTS.vql.sitePath}>Explore VQL Portal →</a>
-        </article>
-
-        <article class="card inv-card inv-vpqc">
-          <div class="inv-top">
-            <span class="badge badge-vpqc">ADR-004 · VPQC {STAGED_PROJECTS.vpqc.version}</span>
-            <span class="badge badge-v">{STAGED_PROJECTS.vpqc.ciStatus}</span>
-          </div>
-          <h3>Cryptographic Isolation &amp; OpenSSL 3.5+ FFI Caveat</h3>
-          <ul class="inv-list">
-            <li>
-              <strong>Zero-Dependency TCB:</strong> Declares <code>dependencies: []</code> and forbids any import from VSL, VTL, or VQL.
-            </li>
-            <li>
-              <strong>Pure-V PQC Core:</strong> Zero-alloc stack SHAKE/NTT + CT Barrett FIPS 203 ML-KEM-512/768/1024, FIPS 204 ML-DSA, all 12/12 Pure-V FIPS 205 SLH-DSA sets, RFC 9180 PQ-Hybrid HPKE, X25519MLKEM768 &amp; Ed25519+ML-DSA-65 hybrids, authenticated KEM-DEM envelopes, PEM/OID codecs, <code>zeroize</code>, <code>dudect</code> Welch t-test, and X.509/PEM/CSR NIST IR 8547 auditing run in Pure V.
-            </li>
-            <li>
-              <strong>SLH-DSA OpenSSL 3.5+ Caveat:</strong> V stdlib <code>x.crypto.slhdsa</code> links <code>-lcrypto</code> and panics on OpenSSL &lt; 3.5; VPQC isolates its optional OpenSSL FFI cross-check provider behind <code>-d vpqc_slhdsa_openssl</code> so default Pure-V builds have <code>libcrypto_count=0</code>.
-            </li>
-          </ul>
-          <a class="btn btn-vpqc" href={STAGED_PROJECTS.vpqc.sitePath}>Explore VPQC Portal →</a>
-        </article>
-      </div>
     </div>
   </section>
 
@@ -207,9 +254,9 @@ import {
     <div class="container">
       <div class="section-header">
         <span class="eyebrow">Architecture Decision Records</span>
-        <h2 id="adr-list-heading">Summary of Ecosystem ADRs</h2>
+        <h2 id="adr-list-heading">Summary of Ecosystem ADRs (ADR-001 – ADR-009)</h2>
       </div>
-      <div class="grid-2">
+      <div class="grid-3">
         {
           ADR_SUMMARIES.map((adr) => (
             <article class="card adr-card">
@@ -231,141 +278,22 @@ import {
 </BaseLayout>
 
 <style>
-  .arch-hero {
-    padding-top: 2.5rem;
-    padding-bottom: 1.75rem;
-  }
-
-  .arch-hero-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-    padding: 2rem;
-  }
-
-  .arch-lede {
-    max-width: 72ch;
-    font-size: 1.04rem;
-    margin-bottom: 0.25rem;
-  }
-
-  .arch-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .dag-grid {
-    align-items: stretch;
-  }
-
-  .boundary-card {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .boundary-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-  }
-
-  .boundary-item {
-    padding-bottom: 0.85rem;
-    border-bottom: 1px solid var(--border-hairline);
-  }
-
-  .boundary-item:last-child {
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-
-  .boundary-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.35rem;
-  }
-
-  .boundary-item p {
-    font-size: 0.9rem;
-    margin-bottom: 0;
-  }
-
-  .fallback-callout {
-    margin-top: 1.25rem;
-  }
-
-  .fallback-callout h3 {
-    font-size: 1.02rem;
-    margin-bottom: 0.35rem;
-  }
-
-  .inv-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-  }
-
-  .inv-vql {
-    border-top: 3px solid var(--accent-vql);
-  }
-
-  .inv-vpqc {
-    border-top: 3px solid var(--accent-vpqc);
-  }
-
-  .inv-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .inv-card h3 {
-    margin-bottom: 0;
-  }
-
-  .inv-list {
-    margin: 0;
-    padding-left: 1.15rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    font-size: 0.92rem;
-  }
-
-  .inv-card .btn {
-    margin-top: auto;
-    align-self: flex-start;
-  }
-
-  .adr-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-  }
-
-  .adr-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .adr-scope {
-    font-size: 0.76rem;
-    color: var(--ink-muted);
-  }
-
-  .adr-card h3 {
-    margin-bottom: 0;
-  }
-
-  .adr-card p {
-    margin-bottom: 0;
-    font-size: 0.92rem;
-  }
+  .arch-hero { padding-top: 2.5rem; padding-bottom: 1.75rem; }
+  .arch-hero-card { display: flex; flex-direction: column; gap: 0.9rem; padding: 2rem; }
+  .arch-lede { max-width: 74ch; font-size: 1.03rem; margin-bottom: 0.25rem; }
+  .arch-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .dag-grid { align-items: stretch; }
+  .boundary-card { display: flex; flex-direction: column; gap: 0.85rem; }
+  .boundary-list { display: flex; flex-direction: column; gap: 0.7rem; }
+  .boundary-item { padding-bottom: 0.7rem; border-bottom: 1px solid var(--border-hairline); }
+  .boundary-item:last-child { padding-bottom: 0; border-bottom: 0; }
+  .boundary-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.3rem; }
+  .boundary-link { color: var(--ink-primary); }
+  .dep-code { font-size: 0.75rem; }
+  .boundary-item p { font-size: 0.86rem; margin-bottom: 0; }
+  .adr-card { display: flex; flex-direction: column; gap: 0.65rem; }
+  .adr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+  .adr-scope { font-size: 0.75rem; color: var(--ink-muted); }
+  .adr-card h3 { margin-bottom: 0; font-size: 1.02rem; }
+  .adr-card p { margin-bottom: 0; font-size: 0.9rem; }
 </style>

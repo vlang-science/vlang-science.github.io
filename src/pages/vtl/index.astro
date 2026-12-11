@@ -212,7 +212,7 @@ const vtl = PROJECTS.vtl;
 
       <div class="callout callout-vtl bench-note">
         <p>
-          <strong>Transparent BLAS Disclosure &amp; vtl#1057 Scope:</strong> Host <code>NumPy 2.5.5</code> links against Arch Linux reference <code>cblas 3.12.0</code> / <code>lapack 3.12.0</code> (not OpenBLAS/MKL), so VTL reports both absolute single-core hardware throughput (up to <code>135.32 GFLOP/s</code> <code>f32</code>) and direct native C comparison (<code>GCC 16 -O3 -march=native</code> on Tiled Causal SDPA). <code>vtl#1057</code> also introduces RoPE, SwiGLU, and <code>KVCache</code> primitives. Reproduce or inspect drivers in <a href={vtl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vtl/benchmarks</code></a>.
+          <strong>Transparent BLAS Disclosure &amp; vtl#1057 / vtl#1060 Scope:</strong> Host <code>NumPy 2.5.5</code> links against Arch Linux reference <code>cblas 3.12.0</code> / <code>lapack 3.12.0</code> (not OpenBLAS/MKL), so VTL reports both absolute single-core hardware throughput (up to <code>135.32 GFLOP/s</code> <code>f32</code>) and direct native C comparison (<code>GCC 16 -O3 -march=native</code> on Tiled Causal SDPA). <code>vtl#1057</code> and <code>vtl#1060</code> also ship RoPE, SwiGLU, <code>KVCache</code>, and GGUF v2/v3 metadata + <code>Q4_0</code>/<code>Q8_0</code> inference primitives consumed alongside <a href="https://github.com/james-yusuke/llama.v" target="_blank" rel="noopener noreferrer"><code>llama.v</code></a>. Reproduce or inspect drivers in <a href={vtl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vtl/benchmarks</code></a>.
         </p>
       </div>
     </div>

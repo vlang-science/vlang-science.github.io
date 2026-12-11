@@ -2,8 +2,17 @@ export interface VpqcSubpackage {
   name: string;
   standard: string;
   buildMode: string;
-  status: 'v0.3.0 (Pure V)' | 'v0.3.0 (Pure V + FFI)';
+  status: 'Pre-Audit Standardized' | 'Pre-Audit Utility' | 'Experimental (Opt-In Only)';
+  defaultEnabled: boolean;
   summary: string;
+}
+
+export interface VpqcAuditFinding {
+  id: string;
+  severity: 'HIGH' | 'MEDIUM';
+  packageName: string;
+  finding: string;
+  remediation: string;
 }
 
 export interface VpqcBenchmarkRow {
@@ -27,65 +36,139 @@ export const VPQC_SUBPACKAGES: VpqcSubpackage[] = [
     name: 'vpqc.subtle',
     standard: 'Constant-Time, CT Barrett & dudect Welch t-test',
     buildMode: 'Pure V (default)',
-    status: 'v0.3.0 (Pure V)',
+    status: 'Pre-Audit Utility',
+    defaultEnabled: true,
     summary:
-      'Wraps V stdlib crypto.subtle, volatile zeroize(mut buf []u8), constant-time Barrett reduction, and dudect Welch t-test timing-leakage verification.',
+      'Wraps V stdlib crypto.subtle, volatile zeroize(mut buf []u8) via wipe.h barrier, constant-time Barrett reduction, and dudect Welch t-test timing-leakage checks.',
   },
   {
     name: 'vpqc.mlkem',
     standard: 'NIST FIPS 203 (ML-KEM-512 / 768 / 1024)',
     buildMode: 'Pure V (default)',
-    status: 'v0.3.0 (Pure V)',
+    status: 'Pre-Audit Standardized',
+    defaultEnabled: true,
     summary:
-      'Zero-alloc stack SHAKE/NTT over Z_3329[X]/(X^256 + 1) with CT Barrett reduction, SampleNTT, SamplePolyCBD, implicit rejection, ek modulus checks, and OpenSSL 4.1.1 cross-checked KATs.',
+      'Zero-alloc stack SHAKE/NTT over Z_3329[X]/(X^256 + 1) with CT Barrett reduction, Sec 7.2 ek modulus checks (< 3329), Sec 7.3 H(ek), implicit rejection, and OpenSSL 4.1.1 KATs.',
   },
   {
     name: 'vpqc.mldsa',
     standard: 'NIST FIPS 204 (ML-DSA-44 / 65 / 87)',
     buildMode: 'Pure V (default)',
-    status: 'v0.3.0 (Pure V)',
+    status: 'Pre-Audit Standardized',
+    defaultEnabled: true,
     summary:
-      'Audited validation wrapper over V stdlib x.crypto.mldsa enforcing key/signature lengths, context bounds (<= 255 bytes), zeroization, and NIST KATs; Verify outperforms OpenSSL 4.1.1 across all 3 parameter sets.',
+      'Validation wrapper over V stdlib x.crypto.mldsa enforcing key/signature lengths, context bounds (<= 255 bytes), and OpenSSL 4.1.1 KATs. Note: inner x.crypto.mldsa heap slices (s1/s2/t0) are logged as a Gate B v1.0.0 blocker.',
   },
   {
     name: 'vpqc.slhdsa',
     standard: 'NIST FIPS 205 (All 12/12 SLH-DSA Sets)',
     buildMode: 'Pure V (12/12 sets) + Optional -d vpqc_slhdsa_openssl',
-    status: 'v0.3.0 (Pure V + FFI)',
+    status: 'Pre-Audit Standardized',
+    defaultEnabled: true,
     summary:
       'All 12/12 FIPS 205 parameter sets in Pure V with libcrypto_count=0 (cross-validated against OpenSSL 4.1.1), plus optional OpenSSL 3.5+ FFI cross-check provider behind -d vpqc_slhdsa_openssl.',
   },
   {
-    name: 'vpqc.hybrid',
-    standard: 'RFC 9180 PQ-Hybrid HPKE, X25519MLKEM768 & Ed25519+ML-DSA-65',
+    name: 'vpqc.hpke (default)',
+    standard: 'RFC 9180 Sec 4.1 DHKEM(X25519, HKDF-SHA256) (0x0020)',
     buildMode: 'Pure V (default)',
-    status: 'v0.3.0 (Pure V)',
+    status: 'Pre-Audit Standardized',
+    defaultEnabled: true,
     summary:
-      'RFC 9180 PQ-Hybrid HPKE (X25519MLKEM768 + ChaCha20-Poly1305) alongside X25519+ML-KEM-768 and Ed25519+ML-DSA-65 hybrid combiners.',
+      'Default CipherSuite.kem is standardized classical RFC 9180 DHKEM(X25519, HKDF-SHA256) Base-mode HPKE verified byte-for-byte against RFC 9180 Appendix A.1.1.',
+  },
+  {
+    name: 'vpqc.hpke (PQ suites)',
+    standard: 'IETF draft-ietf-hpke-pq / X-Wing (0x0041, 0x647a)',
+    buildMode: 'Gated (allow_experimental_unaudited: true)',
+    status: 'Experimental (Opt-In Only)',
+    defaultEnabled: false,
+    summary:
+      'Not finalized in RFC 9180 alone. v0.4.0 switches .x25519_mlkem768 to X-Wing ct_T || pk_T binding and rejects PQ-HPKE calls by default unless allow_experimental_unaudited: true is explicitly passed.',
+  },
+  {
+    name: 'vpqc.hybrid',
+    standard: 'Draft / Custom X25519MLKEM768 & Ed25519+ML-DSA-65',
+    buildMode: 'Gated (allow_experimental_unaudited: true)',
+    status: 'Experimental (Opt-In Only)',
+    defaultEnabled: false,
+    summary:
+      'Custom combiners (vpqc-x25519-mlkem768-v1, vpqc-ed25519-mldsa65-v1 — non-LAMPS) and X-Wing helper isolated behind explicit allow_experimental_unaudited: true opt-in.',
   },
   {
     name: 'vpqc.envelope',
-    standard: 'Authenticated PQC KEM-DEM',
-    buildMode: 'Pure V (default)',
-    status: 'v0.3.0 (Pure V)',
+    standard: 'Custom VPQC v1 KEM-DEM Format',
+    buildMode: 'Gated (allow_experimental_unaudited: true)',
+    status: 'Experimental (Opt-In Only)',
+    defaultEnabled: false,
     summary:
-      'End-to-end authenticated encryption envelope combining ML-KEM-768 or X25519MLKEM768 with HKDF-SHA256, AES-256-CTR, HMAC-SHA256, and ML-DSA-65 signatures.',
+      'Custom VPQC v1 wire format (not CMS RFC 5652 / COSE RFC 9052). Disabled by default in v0.4.0; fixed require_signature bypass bug and tracked RecipientSecretKey zeroization.',
   },
   {
     name: 'vpqc.codec',
-    standard: 'Bounded PEM Armor & NIST CSOR OIDs',
+    standard: 'Bounded Raw-Key PEM & NIST CSOR OIDs',
     buildMode: 'Pure V (default)',
-    status: 'v0.3.0 (Pure V)',
+    status: 'Pre-Audit Utility',
+    defaultEnabled: true,
     summary:
-      'NIST PQC CSOR OIDs and strict size-capped PEM encode/decode helpers protecting parsers against oversized untrusted inputs.',
+      'All 18 NIST CSOR OIDs + size-capped raw-key PEM encode/decode. ASN.1 DER SubjectPublicKeyInfo / PKCS#8 support is tracked as Gate D before v1.0.0.',
   },
   {
     name: 'vpqc.migration',
     standard: 'NIST IR 8547 & SP 800-227 (X.509 / PEM / CSR Auditor)',
     buildMode: 'Pure V (default)',
-    status: 'v0.3.0 (Pure V)',
+    status: 'Pre-Audit Utility',
+    defaultEnabled: true,
     summary:
-      'Bounded recursive source, v.mod, and X.509/PEM/CSR cryptographic migration auditor with actionable V remediation snippets and JSON/Markdown reports.',
+      'Bounded recursive source, v.mod, and X.509/PEM/CSR cryptographic migration auditor recommending FIPS 203/204/205 defaults over un-gated hybrid/envelope snippets.',
+  },
+];
+
+export const VPQC_AUDIT_FINDINGS: VpqcAuditFinding[] = [
+  {
+    id: 'AUDIT-01',
+    severity: 'HIGH',
+    packageName: 'vpqc.hpke',
+    finding:
+      'v0.3.0 falsely labeled PQ-HPKE (0x0041, 0x647a) as RFC 9180 compliant, defaulted CipherSuite.kem to .x25519_mlkem768, and omitted X-Wing ct_T || pk_T combiner binding.',
+    remediation:
+      'v0.4.0 sets RFC 9180 Appendix A.1.1 DHKEM(X25519, HKDF-SHA256) (0x0020) as default, implements X-Wing ct_T || pk_T binding, and gates all PQ-HPKE suites behind allow_experimental_unaudited: true.',
+  },
+  {
+    id: 'AUDIT-02',
+    severity: 'HIGH',
+    packageName: 'vpqc.hybrid',
+    finding:
+      'Custom domain combiners (vpqc-x25519-mlkem768-v1, vpqc-ed25519-mldsa65-v1) were exposed by default rather than finalized IETF TLS / LAMPS composite formats.',
+    remediation:
+      'All hybrid KEM and composite signature keygen, decode, encaps, decaps, sign, and verify APIs reject calls by default unless allow_experimental_unaudited: true is explicitly supplied.',
+  },
+  {
+    id: 'AUDIT-03',
+    severity: 'HIGH',
+    packageName: 'vpqc.envelope',
+    finding:
+      'Custom VPQC v1 wire format was enabled by default and open(..., require_signature: true) without expected_signer silently skipped signature verification.',
+    remediation:
+      'Gated all envelope APIs behind allow_experimental_unaudited: true, switched to X-Wing combiner, enforced expected_signer != none when require_signature: true, and tracked zeroized flags.',
+  },
+  {
+    id: 'AUDIT-04',
+    severity: 'MEDIUM',
+    packageName: 'vpqc.mldsa',
+    finding:
+      'subtle.wipe_bytes wipes inline struct fields on x.crypto.mldsa.PrivateKey, but private heap slices (s1, s2, t0) cannot be mutated outside vlib/x/crypto/mldsa.',
+    remediation:
+      'Explicitly logged as Gate B production certification blocker before v1.0.0 in docs/EXPERT_REVIEW_GATE.md.',
+  },
+  {
+    id: 'AUDIT-05',
+    severity: 'MEDIUM',
+    packageName: 'vpqc.codec & migration',
+    finding:
+      'Raw-key PEM armor is not ASN.1 DER SPKI/PKCS#8, and v0.3.0 migration snippets referenced un-gated hybrid/envelope helpers.',
+    remediation:
+      'Documented raw-key PEM contract, logged SPKI/PKCS#8 as Gate D, and updated migration snippets to recommend standardized FIPS 203/204/205 primitives.',
   },
 ];
 
@@ -95,7 +178,7 @@ export const VPQC_BENCHMARKS: VpqcBenchmarkRow[] = [
     operation: 'Full KeyGen+Encaps+Decaps cycle',
     vpqcResult: '65.6 µs/op',
     comparator: 'OpenSSL 4.1.1: 69.5 µs/op · 1.71x vs v0.2.0',
-    notes: 'Beats OpenSSL 4.1.1 with zero-alloc stack SHAKE/NTT and CT Barrett (vpqc#10).',
+    notes: 'Beats OpenSSL 4.1.1 with zero-alloc stack SHAKE/NTT and CT Barrett.',
   },
   {
     primitive: 'ML-KEM-768',
@@ -139,30 +222,23 @@ export const VPQC_BENCHMARKS: VpqcBenchmarkRow[] = [
     comparator: '1.24x vs v0.2.0 · OpenSSL 4.1.1 cross-validated',
     notes: 'Zero -lcrypto; all 12/12 FIPS 205 parameter sets cross-validated vs OpenSSL 4.1.1.',
   },
-  {
-    primitive: 'HPKE X25519MLKEM768',
-    operation: '1 KiB ChaCha20-Poly1305 seal / open',
-    vpqcResult: '308.9 µs seal / 184.4 µs open',
-    comparator: 'RFC 9180 PQ-Hybrid HPKE',
-    notes: 'Pure-V post-quantum hybrid authenticated encryption (vpqc#10).',
-  },
 ];
 
 export const VPQC_HYGIENE_RULES = [
   {
     title: 'Zero Numerical / GPU Transitive Dependencies',
     detail:
-      'vpqc/v.mod enforces dependencies: [] and CI import checks forbid importing vsl, vtl, or vql anywhere in vpqc.',
+      'vpqc/v.mod enforces dependencies: [] and tools/check_isolation.py forbids importing vsl, vtl, vql, vdl, or langchainv anywhere in vpqc.',
   },
   {
-    title: 'CSPRNG-Only Production Randomness',
+    title: 'No Unaudited Drafts as Production Defaults',
     detail:
-      'Production keygen, encaps, sign, and seal draw entropy strictly from crypto.rand.bytes. Deterministic KAT helpers are suffixed *_derand / *_internal.',
+      'v0.4.0 defaults HPKE to standardized RFC 9180 DHKEM(X25519) and gates PQ-HPKE, hybrid combiners, and VPQC v1 envelopes behind explicit allow_experimental_unaudited: true.',
   },
   {
-    title: 'Pure-V 12/12 SLH-DSA + OpenSSL 3.5+ Isolation',
+    title: 'v1.0.0 Expert Review Production Blocker',
     detail:
-      'v0.3.0 ships all 12/12 FIPS 205 SLH-DSA parameter sets in Pure V with libcrypto_count=0, while isolating V stdlib x.crypto.slhdsa strictly behind -d vpqc_slhdsa_openssl to prevent OpenSSL < 3.5 startup panics.',
+      'Internal KATs, OpenSSL 4.1.1 checks, and dudect Welch t-tests do not substitute for external review: v1.0.0 certification is explicitly blocked pending independent cryptographic audit.',
   },
 ];
 
@@ -172,7 +248,7 @@ export const VPQC_ACKNOWLEDGEMENTS: VpqcAcknowledgementItem[] = [
     url: 'https://github.com/bstnbuck/V-crypto',
     license: 'MIT License',
     role: 'Prior Community Classical V Cryptography',
-    note: 'Pioneered classical symmetric ciphers, block modes, and hash primitives in V (md4, ripemd160, salsa20, twofish, etc.). Separately maintained and licensed; VPQC is an independent vlang-science PQC library.',
+    note: 'Pioneered classical symmetric ciphers, block modes, and hash primitives in V. Separately maintained and licensed; VPQC is an independent vlang-science PQC library.',
   },
   {
     name: 'V Stdlib x.crypto.* & Go FIPS 140 Authors',
@@ -184,24 +260,25 @@ export const VPQC_ACKNOWLEDGEMENTS: VpqcAcknowledgementItem[] = [
   {
     name: 'NIST PQC & IETF Standards',
     license: 'Public Specifications',
-    role: 'FIPS 203 · FIPS 204 · FIPS 205 · IR 8547 · SP 800-227',
-    note: 'Implements NIST post-quantum standards (ML-KEM, ML-DSA, SLH-DSA), NIST IR 8547 / SP 800-227 migration guidance, and IETF draft-ietf-tls-ecdhe-mlkem, cross-checked against OpenSSL 4.1.1 and Python cryptography baselines.',
+    role: 'FIPS 203 · FIPS 204 · FIPS 205 · RFC 9180 · IR 8547',
+    note: 'Implements NIST FIPS 203/204/205, RFC 9180 DHKEM(X25519), and NIST IR 8547 / SP 800-227 migration guidance, cross-checked against OpenSSL 4.1.1 and Python cryptography 51.0.1.',
   },
 ];
 
-export const VPQC_DESIGN_SNIPPET = `import vpqc.mlkem
+export const VPQC_DESIGN_SNIPPET = `import vpqc.hpke
 import vpqc.subtle
 
 fn main() {
-	ek, mut dk := mlkem.keygen(.ml_kem_768)!
+	// Standardized RFC 9180 Base-mode HPKE using DHKEM(X25519, HKDF-SHA256)
+	pk, mut sk := hpke.generate_keypair(.dhkem_x25519_hkdf_sha256)!
 	defer {
-		dk.zeroize()
+		sk.zeroize()
 	}
 
-	ct, mut ss_sender := mlkem.encaps(&ek)!
-	mut ss_receiver := mlkem.decaps(&dk, ct)!
+	suite := hpke.CipherSuite{} // default: RFC 9180 DHKEM(X25519)
+	enc, ct := hpke.seal(&pk, 'info'.bytes(), 'aad'.bytes(), 'hello pqc'.bytes(), suite)!
+	mut pt := hpke.open(&sk, enc, 'info'.bytes(), 'aad'.bytes(), ct, suite)!
 	defer {
-		subtle.zeroize(mut ss_sender)
-		subtle.zeroize(mut ss_receiver)
+		subtle.zeroize(mut pt)
 	}
 }`;

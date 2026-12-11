@@ -1,0 +1,146 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { ALL_PRODUCTS } from '../../data/ecosystem';
+import { SCIENCE_MCP_DATA } from '../../data/new-products';
+
+const prod = ALL_PRODUCTS.find((p) => p.id === 'science-mcp')!;
+---
+
+<BaseLayout title="Science MCP — Bounded Scientific MCP Server & Skills in V" description={prod.tagline}>
+  <section class="section prod-hero">
+    <div class="container">
+      <div class="card hero-card-mcp">
+        <div class="hero-id-row">
+          <img src={prod.logo} width="84" height="84" alt={prod.logoAlt} />
+          <div>
+            <div class="hero-badges">
+              <span class="eyebrow eyebrow-mcp">Initiative #8 · ADR-008 · V 0.5.3 vlib/mcp</span>
+              <span class="badge badge-mcp">{prod.maturityLabel}</span>
+              <span class="badge badge-v">Zero Arbitrary Exec Default</span>
+            </div>
+            <h1>{prod.fullName} (Science MCP)</h1>
+          </div>
+        </div>
+        <p class="hero-lede">{prod.summary}</p>
+        <div class="hero-actions">
+          <a class="btn btn-mcp" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #8)</a>
+          <a class="btn" href="#safety">Safety Contract</a>
+          <a class="btn" href="#tools">7 Bounded Tools</a>
+          <a class="btn" href="/architecture/#security-audit">Security Audit</a>
+        </div>
+        <div class="hero-meta mono">
+          <span><strong>v.mod name:</strong> science_mcp</span>
+          <span><strong>Protocols:</strong> MCP 2025-11-25 &amp; 2026-07-28</span>
+          <span><strong>Transports:</strong> stdio · Streamable HTTP + Origin Check</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety" class="section-tight" aria-labelledby="mcp-safety-heading">
+    <div class="container">
+      <div class="callout callout-mcp safety-callout">
+        <h2 id="mcp-safety-heading">Zero Arbitrary Shell / Code Execution Default (<code>ADR-008</code>)</h2>
+        <p>
+          <strong>Science MCP registers ZERO <code>run_shell</code>, <code>eval_v_code</code>, or unrestricted <code>os.execute</code> tools by default.</strong>
+          Every tool enforces JSON-Schema input validation and hard resource caps (matrix <code>N &lt;= 256</code>, statevector <code>&lt;= 14</code> qubits, Clifford <code>&lt;= 100</code> qubits, read-only workspace files <code>&lt;= 1 MiB</code> with path-traversal and symlink-escape rejection), while Streamable HTTP defends against DNS rebinding via strict <code>Origin</code> checks.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="mcp-quick-heading">
+    <div class="container">
+      <div class="grid-2 quick-grid">
+        <div class="card install-card">
+          <span class="eyebrow eyebrow-mcp">Installation &amp; VPM Symlink Contract</span>
+          <h2 id="mcp-quick-heading">Built Directly on <code>vlib/mcp</code></h2>
+          <p>
+            Because V module identifiers disallow hyphens (<code>-</code>), <code>v.mod</code> declares <code>name: 'science_mcp'</code> while the GitHub repository is <code>vlang-science/science-mcp</code>. When cloning manually under <code>science-mcp</code>, create the symlink so <code>import science_mcp.*</code> resolves cleanly.
+          </p>
+          <CodeBlock
+            title="Install Science MCP & create symlink"
+            lang="sh"
+            code={`${prod.installCmd}\nln -sfn ~/.vmodules/science-mcp ~/.vmodules/science_mcp`}
+          />
+        </div>
+        <CodeBlock title="science_mcp_in_process.v" lang="v" code={SCIENCE_MCP_DATA.snippet} />
+      </div>
+    </div>
+  </section>
+
+  <section id="tools" class="section-tight" aria-labelledby="mcp-tools-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-mcp">Tool &amp; Resource Catalog</span>
+        <h2 id="mcp-tools-heading">7 Bounded Typed Tools, 3 Resources &amp; 4 Agent Skills</h2>
+        <p>
+          Also exports LangChainV-compatible bounded tool descriptors via <code>science_mcp.tools.to_langchain_tools</code>.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {
+          SCIENCE_MCP_DATA.tools.map((tool) => (
+            <article class="card pkg-card">
+              <div class="pkg-head">
+                <code class="pkg-name">{tool.name}</code>
+                <span class="status-pill status-yes">{tool.status}</span>
+              </div>
+              <h3>{tool.target}</h3>
+              <p>{tool.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="table-wrap res-table">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>URI / Surface</th>
+              <th>Kind</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SCIENCE_MCP_DATA.resourcesAndSkills.map((item) => (
+                <tr>
+                  <td><code>{item.uri}</code></td>
+                  <td><span class="badge badge-mcp">{item.kind}</span></td>
+                  <td>{item.detail}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prod-hero { padding-top: 2.25rem; padding-bottom: 1.75rem; }
+  .hero-card-mcp { display: flex; flex-direction: column; gap: 1.1rem; border-top: 3px solid var(--accent-mcp); padding: 2rem; }
+  .hero-id-row { display: flex; align-items: center; gap: 1.15rem; }
+  .hero-id-row img { width: 84px; height: 84px; flex-shrink: 0; display: block; }
+  .hero-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+  .hero-badges .eyebrow { margin-bottom: 0; }
+  .hero-id-row h1 { margin-bottom: 0; font-size: clamp(1.7rem, 3vw, 2.35rem); }
+  .hero-lede { max-width: 72ch; font-size: 1.02rem; margin-bottom: 0; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.8rem; color: var(--ink-muted); padding-top: 0.85rem; border-top: 1px solid var(--border-hairline); }
+  .hero-meta strong { color: var(--ink-primary); }
+  .safety-callout h2 { font-size: 1.15rem; margin-bottom: 0.45rem; }
+  .quick-grid { align-items: start; }
+  .install-card, .pkg-card { display: flex; flex-direction: column; gap: 0.7rem; }
+  .install-card h2, .pkg-card h3 { margin-bottom: 0; }
+  .install-card p, .pkg-card p { margin-bottom: 0; font-size: 0.91rem; }
+  .pkg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .pkg-name { font-weight: 600; color: var(--accent-mcp); }
+  .res-table { margin-top: 1.5rem; }
+  @media (max-width: 600px) { .hero-id-row { flex-direction: column; align-items: flex-start; } }
+</style>

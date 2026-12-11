@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { ALL_PRODUCTS } from '../../data/ecosystem';
+import { VSCIML_DATA } from '../../data/new-products';
+
+const prod = ALL_PRODUCTS.find((p) => p.id === 'vsciml')!;
+---
+
+<BaseLayout title="VSciML — V Scientific Machine Learning" description={prod.tagline}>
+  <section class="section prod-hero">
+    <div class="container">
+      <div class="card hero-card-vsciml">
+        <div class="hero-id-row">
+          <img src={prod.logo} width="84" height="84" alt={prod.logoAlt} />
+          <div>
+            <div class="hero-badges">
+              <span class="eyebrow eyebrow-vsciml">Initiative #6 · ADR-007 · PINNs, Neural ODEs &amp; Operators</span>
+              <span class="badge badge-vsciml">{prod.maturityLabel}</span>
+              <span class="badge badge-staged">CPU Verified · GPU Unverified</span>
+            </div>
+            <h1>{prod.fullName} (VSciML)</h1>
+          </div>
+        </div>
+        <p class="hero-lede">{prod.summary}</p>
+        <div class="hero-actions">
+          <a class="btn btn-vsciml" href="/vsciml/api/">API Reference</a>
+          <a class="btn" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #7)</a>
+          <a class="btn" href={`${prod.repoUrl}/tree/main/examples`} target="_blank" rel="noopener noreferrer">4 Runnable Examples</a>
+          <a class="btn" href="#benchmarks">Benchmarks</a>
+          <a class="btn" href="/vsim/">Explore VSim</a>
+        </div>
+        <div class="hero-meta mono">
+          <span><strong>Manifest:</strong> {prod.dependencies}</span>
+          <span><strong>Compute Reuse:</strong> vsl.ode · vsl.fft · vsl.la · vtl.autograd</span>
+          <span><strong>Verification:</strong> Analytical L2 + Finite-Diff Gradients</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="vsciml-quick-heading">
+    <div class="container">
+      <div class="grid-2 quick-grid">
+        <div class="card install-card">
+          <span class="eyebrow eyebrow-vsciml">Quick Start (v0.1.0 Vertical Slice)</span>
+          <h2 id="vsciml-quick-heading">Composing VSL &amp; VTL Without Duplicate Engines</h2>
+          <p>
+            VSciML never reimplements ODE solvers, FFTs, or reverse-mode AD. Every PINN, Neural ODE, FNO-1D, DeepONet, SINDy solver, and Laplace UQ estimator delegates directly to <code>vsl</code> and <code>vtl</code>.
+          </p>
+          <CodeBlock
+            title="Install VSciML with VSL & VTL"
+            lang="sh"
+            code={`v install --git https://github.com/vlang-science/vsl\nv install --git https://github.com/vlang-science/vtl\n${prod.installCmd}`}
+          />
+        </div>
+        <CodeBlock title="vsciml_pinn_poisson.v" lang="v" code={VSCIML_DATA.snippet} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="vsciml-packages-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsciml">Module Catalog</span>
+        <h2 id="vsciml-packages-heading">PINNs, Neural ODEs, Neural Operators, SINDy &amp; UQ</h2>
+        <p>
+          Core modules pass analytical PDE/ODE baseline and finite-difference sensitivity checks on <code>x86_64</code> CPU; GPU paths remain <code>hardware-unverified</code> locally.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {
+          VSCIML_DATA.packages.map((pkg) => (
+            <article class="card pkg-card">
+              <div class="pkg-head">
+                <code class="pkg-name">{pkg.name}</code>
+                <span class="status-pill status-beta">{pkg.status}</span>
+              </div>
+              <h3>{pkg.target}</h3>
+              <p>{pkg.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="section-tight" aria-labelledby="vsciml-bench-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsciml">2026-12-11 Analytical &amp; Classical Benchmarks</span>
+        <h2 id="vsciml-bench-heading">PINNs, Neural ODEs, FNO-1D, SINDy &amp; Laplace UQ vs NumPy</h2>
+        <p>
+          Measured on AMD Ryzen 9 5900X (<code>taskset -c 0</code>, <code>V 0.5.3</code>, <code>-prod -fno-lto</code>) against classical <code>vsl.ode</code> and <code>Python 3.14.10 / NumPy 2.5.5</code>.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Workload</th>
+              <th>VSciML v0.1.0 (-prod)</th>
+              <th>Baseline Reference</th>
+              <th>Verification Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              VSCIML_DATA.benchmarks.map((row) => (
+                <tr>
+                  <td><strong>{row.workload}</strong></td>
+                  <td><strong class="mono">{row.measured}</strong></td>
+                  <td>{row.comparator}</td>
+                  <td>{row.notes}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prod-hero { padding-top: 2.25rem; padding-bottom: 1.75rem; }
+  .hero-card-vsciml { display: flex; flex-direction: column; gap: 1.1rem; border-top: 3px solid var(--accent-vsciml); padding: 2rem; }
+  .hero-id-row { display: flex; align-items: center; gap: 1.15rem; }
+  .hero-id-row img { width: 84px; height: 84px; flex-shrink: 0; display: block; }
+  .hero-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+  .hero-badges .eyebrow { margin-bottom: 0; }
+  .hero-id-row h1 { margin-bottom: 0; font-size: clamp(1.7rem, 3vw, 2.35rem); }
+  .hero-lede { max-width: 72ch; font-size: 1.02rem; margin-bottom: 0; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.8rem; color: var(--ink-muted); padding-top: 0.85rem; border-top: 1px solid var(--border-hairline); }
+  .hero-meta strong { color: var(--ink-primary); }
+  .quick-grid { align-items: start; }
+  .install-card, .pkg-card { display: flex; flex-direction: column; gap: 0.7rem; }
+  .install-card h2, .pkg-card h3 { margin-bottom: 0; }
+  .install-card p, .pkg-card p { margin-bottom: 0; font-size: 0.91rem; }
+  .pkg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .pkg-name { font-weight: 600; color: var(--accent-vsciml); }
+  @media (max-width: 600px) { .hero-id-row { flex-direction: column; align-items: flex-start; } }
+</style>
