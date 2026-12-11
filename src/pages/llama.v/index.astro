@@ -1,0 +1,247 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { ALL_PRODUCTS } from '../../data/ecosystem';
+import {
+  LLAMAV_BACKENDS,
+  LLAMAV_CAPABILITIES,
+  LLAMAV_ENGINE_SNIPPET,
+  LLAMAV_GGUF_FORMATS,
+  LLAMAV_META,
+  LLAMAV_MODEL_FAMILIES,
+  LLAMAV_QUICKSTART_CLI,
+} from '../../data/llamav';
+
+const prod = ALL_PRODUCTS.find((p) => p.id === 'llama.v')!;
+---
+
+<BaseLayout
+  title="llama.v — Native LLM & Multimodal GGUF Inference Engine in V"
+  description={prod.tagline}
+>
+  <section class="section prod-hero">
+    <div class="container">
+      <div class="card hero-card-llamav">
+        <div class="hero-id-row">
+          <img src={prod.logo} width="84" height="84" alt={prod.logoAlt} />
+          <div>
+            <div class="hero-badges">
+              <span class="eyebrow eyebrow-llamav">Project #9 · Native LLM &amp; Multimodal Inference · Pure V</span>
+              <span class="badge badge-llamav">Created &amp; Maintained by @james-yusuke</span>
+              <span class="badge badge-v">{LLAMAV_META.license}</span>
+              <span class="badge badge-v">{prod.version}</span>
+            </div>
+            <h1>llama.v — Native GGUF Inference Engine</h1>
+          </div>
+        </div>
+        <p class="hero-lede">
+          Created and led by <a href={LLAMAV_META.creatorUrl} target="_blank" rel="noopener noreferrer"><strong>@james-yusuke</strong></a> ({LLAMAV_META.creatorName}), <code>llama.v</code> is a native V command-line tool and <code>engine</code> module for GGUF v2/v3 text, vision, audio, and embedding inference built atop <a href="/vtl/">VTL</a> and <a href="/vsl/">VSL</a> across CPU, Vulkan, NVIDIA CUDA, Apple Metal, and OpenCL.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-llamav" href={LLAMAV_META.repoUrl} target="_blank" rel="noopener noreferrer">
+            GitHub Repository
+          </a>
+          <a class="btn" href={LLAMAV_META.projectUrl} target="_blank" rel="noopener noreferrer">
+            Roadmap (Project #9)
+          </a>
+          <a class="btn" href={LLAMAV_META.engineParityUrl} target="_blank" rel="noopener noreferrer">
+            docs/engine-parity.md
+          </a>
+          <a class="btn" href={LLAMAV_META.readmeJaUrl} target="_blank" rel="noopener noreferrer">
+            日本語 README (README-ja.md)
+          </a>
+          <a class="btn" href="#quickstart">Quick Start &amp; V API</a>
+          <a class="btn" href="#backends">5 Backends</a>
+        </div>
+        <div class="hero-meta mono">
+          <span><strong>Creator &amp; Lead Maintainer:</strong> {LLAMAV_META.creatorHandle} ({LLAMAV_META.copyright})</span>
+          <span><strong>License:</strong> {LLAMAV_META.license}</span>
+          <span><strong>Manifest:</strong> {prod.dependencies}</span>
+          <span><strong>Parity Target:</strong> {LLAMAV_META.parityBaseline}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quickstart" class="section-tight" aria-labelledby="llamav-quick-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-llamav">Quick Start &amp; V Engine API</span>
+        <h2 id="llamav-quick-heading">Build the CLI or Embed <code>import engine</code> in Pure V</h2>
+        <p>
+          Tested with {LLAMAV_META.vVersion}. Run <code>v install --locked</code> to fetch the pinned VTL/VSL dependency lockfile, then compile with <code>-prod</code> and test immediately against the bundled <code>models/stories260K.gguf</code> checkpoint (~1.2 MB).
+        </p>
+      </div>
+
+      <div class="grid-2 quick-grid">
+        <div class="card install-card">
+          <h3>CLI Build &amp; Run (CPU)</h3>
+          <p>
+            Select GPU backends at compile time (<code>-d vulkan</code>, <code>-d cuda_driver</code>, <code>-d metal</code>, <code>-d opencl</code>) and switch at runtime via <code>--backend</code> or <code>--gpu</code>.
+          </p>
+          <CodeBlock title="Build & run llama-v" lang="sh" code={LLAMAV_QUICKSTART_CLI} />
+        </div>
+        <CodeBlock title="llama_v_engine_example.v" lang="v" code={LLAMAV_ENGINE_SNIPPET} />
+      </div>
+    </div>
+  </section>
+
+  <section id="models" class="section-tight" aria-labelledby="llamav-models-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-llamav">Supported Architectures &amp; 36 GGUF Tensor Layouts</span>
+        <h2 id="llamav-models-heading">Llama, Qwen2–3.5/VL/ASR, Gemma 1–4, Phi-3, BitNet &amp; LFM2</h2>
+        <p>
+          Supports little-endian GGUF v2 &amp; v3 (including 64-bit offsets and multi-shard <code>*-00001-of-*.gguf</code> models) and validates the storage layouts of all <strong>36 GGML tensor types</strong> in the pinned <code>llama.cpp v1.1.1</code> reference.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        {
+          LLAMAV_MODEL_FAMILIES.map((item) => (
+            <article class="card pkg-card">
+              <div class="pkg-head">
+                <span class="pkg-name">{item.family}</span>
+                <code class="mono">{item.ggufArchs}</code>
+              </div>
+              <p class="model-list-text"><strong>Verified:</strong> {item.verifiedModels}</p>
+              <p>{item.capabilities}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="card gguf-strip">
+        <div class="gguf-strip-head">
+          <span class="mono">Validated Quantized &amp; Dense Weight Formats (36 GGUF Tensor Layouts)</span>
+          <a href={LLAMAV_META.engineParityUrl} target="_blank" rel="noopener noreferrer" class="mono">
+            Parity Matrix ↗
+          </a>
+        </div>
+        <div class="format-chips">
+          {LLAMAV_GGUF_FORMATS.map((fmt) => <code class="format-chip">{fmt}</code>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="backends" class="section-tight" aria-labelledby="llamav-backends-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-llamav">5 Execution Backends · VTL &amp; VSL Integration</span>
+        <h2 id="llamav-backends-heading">CPU, Vulkan, NVIDIA CUDA, Apple Metal &amp; OpenCL</h2>
+        <p>
+          CPU projections import <code>vsl.blas</code> (<code>sgemv</code>) and <code>vsl.float.float32</code> alongside <code>vtl</code> tensors; Vulkan imports <code>vtl</code> and <code>vsl.vulkan</code> shaders; CUDA, Metal, and OpenCL embed native device kernels directly.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Backend</th>
+              <th>Compile Flag</th>
+              <th>CLI Flag</th>
+              <th>Engine &amp; Shader Stack</th>
+              <th>CI &amp; Hardware Verification</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LLAMAV_BACKENDS.map((row) => (
+                <tr>
+                  <td><strong>{row.backend}</strong></td>
+                  <td><code>{row.buildFlag}</code></td>
+                  <td><code>{row.runtimeFlag}</code></td>
+                  <td>{row.engineStack}</td>
+                  <td>{row.verificationStatus}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="capabilities" class="section-tight" aria-labelledby="llamav-caps-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-llamav">Engine Capabilities &amp; Parity</span>
+        <h2 id="llamav-caps-heading">Grammars, 6 Speculative Modes, LoRA/aLoRA, Control Vectors &amp; Shared KV Cache</h2>
+      </div>
+
+      <div class="grid-3">
+        {
+          LLAMAV_CAPABILITIES.map((cap) => (
+            <article class="card pkg-card">
+              <div class="pkg-head">
+                <span class="pkg-name">{cap.name}</span>
+                <span class="status-pill status-beta">{cap.badge}</span>
+              </div>
+              <h3>{cap.title}</h3>
+              <p>{cap.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="attribution" class="section-tight" aria-labelledby="llamav-attr-heading">
+    <div class="container">
+      <div class="callout callout-llamav attr-callout">
+        <div class="attr-header">
+          <div>
+            <span class="eyebrow eyebrow-llamav">Attribution &amp; Maintainership</span>
+            <h2 id="llamav-attr-heading">Created &amp; Maintained by <code>@james-yusuke</code> ({LLAMAV_META.creatorName})</h2>
+          </div>
+          <span class="badge badge-llamav">{LLAMAV_META.copyright} · {LLAMAV_META.license}</span>
+        </div>
+        <p>
+          <code>llama.v</code> was created and is led by <a href={LLAMAV_META.creatorUrl} target="_blank" rel="noopener noreferrer"><strong>@james-yusuke</strong></a> ({LLAMAV_META.creatorName}) under the <a href={LLAMAV_META.licenseUrl} target="_blank" rel="noopener noreferrer">{LLAMAV_META.license}</a> (<code>{LLAMAV_META.copyright}</code>), with ecosystem maintainership alongside <code>{LLAMAV_META.maintainerTeam}</code> under Vlang Science <a href={LLAMAV_META.projectUrl} target="_blank" rel="noopener noreferrer">Project #9</a>. Upstream LangChainV also integrates an opt-in <a href="/langchainv/"><code>langchainv.llms.llamav</code></a> adapter for local GGUF workflows.
+        </p>
+        <div class="attr-links">
+          <a class="btn btn-llamav" href={LLAMAV_META.repoUrl} target="_blank" rel="noopener noreferrer">vlang-science/llama.v</a>
+          <a class="btn" href={LLAMAV_META.creatorUrl} target="_blank" rel="noopener noreferrer">@james-yusuke on GitHub</a>
+          <a class="btn" href={LLAMAV_META.readmeJaUrl} target="_blank" rel="noopener noreferrer">日本語 (README-ja.md)</a>
+          <a class="btn" href={LLAMAV_META.engineParityUrl} target="_blank" rel="noopener noreferrer">Engine Parity Ledger</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prod-hero { padding-top: 2.25rem; padding-bottom: 1.75rem; }
+  .hero-card-llamav { display: flex; flex-direction: column; gap: 1.1rem; border-top: 3px solid var(--accent-llamav); padding: 2rem; }
+  .hero-id-row { display: flex; align-items: center; gap: 1.15rem; }
+  .hero-id-row img { width: 84px; height: 84px; flex-shrink: 0; display: block; }
+  .hero-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+  .hero-badges .eyebrow { margin-bottom: 0; }
+  .hero-id-row h1 { margin-bottom: 0; font-size: clamp(1.7rem, 3vw, 2.35rem); }
+  .hero-lede { max-width: 74ch; font-size: 1.02rem; margin-bottom: 0; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.8rem; color: var(--ink-muted); padding-top: 0.85rem; border-top: 1px solid var(--border-hairline); }
+  .hero-meta strong { color: var(--ink-primary); }
+
+  .quick-grid { align-items: start; }
+  .install-card, .pkg-card { display: flex; flex-direction: column; gap: 0.7rem; }
+  .install-card h3, .pkg-card h3 { margin-bottom: 0; }
+  .install-card p, .pkg-card p { margin-bottom: 0; font-size: 0.91rem; }
+  .pkg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .pkg-name { font-family: var(--font-mono); font-weight: 700; font-size: 0.9rem; color: var(--accent-llamav); }
+  .model-list-text { font-size: 0.88rem; color: var(--ink-primary); }
+
+  .gguf-strip { margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .gguf-strip-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; color: var(--ink-muted); font-weight: 600; }
+  .format-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .format-chip { font-size: 0.78rem; padding: 0.18rem 0.48rem; background-color: var(--bg-muted); border: 1px solid var(--border-hairline); border-radius: 5px; }
+
+  .attr-callout { display: flex; flex-direction: column; gap: 0.9rem; }
+  .attr-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .attr-header h2 { font-size: 1.2rem; margin-bottom: 0; }
+  .attr-links { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+
+  @media (max-width: 600px) { .hero-id-row { flex-direction: column; align-items: flex-start; } }
+</style>

@@ -410,7 +410,7 @@ export const SCIENCE_MCP_DATA = {
     {
       uri: 'vlang-science://ecosystem/matrix',
       kind: 'MCP Resource',
-      detail: 'Read-only live ecosystem DAG, dependencies, and package catalog across all 10 repos.',
+      detail: 'Read-only live ecosystem DAG, dependencies, and package catalog across all 11 repos.',
     },
     {
       uri: 'vlang-science://adrs/index',

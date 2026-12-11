@@ -32,6 +32,8 @@ const REQUIRED_BRAND_ASSETS = [
   'assets/brand/science-mcp-logo.png',
   'assets/brand/vsim-logo.svg',
   'assets/brand/vsim-logo.png',
+  'assets/brand/llama-v-logo.svg',
+  'assets/brand/llama-v-logo.png',
   'assets/brand/schrodingers-veasel.svg',
   'assets/brand/schrodingers-veasel.png',
 ];
@@ -50,6 +52,7 @@ const REQUIRED_ROUTES = [
   'studio/index.html',
   'science-mcp/index.html',
   'vsim/index.html',
+  'llama.v/index.html',
   'architecture/index.html',
   'vsl/api/index.html',
   'vsl/api/search_index.js',

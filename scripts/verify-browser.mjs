@@ -41,6 +41,7 @@ const CORE_ROUTES = [
   { name: 'studio', path: '/studio/' },
   { name: 'science-mcp', path: '/science-mcp/' },
   { name: 'vsim', path: '/vsim/' },
+  { name: 'llama-v', path: '/llama.v/' },
   { name: 'architecture', path: '/architecture/' },
   { name: 'vsl-api', path: '/vsl/api/' },
   { name: 'vtl-api', path: '/vtl/api/' },

@@ -45,6 +45,9 @@
   --accent-vsim: #15803d;
   --accent-vsim-hover: #166534;
   --accent-vsim-soft: rgba(21, 128, 61, 0.09);
+  --accent-llamav: #e11d48;
+  --accent-llamav-hover: #be123c;
+  --accent-llamav-soft: rgba(225, 29, 72, 0.09);
   --accent-coral: #e45c3e;
   --accent-coral-soft: rgba(228, 92, 62, 0.09);
 
@@ -70,6 +73,8 @@
   --btn-mcp-hover: #3730a3;
   --btn-vsim-bg: #15803d;
   --btn-vsim-hover: #166534;
+  --btn-llamav-bg: #e11d48;
+  --btn-llamav-hover: #be123c;
 
   --status-yes-bg: rgba(13, 148, 136, 0.11);
   --status-yes-ink: #0f766e;
@@ -140,6 +145,9 @@ html[data-theme='dark'] {
   --accent-vsim: #4ade80;
   --accent-vsim-hover: #86efac;
   --accent-vsim-soft: rgba(74, 222, 128, 0.15);
+  --accent-llamav: #fb7185;
+  --accent-llamav-hover: #fda4af;
+  --accent-llamav-soft: rgba(251, 113, 133, 0.16);
   --accent-coral: #ff8a6b;
   --accent-coral-soft: rgba(255, 138, 107, 0.16);
 
@@ -165,6 +173,8 @@ html[data-theme='dark'] {
   --btn-mcp-hover: #4f46e5;
   --btn-vsim-bg: #15803d;
   --btn-vsim-hover: #16a34a;
+  --btn-llamav-bg: #e11d48;
+  --btn-llamav-hover: #f43f5e;
 
   --status-yes-bg: rgba(54, 201, 184, 0.16);
   --status-yes-ink: #5ce0d0;
@@ -400,6 +410,10 @@ pre code {
   color: var(--accent-vsim);
 }
 
+.eyebrow-llamav {
+  color: var(--accent-llamav);
+}
+
 .card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
@@ -488,6 +502,12 @@ pre code {
   background-color: var(--accent-vsim-soft);
   border-color: rgba(21, 128, 61, 0.26);
   color: var(--accent-vsim);
+}
+
+.badge-llamav {
+  background-color: var(--accent-llamav-soft);
+  border-color: rgba(225, 29, 72, 0.28);
+  color: var(--accent-llamav);
 }
 
 .badge-gate {
@@ -671,6 +691,18 @@ pre code {
   color: #ffffff;
 }
 
+.btn-llamav {
+  background-color: var(--btn-llamav-bg);
+  border-color: var(--btn-llamav-bg);
+  color: #ffffff;
+}
+
+.btn-llamav:hover {
+  background-color: var(--btn-llamav-hover);
+  border-color: var(--btn-llamav-hover);
+  color: #ffffff;
+}
+
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -830,6 +862,10 @@ pre code {
 
 .callout-vsim {
   border-left-color: var(--accent-vsim);
+}
+
+.callout-llamav {
+  border-left-color: var(--accent-llamav);
 }
 
 .callout-gate {

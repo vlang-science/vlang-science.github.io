@@ -31,7 +31,7 @@ mut y := x.multiply(x)!
 y.backprop()!`;
 ---
 
-<BaseLayout title="Vlang Science — 10-Product Open-Source Computing & AI Ecosystem in V">
+<BaseLayout title="Vlang Science — 11-Project Open-Source Computing & AI Ecosystem in V">
   <section class="section hero-section">
     <div class="container">
       <div class="hero-card card">
@@ -44,13 +44,13 @@ y.backprop()!`;
           />
         </div>
         <div class="hero-copy">
-          <span class="eyebrow">Vlang Science · 9 Strategic Initiatives · 10 Pure-V Libraries</span>
-          <h1>Scientific Computing, AI, Quantum, PQC, Data, SciML &amp; Robotics in V</h1>
+          <span class="eyebrow">Vlang Science · 9 GitHub Projects · 11 Open-Source V Projects</span>
+          <h1>Scientific Computing, AI, Native LLM Inference, Quantum, PQC, Data, SciML &amp; Robotics in V</h1>
           <p class="hero-lede">
-            Zero-dependency numerical &amp; tensor engines (<strong>VSL</strong>, <strong>VTL</strong>), quantum simulation &amp; QEC (<strong>VQL</strong>), isolated NIST PQC (<strong>VPQC</strong>), AI engineering (<strong>LangChainV</strong>), columnar analytics (<strong>VDL</strong>), scientific ML (<strong>VSciML</strong>), sandboxed notebooks (<strong>Studio</strong>), bounded agent tools (<strong>Science MCP</strong>), and robotics simulation (<strong>VSim</strong>).
+            Zero-dependency numerical &amp; tensor engines (<strong>VSL</strong>, <strong>VTL</strong>), native LLM &amp; multimodal GGUF inference (<strong>llama.v</strong>, created &amp; maintained by <strong>@james-yusuke</strong>), quantum simulation &amp; QEC (<strong>VQL</strong>), isolated NIST PQC (<strong>VPQC</strong>), AI engineering (<strong>LangChainV</strong>), columnar analytics (<strong>VDL</strong>), scientific ML (<strong>VSciML</strong>), sandboxed notebooks (<strong>Studio</strong>), bounded agent tools (<strong>Science MCP</strong>), and robotics simulation (<strong>VSim</strong>).
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#ecosystem">Explore All 10 Products</a>
+            <a class="btn btn-primary" href="#ecosystem">Explore All 11 Projects</a>
             <a class="btn" href="/architecture/#benchmarks">Benchmark Dashboard</a>
             <a class="btn" href="/architecture/#security-audit">Security &amp; Audit Gate</a>
             <a class="btn" href="/architecture/">Architecture &amp; DAG</a>
@@ -59,12 +59,12 @@ y.backprop()!`;
             <span>MIT Licensed · V 0.5.3</span>
             <span>VSL &amp; VTL {PROJECTS.vsl.version}</span>
             <span>VQL {STAGED_PROJECTS.vql.version} · VPQC {STAGED_PROJECTS.vpqc.version} (Pre-Audit)</span>
-            <span>LangChainV v0.2.0 · VDL/VSciML/Studio/MCP/VSim v0.1.0</span>
+            <span>LangChainV v0.2.0 · llama.v v0.1.0 (@james-yusuke) · VDL/VSciML/Studio/MCP/VSim v0.1.0</span>
           </div>
         </div>
       </div>
 
-      <div class="logo-ribbon card" aria-label="Quick navigation across all 10 Vlang Science products">
+      <div class="logo-ribbon card" aria-label="Quick navigation across all 11 Vlang Science projects">
         {
           ALL_PRODUCTS.map((p) => (
             <a href={p.sitePath} class="ribbon-item">
@@ -83,8 +83,8 @@ y.backprop()!`;
   <section id="ecosystem" class="section-tight" aria-labelledby="pillars-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow">Complete 10-Product Ecosystem</span>
-        <h2 id="pillars-heading">Nine Strategic Initiatives, Honest Maturity Tiers</h2>
+        <span class="eyebrow">Complete 11-Project Ecosystem</span>
+        <h2 id="pillars-heading">Eleven Open-Source V Projects, Honest Maturity Tiers</h2>
         <p>
           Every library exposes verified CPU behavior, explicit dependency boundaries, and honest maturity disclosures—separating <code>beta</code> numerics, <code>alpha</code> quantum/AI, <code>pre-audit</code> cryptography, and <code>v0.1.0</code> vertical slices from <code>hardware-unverified</code> GPU backends.
         </p>
@@ -197,7 +197,7 @@ y.backprop()!`;
     <div class="container">
       <div class="section-header">
         <span class="eyebrow">Architecture &amp; Setup</span>
-        <h2 id="stack-heading">Acyclic 10-Product DAG &amp; Quick Installation</h2>
+        <h2 id="stack-heading">Acyclic 11-Product DAG &amp; Quick Installation</h2>
       </div>
       <div class="grid-2 stack-install-grid">
         <EcosystemDiagram />
@@ -283,10 +283,10 @@ y.backprop()!`;
   <section id="showcase" class="section-tight" aria-labelledby="showcase-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow">External MIT Ecosystem Peer</span>
-        <h2 id="showcase-heading">Built with Vlang Science: <code>james-yusuke/llama.v</code></h2>
+        <span class="eyebrow eyebrow-llamav">Creator &amp; Lead Maintainer Showcase · Project #9</span>
+        <h2 id="showcase-heading">Native AI Inference: <code>vlang-science/llama.v</code> by <code>@james-yusuke</code></h2>
         <p>
-          Independent MIT-licensed projects collaborating cleanly with <code>vsl</code>, <code>vtl</code>, and <code>langchainv</code> without rebranding or transfer.
+          Created and maintained by <strong>@james-yusuke</strong> (<code>Yuu</code>, MIT License), <code>llama.v</code> brings native GGUF v2/v3 LLM and multimodal inference to Vlang Science atop <code>vtl</code> and <code>vsl</code>.
         </p>
       </div>
 
@@ -298,14 +298,19 @@ y.backprop()!`;
                 <div>
                   <div class="showcase-title-row">
                     <h3>{item.name}</h3>
-                    <span class="badge badge-vtl">by @{item.author}</span>
+                    <span class="badge badge-llamav">Creator &amp; Lead Maintainer: @{item.author}</span>
                     <span class="badge badge-v">{item.license}</span>
                   </div>
                   <p class="showcase-tagline">{item.tagline}</p>
                 </div>
-                <a class="btn btn-vtl" href={item.repoUrl} target="_blank" rel="noopener noreferrer">
-                  View on GitHub →
-                </a>
+                <div class="pillar-links">
+                  <a class="btn btn-llamav" href="/llama.v/">
+                    Explore llama.v Portal →
+                  </a>
+                  <a class="btn" href={item.repoUrl} target="_blank" rel="noopener noreferrer">
+                    View on GitHub →
+                  </a>
+                </div>
               </div>
 
               <p class="showcase-desc">{item.description}</p>
@@ -335,9 +340,9 @@ y.backprop()!`;
     <div class="container">
       <div class="section-header">
         <span class="eyebrow">Roadmaps &amp; Governance</span>
-        <h2 id="roadmap-heading">GitHub Projects (#1–#8) &amp; Organization Standards</h2>
+        <h2 id="roadmap-heading">GitHub Projects (#1–#9) &amp; Organization Standards</h2>
         <p>
-          Issues across all 10 repositories are tracked publicly across eight GitHub Projects under VSL/VTL-grade engineering, documentation, and visual brand standards.
+          Issues across all 11 repositories are tracked publicly across nine GitHub Projects under VSL/VTL-grade engineering, documentation, and visual brand standards.
         </p>
       </div>
 
@@ -448,6 +453,7 @@ y.backprop()!`;
   .pillar-studio { border-top: 3px solid var(--accent-studio); }
   .pillar-mcp { border-top: 3px solid var(--accent-mcp); }
   .pillar-vsim { border-top: 3px solid var(--accent-vsim); }
+  .pillar-llamav { border-top: 3px solid var(--accent-llamav); }
 
   .pillar-top { display: flex; align-items: center; gap: 0.95rem; min-width: 0; }
   .pillar-top > div { min-width: 0; flex: 1; }
