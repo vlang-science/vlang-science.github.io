@@ -88,7 +88,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'vdl')!;
       <div class="callout callout-vdl vdl-callout">
         <h3>Honest Parquet Subset Contract (<code>docs/PARQUET_SUBSET.md</code>)</h3>
         <p>
-          <code>vdl.io.codecs</code> implements a bounds-checked subset: <code>PAR1</code> leading/trailing magic, Apache Thrift <code>TCompactProtocol</code> footer metadata, flat <code>REQUIRED</code>/<code>OPTIONAL</code> columns (<code>BOOLEAN</code>, <code>INT64</code>, <code>DOUBLE</code>, <code>BYTE_ARRAY</code>/<code>UTF8</code>), <code>PLAIN</code> &amp; <code>RLE_DICTIONARY</code> encodings, and <code>UNCOMPRESSED</code>, <code>SNAPPY</code>, or <code>ZSTD</code> pages. Nested Parquet schemas remain out-of-scope for <code>v0.1.0</code>.
+          <code>vdl.io</code> (with <code>vdl.io.codecs</code> retained as a compatibility alias) implements a bounds-checked subset: <code>PAR1</code> leading/trailing magic, Apache Thrift <code>TCompactProtocol</code> footer metadata, flat <code>REQUIRED</code>/<code>OPTIONAL</code> columns (<code>BOOLEAN</code>, <code>INT64</code>, <code>DOUBLE</code>, <code>BYTE_ARRAY</code>/<code>UTF8</code>), <code>PLAIN</code> &amp; <code>RLE_DICTIONARY</code> encodings, and <code>UNCOMPRESSED</code>, <code>SNAPPY</code>, or <code>ZSTD</code> pages. Nested Parquet schemas remain out-of-scope for <code>v0.1.0</code>.
         </p>
       </div>
     </div>
