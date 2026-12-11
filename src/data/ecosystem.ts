@@ -213,7 +213,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     id: 'vsl',
     name: 'VSL',
     fullName: 'The V Scientific Library',
-    version: 'v0.2.0-beta.6',
+    version: 'v0.2.0-beta.7',
     tagline:
       'High-performance numerical methods, BLAS/LAPACK, FFT, special functions, statistics, STFT/signal, classical ML, and GPU compute backends in V.',
     summary:
@@ -239,7 +239,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     id: 'vtl',
     name: 'VTL',
     fullName: 'The V Tensor Library',
-    version: 'v0.2.0-beta.6',
+    version: 'v0.2.0-beta.7',
     tagline:
       'N-dimensional tensors, reverse-mode & functional autograd, transformers, GGUF Q4_0/Q8_0 inference, and VSL-backed CPU, CUDA, and Vulkan compute paths.',
     summary:
@@ -258,7 +258,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     highlights: [
       '135.32 GFLOP/s f32 matmul, functional vjp/grad & retained-graph autograd',
       'Tiled Causal SDPA (4.652 ms, 1.46x vs GCC 16 C), RoPE, SwiGLU & GGUF Q4_0/Q8_0 KV-cache',
-      'Safetensors (1.25 GB/s), CSR sparse tensors, ABI buffer metadata & complex LU/Cholesky',
+      'Safetensors (1.25 GB/s), fail-closed checkpoint migration registry, CSR sparse tensors & complex LU/Cholesky',
     ],
   },
 };
@@ -313,8 +313,8 @@ export const STAGED_PROJECTS: Record<'vql' | 'vpqc', StagedProjectMeta> = {
     apiNote: 'Browse /vpqc/api/ or run `v doc -m vpqc` locally',
     dependencies: 'dependencies: [] (ZERO dependency on VSL, VTL, or VQL)',
     highlights: [
-      'Standardized defaults: FIPS 203 ML-KEM, FIPS 204 ML-DSA, 12/12 FIPS 205 SLH-DSA & RFC 9180 DHKEM(X25519) HPKE',
-      'Experimental/draft PQ-HPKE, X25519MLKEM768/Ed25519+ML-DSA-65 hybrids & VPQC v1 envelopes disabled by default',
+      'Standardized defaults: FIPS 203 ML-KEM, FIPS 204 ML-DSA, 12/12 FIPS 205 SLH-DSA, RFC 9180 HPKE & strict DER SPKI/PKCS#8',
+      'Experimental/draft PQ-HPKE, X25519MLKEM768 / SecP256r1MLKEM768 (TLS 0x11eb) / X448MLKEM1024 hybrids & envelopes disabled by default',
       'libcrypto_count=0 in default Pure-V build; v1.0.0 production certification blocked pending external expert audit',
     ],
   },
@@ -328,9 +328,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VSL',
     fullName: 'The V Scientific Library',
     domain: 'Numerical Methods & Compute',
-    version: 'v0.2.0-beta.6',
+    version: 'v0.2.0-beta.7',
     maturityTier: 'beta',
-    maturityLabel: 'beta · v0.2.0-beta.6',
+    maturityLabel: 'beta · v0.2.0-beta.7',
     tagline:
       'Pure-V BLIS AVX2+FMA BLAS, blocked LAPACK, zero-alloc SparseLU/CG/GMRES, PocketFFT, RK45, STFT, classical ML, and vsl.compute.',
     summary:
@@ -359,9 +359,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VTL',
     fullName: 'The V Tensor Library',
     domain: 'Tensors, Autograd & Deep Learning',
-    version: 'v0.2.0-beta.6',
+    version: 'v0.2.0-beta.7',
     maturityTier: 'beta',
-    maturityLabel: 'beta · v0.2.0-beta.6',
+    maturityLabel: 'beta · v0.2.0-beta.7',
     tagline:
       'Strided Tensor[T], reverse-mode & functional autograd, Tiled Causal SDPA + KVCache, RoPE/SwiGLU, and GGUF Q4_0/Q8_0 inference.',
     summary:
@@ -374,12 +374,12 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     releasesUrl: 'https://github.com/vlang-science/vtl/releases',
     projectNumber: '#1 / #3',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/1',
-    dependencies: "['vsl@v0.2.0-beta.6']",
+    dependencies: "['vsl@v0.2.0-beta.7']",
     installCmd: 'v install --git https://github.com/vlang-science/vtl',
     highlights: [
       '135.32 GFLOP/s f32 matmul & 129.88 GFLOP/s AVX2 SGEMM autograd',
       'Tiled Causal SDPA (4.652 ms, 1.46x vs GCC 16 C) & Safetensors (1.25 GB/s)',
-      'GGUF v2/v3 metadata reader & Q4_0/Q8_0 KV-cache bridge (vtl#1060)',
+      'GGUF v2/v3 metadata reader, Q4_0/Q8_0 KV-cache bridge & fail-closed checkpoint migration registry',
     ],
     safetyBadge: 'CPU Verified · GPU Hardware-Unverified',
   },
@@ -817,7 +817,7 @@ curl -fsSL \\
 # Scaffold a VSL or VTL starter project
 create-vlang-app my-vsl-app --template vsl-starter
 create-vlang-app my-vtl-app --template vtl-starter`,
-    note: 'Generates a runnable project pinned to vlang-science/vsl and vlang-science/vtl v0.2.0-beta.6 with tests and optional addons.',
+    note: 'Generates a runnable project pinned to vlang-science/vsl and vlang-science/vtl v0.2.0-beta.7 with tests and optional addons.',
   },
   {
     id: 'vpkg',
@@ -1156,7 +1156,7 @@ export const SECURITY_AUDIT_ITEMS: SecurityAuditItem[] = [
 
 export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
   {
-    product: 'VSL (v0.2.0-beta.6)',
+    product: 'VSL (v0.2.0-beta.7)',
     href: '/vsl/',
     peerTargets: 'SciPy / GSL 2.9 / scikit-learn',
     maturity: 'beta',
@@ -1165,7 +1165,7 @@ export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
     honestCaveat: 'CUDA/Vulkan/OpenCL hardware-unverified locally; liblapacke tested in Ubuntu/macOS CI',
   },
   {
-    product: 'VTL (v0.2.0-beta.6)',
+    product: 'VTL (v0.2.0-beta.7)',
     href: '/vtl/',
     peerTargets: 'NumPy / PyTorch / Burn / Safetensors',
     maturity: 'beta',
