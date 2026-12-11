@@ -19,7 +19,7 @@ import {
         <span class="eyebrow">ADR-001 · ADR-002 · ADR-003 · ADR-004</span>
         <h1>Ecosystem Architecture &amp; Compute Acceleration Maturity</h1>
         <p class="arch-lede">
-          Every repository in <strong>Vlang Science</strong> follows explicit dependency boundaries, verified backend maturity reporting, and domain-specific safety invariants. Unverified GPU hardware is never marked verified, and <strong>VQL</strong> / <strong>VPQC</strong> ship as isolated <code>v0.2.0</code> Pure-V modules.
+          Every repository in <strong>Vlang Science</strong> follows explicit dependency boundaries, verified backend maturity reporting, and domain-specific safety invariants. Unverified GPU hardware is never marked verified, and <strong>VQL</strong> / <strong>VPQC</strong> ship as isolated <code>{STAGED_PROJECTS.vql.version}</code> Pure-V modules.
         </p>
         <div class="arch-actions">
           <a class="btn btn-primary" href="#compute-matrix">Compute Maturity Matrix</a>
@@ -191,10 +191,10 @@ import {
               <strong>Zero-Dependency TCB:</strong> Declares <code>dependencies: []</code> and forbids any import from VSL, VTL, or VQL.
             </li>
             <li>
-              <strong>Pure-V PQC Core:</strong> FIPS 203 ML-KEM-512/768/1024, FIPS 204 ML-DSA, Pure-V FIPS 205 SLH-DSA-SHAKE-128f/128s, X25519MLKEM768 &amp; Ed25519+ML-DSA-65 hybrids, authenticated KEM-DEM envelopes, PEM/OID codecs, <code>zeroize</code>, and NIST IR 8547 auditing run in Pure V.
+              <strong>Pure-V PQC Core:</strong> Zero-alloc stack SHAKE/NTT + CT Barrett FIPS 203 ML-KEM-512/768/1024, FIPS 204 ML-DSA, all 12/12 Pure-V FIPS 205 SLH-DSA sets, RFC 9180 PQ-Hybrid HPKE, X25519MLKEM768 &amp; Ed25519+ML-DSA-65 hybrids, authenticated KEM-DEM envelopes, PEM/OID codecs, <code>zeroize</code>, <code>dudect</code> Welch t-test, and X.509/PEM/CSR NIST IR 8547 auditing run in Pure V.
             </li>
             <li>
-              <strong>SLH-DSA OpenSSL 3.5+ Caveat:</strong> V stdlib <code>x.crypto.slhdsa</code> links <code>-lcrypto</code> and panics on OpenSSL &lt; 3.5; VPQC isolates the 10 additional OpenSSL variants behind <code>-d vpqc_slhdsa_openssl</code> so default Pure-V builds have zero C linkage.
+              <strong>SLH-DSA OpenSSL 3.5+ Caveat:</strong> V stdlib <code>x.crypto.slhdsa</code> links <code>-lcrypto</code> and panics on OpenSSL &lt; 3.5; VPQC isolates its optional OpenSSL FFI cross-check provider behind <code>-d vpqc_slhdsa_openssl</code> so default Pure-V builds have <code>libcrypto_count=0</code>.
             </li>
           </ul>
           <a class="btn btn-vpqc" href={STAGED_PROJECTS.vpqc.sitePath}>Explore VPQC Portal →</a>

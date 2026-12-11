@@ -35,6 +35,14 @@ export interface BenchmarkMetric {
   detail: string;
 }
 
+export interface VslBenchmarkRow {
+  workload: string;
+  size: string;
+  vslResult: string;
+  comparators: string;
+  notes: string;
+}
+
 export const VSL_SUBNAV = [
   { label: 'Overview', href: '/vsl/' },
   { label: 'Getting Started', href: '/vsl/getting-started/' },
@@ -143,8 +151,8 @@ export const VSL_MODULE_DOMAINS: ModuleDomain[] = [
       'Dense and sparse matrices, iterative/direct solvers, factorizations, and runtime-dispatched SIMD Level 1–3 kernels.',
     docsHref: 'https://github.com/vlang-science/vsl/blob/main/docs/linear-algebra/01-blas-basics.md',
     modules: [
-      { name: 'vsl.la', apiHref: '/vsl/api/la.html', summary: 'Dense Matrix, sparse Triplet/CSR, CG/GMRES/BiCGSTAB solvers & sparse LU' },
-      { name: 'vsl.blas', apiHref: '/vsl/api/blas.html', summary: 'Pure-V & CBLAS Level 1–3 routines, AVX2/FMA dispatch, SGEMM/DGEMM' },
+      { name: 'vsl.la', apiHref: '/vsl/api/la.html', summary: 'BLIS AVX2+FMA dgemm, blocked dgesv, zero-alloc SparseLU/CG/GMRES & BiCGSTAB' },
+      { name: 'vsl.blas', apiHref: '/vsl/api/blas.html', summary: 'Pure-V & CBLAS Level 1–3 routines, AVX2+FMA dispatch, SGEMM/DGEMM' },
       { name: 'vsl.blas.blas64', apiHref: '/vsl/api/blas64.html', summary: '64-bit indexed BLAS routines for large dense arrays' },
       { name: 'vsl.lapack', apiHref: '/vsl/api/lapack.html', summary: 'Linear solvers, LU, Cholesky, QR, SVD, and eigenvalue decomposition' },
       { name: 'vsl.lapack.lapack64', apiHref: '/vsl/api/lapack64.html', summary: '64-bit LAPACK interface wrappers' },
@@ -162,8 +170,8 @@ export const VSL_MODULE_DOMAINS: ModuleDomain[] = [
       { name: 'vsl.deriv', apiHref: '/vsl/api/deriv.html', summary: 'Forward, backward, central numerical derivatives & Jacobians' },
       { name: 'vsl.diff', apiHref: '/vsl/api/diff.html', summary: 'Finite-difference differentiation helpers' },
       { name: 'vsl.integrate', apiHref: '/vsl/api/integrate.html', summary: 'Adaptive Gauss-Kronrod quadrature and definite integration' },
-      { name: 'vsl.ode', apiHref: '/vsl/api/ode.html', summary: 'Explicit RK23/RK45 and stiff implicit Euler solvers with event detection' },
-      { name: 'vsl.roots', apiHref: '/vsl/api/roots.html', summary: 'Brent, bisection, Newton-Raphson, BFGS & Nelder-Mead solvers' },
+      { name: 'vsl.ode', apiHref: '/vsl/api/ode.html', summary: 'Dormand-Prince RK45, RK23 and stiff implicit Euler solvers with event detection' },
+      { name: 'vsl.roots', apiHref: '/vsl/api/roots.html', summary: 'Brent, bisection, Newton-Raphson, L-BFGS, BFGS & Nelder-Mead solvers' },
       { name: 'vsl.poly', apiHref: '/vsl/api/poly.html', summary: 'Polynomial evaluation, arithmetic, matrix powers & roots' },
       { name: 'vsl.fit', apiHref: '/vsl/api/fit.html', summary: 'Linear and nonlinear least-squares curve fitting' },
     ],
@@ -282,27 +290,86 @@ export const VSL_BACKENDS: BackendRow[] = [
 
 export const VSL_BENCHMARKS: BenchmarkMetric[] = [
   {
-    value: '1.43 ms',
-    title: '512 x 512 f64 GEMM',
-    comparison: 'VSL + OpenBLAS 0.3.34 vs NumPy 2.5.3 wheel (2.11 ms)',
-    detail: '1.48x faster in this paired Ryzen 9 5900X, 2-thread measurement.',
+    value: '68.30 GFLOP/s',
+    title: '512 x 512 f64 DGEMM',
+    comparison: '3.930 ms single-core (~89% of single-core AVX2+FMA peak)',
+    detail: 'BLIS AVX2+FMA Pure-V kernel (vsl#846); 256x256: 0.493 ms (68.04 GFLOP/s).',
   },
   {
-    value: '8.47 ms',
-    title: '1024 x 1024 f64 GEMM',
-    comparison: 'VSL + OpenBLAS 0.3.34 vs NumPy 2.5.3 wheel (17.38 ms)',
-    detail: '2.05x faster in this paired Ryzen 9 5900X, 2-thread measurement.',
+    value: '4.941 ms',
+    title: '512 x 512 f64 DGESV',
+    comparison: 'vs NumPy 2.5.5 (13.726 ms) · GSL 2.9 (16.018 ms)',
+    detail: 'Blocked Pure-V LU solver (2.78x vs Arch reference LAPACK, 3.24x vs GSL 2.9).',
   },
   {
-    value: '1.9x',
-    title: 'SIMD f64 Unit-Stride Dot',
-    comparison: 'AVX2+FMA vs scalar pure-V dot product (1M elements)',
-    detail: 'Measured with -prod build; correctness checked against reference.',
+    value: '0.220 ms',
+    title: 'Sparse CSR SpMV (100k)',
+    comparison: '1.26x faster than C GSL 2.9 (0.278 ms)',
+    detail: '100k-row 2D Laplacian zero-alloc CSR matrix-vector multiply, single-core pinned.',
   },
   {
-    value: '1.64x',
-    title: 'CUDA Pooled GEMM Reuse',
-    comparison: '5.078 ms pooled vs 8.349 ms unpooled (256x256, 50 iters)',
-    detail: 'NVIDIA RTX 3060, -prod -d cuda; pinned async H2D reaches 12.59 GB/s.',
+    value: '1.469 ms',
+    title: 'SIMD f64 exp (1M elems)',
+    comparison: '1.40 ns/elem vs NumPy 3.499 ms · GSL 2.9 6.012 ms',
+    detail: '1,048,576 float64 elements via vsl.float.float64 AVX2+FMA kernels.',
+  },
+];
+
+export const VSL_BENCHMARK_ROWS: VslBenchmarkRow[] = [
+  {
+    workload: 'BLIS AVX2+FMA DGEMM (f64)',
+    size: '256 x 256',
+    vslResult: '0.493 ms · 68.04 GFLOP/s',
+    comparators: 'Absolute single-core AVX2+FMA throughput',
+    notes: 'Single-core pinned (taskset -c 0), Pure-V BLIS microkernel (vsl#846).',
+  },
+  {
+    workload: 'BLIS AVX2+FMA DGEMM (f64)',
+    size: '512 x 512',
+    vslResult: '3.930 ms · 68.30 GFLOP/s',
+    comparators: '~89% of single-core FMA peak',
+    notes: 'Single-core pinned; no external BLAS required.',
+  },
+  {
+    workload: 'BLIS AVX2+FMA DGEMM (f64)',
+    size: '1024 x 1024',
+    vslResult: '34.745 ms · 61.81 GFLOP/s',
+    comparators: 'Absolute single-core AVX2+FMA throughput',
+    notes: 'Single-core pinned, L3 cache working-set regime.',
+  },
+  {
+    workload: 'Blocked DGESV Linear Solve (f64)',
+    size: '512 x 512',
+    vslResult: '4.941 ms',
+    comparators: 'NumPy 2.5.5: 13.726 ms · GSL 2.9: 16.018 ms',
+    notes: 'NumPy uses Arch reference cblas/lapack 3.12.0; GSL 2.9 is native C.',
+  },
+  {
+    workload: 'Sparse CSR SpMV (2D Laplacian)',
+    size: '100k rows',
+    vslResult: '0.220 ms',
+    comparators: 'GSL 2.9: 0.278 ms (1.26x faster)',
+    notes: 'Zero-alloc CSR kernel vs C GSL 2.9 sparse BLAS.',
+  },
+  {
+    workload: 'ODE Lotka-Volterra (rtol=1e-8)',
+    size: 'RK45 vs RK23',
+    vslResult: '0.124 ms (2,186 evals)',
+    comparators: 'VSL solve_rk23: 1.407 ms (23,508 evals, 11.3x speedup) · GSL rkf45: 0.042 ms (2,497 evals)',
+    notes: 'Dormand-Prince RK45 cuts function evaluations by >10x vs RK23.',
+  },
+  {
+    workload: 'Vectorized SIMD f64 exp',
+    size: '1,048,576 elems',
+    vslResult: '1.469 ms · 1.40 ns/elem',
+    comparators: 'NumPy 2.5.5: 3.499 ms · GSL 2.9: 6.012 ms',
+    notes: 'vsl.float.float64 AVX2+FMA vector math.',
+  },
+  {
+    workload: 'Vectorized SIMD f64 log',
+    size: '1,048,576 elems',
+    vslResult: '1.624 ms · 1.55 ns/elem',
+    comparators: 'NumPy 2.5.5: 2.991 ms · GSL 2.9: 5.724 ms',
+    notes: 'vsl.float.float64 AVX2+FMA vector math.',
   },
 ];

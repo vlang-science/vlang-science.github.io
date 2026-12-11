@@ -1,7 +1,7 @@
 export interface PlannedSubpackage {
   name: string;
   target: string;
-  status: 'v0.2.0';
+  status: 'v0.3.0';
   summary: string;
 }
 
@@ -31,38 +31,38 @@ export interface AcknowledgementItem {
 export const VQL_SUBPACKAGES: PlannedSubpackage[] = [
   {
     name: 'vql.core',
-    target: 'Circuits, OpenQASM & Euler/KAK Synthesis',
-    status: 'v0.2.0',
+    target: 'Circuits, DAG Transpiler, OpenQASM & Euler/KAK Synthesis',
+    status: 'v0.3.0',
     summary:
-      'Qubit registers, standard & parameterized gates (X/Y/Z/H/S/T/Rx/Ry/Rz/U3/CX/CZ/SWAP/CCX), OpenQASM 2.0/3.0 export/import, Euler ZYZ decomposition (euler_zyz_from_unitary), and 2-qubit SU(4) Cartan KAK decomposition (kak_decompose_su4, kak_to_circuit).',
+      'Qubit registers, DAG transpiler, standard & parameterized gates (X/Y/Z/H/S/T/Rx/Ry/Rz/U3/CX/CZ/SWAP/CCX), OpenQASM 2.0/3.0 export/import, Euler ZYZ decomposition (euler_zyz_from_unitary), and 2-qubit SU(4) Cartan KAK decomposition (kak_decompose_su4, kak_to_circuit).',
   },
   {
     name: 'vql.sim',
-    target: 'StateVector, DensityMatrix, Stabilizer, MPS & Trajectories',
-    status: 'v0.2.0',
+    target: 'Fused StateVector, Bit-Packed Clifford, Adjoint Diff, Lindblad RK4 & MPS',
+    status: 'v0.3.0',
     summary:
-      'Checked OOM admission controls, Complex[f64] StateVector, Kraus DensityMatrix, O(n^2) Aaronson-Gottesman StabilizerTableau (100+ qubits), bounded MatrixProductState (50+ qubits via Pure-V complex Jacobi SVD), and stochastic simulate_trajectories Monte Carlo wavefunction simulator.',
+      'Checked OOM admission controls, zero-alloc fused Complex[f64] StateVector, bit-packed u64 StabilizerTableau (500+ qubits), Kraus DensityMatrix + Lindblad RK4 master equation, Adjoint Differentiation, bounded MatrixProductState (50+ qubits via Pure-V Jacobi SVD), and stochastic trajectories.',
   },
   {
     name: 'vql.qis',
     target: 'Quantum Information, Tomography & Entanglement',
-    status: 'v0.2.0',
+    status: 'v0.3.0',
     summary:
       'fidelity, trace_distance, purity, von_neumann_entropy, partial_trace, Pauli expectation values, Pauli state tomography (reconstruct_density_matrix_from_pauli), schmidt_coefficients, entanglement_entropy, concurrence, and negativity.',
   },
   {
     name: 'vql.algo',
     target: 'Reference Quantum Algorithms & Variational Solvers',
-    status: 'v0.2.0',
+    status: 'v0.3.0',
     summary:
       'bell_pair, ghz_state, qft, iqft, deutsch_jozsa, grover_search, teleportation_circuit, qpe_circuit, bernstein_vazirani_circuit, qaoa_maxcut_circuit, shor_order_finding_15, and vqe_optimize_h2.',
   },
   {
     name: 'vql.qec',
-    target: 'Stabilizer/CSS/Shor QEC & Syndrome Decoders',
-    status: 'v0.2.0',
+    target: '64-Shot Pauli-Frame QEC, DEM, Union-Find & CSS/Surface Decoders',
+    status: 'v0.3.0',
     summary:
-      'Symplectic PauliString, bit_flip_3, phase_flip_3, steane_7_1_3, surface_distance_3, shor_9_1_3, repetition_bit_flip_code, css_code_from_checks, lookup/minimum-weight decoders, and logical_error_rate Monte Carlo estimation.',
+      '64-shot Pauli-Frame QEC + Detector Error Model (DEM), Union-Find decoder, symplectic PauliString, bit_flip_3, phase_flip_3, steane_7_1_3, surface_distance_3, shor_9_1_3, repetition_bit_flip_code, css_code_from_checks, lookup/minimum-weight decoders, and logical_error_rate.',
   },
 ];
 
@@ -95,32 +95,60 @@ export const VQL_MEMORY_BUDGETS: MemoryBudgetRow[] = [
 
 export const VQL_BENCHMARKS: VqlBenchmarkRow[] = [
   {
-    benchmark: 'StateVector (4-layer RY+RZ+CX)',
-    size: 'n = 8 (20 iters)',
-    vqlMs: '0.219 ms',
-    baseline: 'NumPy 2.5.5: 0.423 ms (1.93x faster)',
-    notes: 'AMD Ryzen 9 5900X, V 0.5.3 (-prod -O3 -fno-lto), single-threaded.',
+    benchmark: 'StateVector (4L RY+RZ+CX)',
+    size: 'n = 8',
+    vqlMs: '0.028 ms',
+    baseline: 'NumPy 2.5.5: 12.48x slower',
+    notes: 'Zero-alloc fused StateVector (vql#9), single-core pinned Ryzen 9 5900X.',
   },
   {
-    benchmark: 'StateVector (4-layer RY+RZ+CX)',
-    size: 'n = 14 (5 iters)',
-    vqlMs: '17.648 ms',
-    baseline: 'NumPy 2.5.5: 11.170 ms (0.63x)',
-    notes: 'Scalar Pure-V loop vs C-vectorized NumPy; warm-up outside timing.',
+    benchmark: 'StateVector (4L RY+RZ+CX)',
+    size: 'n = 12',
+    vqlMs: '0.136 ms',
+    baseline: '19.41x vs NumPy · 1.52x of C11',
+    notes: 'GCC 16.2.1 native C11 baseline and NumPy 2.5.5 (Arch reference cblas 3.12.0).',
   },
   {
-    benchmark: 'Clifford Stabilizer GHZ',
-    size: 'n = 100 / n = 200',
-    vqlMs: '2.799 ms / 19.932 ms',
-    baseline: 'Pure-V O(n^2) tableau',
-    notes: 'Full computational-basis measurement across 100–200 qubits.',
+    benchmark: 'StateVector (4L RY+RZ+CX)',
+    size: 'n = 14',
+    vqlMs: '0.548 ms',
+    baseline: '20.86x vs NumPy (11.442 ms) · 32.2x vs v0.2.0 · 1.38x of C11',
+    notes: 'Zero-alloc fused gate loop eliminates v0.2.0 allocation overhead.',
   },
   {
-    benchmark: 'MPS GHZ + RZ (chi = 8)',
-    size: 'n = 30 / n = 50',
-    vqlMs: '0.052 ms / 0.059 ms',
-    baseline: 'Pure-V tensor network (<Z_0 Z_{n-1}>)',
-    notes: '50-qubit expectation value in sub-millisecond memory-bounded MPS.',
+    benchmark: 'StateVector (4L RY+RZ+CX)',
+    size: 'n = 16',
+    vqlMs: '2.393 ms',
+    baseline: '20.50x vs NumPy (49.063 ms) · 1.23x of C11',
+    notes: 'Approaches native C11 kernel speed at 65,536 complex amplitudes.',
+  },
+  {
+    benchmark: 'StabilizerTableau GHZ',
+    size: 'n = 100 / 200 / 500',
+    vqlMs: '0.090 ms / 0.348 ms / 2.694 ms',
+    baseline: '29.4x (100q) · 55.8x (200q) vs v0.2.0',
+    notes: 'Bit-packed u64 Clifford tableau scales cleanly to 500 qubits.',
+  },
+  {
+    benchmark: 'Pauli-Frame Surface QEC',
+    size: '10,000 shots (d = 5 / d = 7)',
+    vqlMs: '3.809 ms / 10.214 ms',
+    baseline: '3.37B shot-gates/s (d=5) · 3.63B shot-gates/s (d=7)',
+    notes: '64-shot bit-packed Pauli-frame sampler + DEM (vql#9).',
+  },
+  {
+    benchmark: 'Adjoint Diff vs Parameter-Shift',
+    size: 'n = 12, 60 params',
+    vqlMs: '0.566 ms',
+    baseline: 'Parameter-shift: 25.596 ms (45.21x speedup)',
+    notes: 'Exact gradient evaluation in a single reverse pass.',
+  },
+  {
+    benchmark: 'Lindblad RK4 Master Equation',
+    size: '20 steps (n = 2 / n = 4)',
+    vqlMs: '0.042 ms / 0.314 ms',
+    baseline: 'Pure-V open quantum system solver',
+    notes: 'Density-matrix dissipation and decoherence integration (vql#9).',
   },
 ];
 

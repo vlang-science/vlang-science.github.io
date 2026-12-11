@@ -4,6 +4,7 @@ import CodeBlock from '../../components/CodeBlock.astro';
 import { STAGED_PROJECTS } from '../../data/ecosystem';
 import {
   VPQC_ACKNOWLEDGEMENTS,
+  VPQC_BENCHMARKS,
   VPQC_DESIGN_SNIPPET,
   VPQC_HYGIENE_RULES,
   VPQC_SUBPACKAGES,
@@ -55,7 +56,7 @@ const vpqc = STAGED_PROJECTS.vpqc;
           <span class="eyebrow eyebrow-vpqc">Quick Start</span>
           <h2 id="vpqc-install-heading">Install, Run Examples &amp; Benchmark</h2>
           <p>
-            Install directly from GitHub into <code>~/.vmodules/vpqc</code> with zero dependencies on VSL, VTL, VQL, or <code>-lcrypto</code> in default Pure-V mode (including Pure-V <code>SLH-DSA-SHAKE-128f/128s</code>). Inspect symbols locally with <code>v doc -m vpqc</code> (portal API docs coming soon).
+            Install directly from GitHub into <code>~/.vmodules/vpqc</code> with zero dependencies on VSL, VTL, VQL, or <code>-lcrypto</code> in default Pure-V mode (<code>libcrypto_count=0</code>, including all 12/12 FIPS 205 SLH-DSA sets). Inspect symbols locally with <code>v doc -m vpqc</code> (portal API docs coming soon).
           </p>
           <CodeBlock
             title="Install VPQC, inspect docs & run -prod benchmarks"
@@ -75,7 +76,7 @@ const vpqc = STAGED_PROJECTS.vpqc;
         <span class="eyebrow eyebrow-vpqc">Minimal Trusted Computing Base</span>
         <h2 id="vpqc-isolation-heading">Cryptographic Isolation &amp; Dual-Mode SLH-DSA</h2>
         <p>
-          Security-critical cryptography never pulls in scientific BLAS/LAPACK, tensor autograd, GPU bindings, or quantum simulators. Default Pure-V builds compile without <code>-lcrypto</code> while delivering ML-KEM, ML-DSA, Pure-V SLH-DSA-SHAKE-128f/128s, hybrids, authenticated KEM-DEM envelopes, and PEM/OID codecs.
+          Security-critical cryptography never pulls in scientific BLAS/LAPACK, tensor autograd, GPU bindings, or quantum simulators. Default Pure-V builds compile with <code>libcrypto_count=0</code> while delivering zero-alloc stack SHAKE/NTT + CT Barrett ML-KEM, ML-DSA, all 12/12 FIPS 205 SLH-DSA sets, RFC 9180 PQ-Hybrid HPKE, X.509/PEM/CSR migration auditing, and <code>dudect</code> Welch t-tests.
         </p>
       </div>
 
@@ -91,9 +92,9 @@ const vpqc = STAGED_PROJECTS.vpqc;
       </div>
 
       <div class="callout callout-vpqc slhdsa-callout">
-        <h3>FIPS 205 SLH-DSA: Pure-V SHAKE-128f/128s + OpenSSL 3.5+ FFI Caveat</h3>
+        <h3>FIPS 205 SLH-DSA: Pure-V 12/12 Sets + OpenSSL 3.5+ FFI Caveat</h3>
         <p>
-          In <code>vpqc {vpqc.version}</code>, <code>vpqc.slhdsa</code> includes 100% Pure-V <code>SLH-DSA-SHAKE-128f</code> and <code>SLH-DSA-SHAKE-128s</code> cross-checked against OpenSSL 4.1.1 with zero <code>-lcrypto</code> linkage. Because V stdlib&apos;s <code>x.crypto.slhdsa</code> emits <code>#flag -lcrypto</code> unconditionally and installs an <code>init()</code> check that panics if <code>OpenSSL &lt; 3.5</code>, all 10 additional OpenSSL-backed variants remain isolated behind <code>-d vpqc_slhdsa_openssl</code> so default Pure-V builds never crash on older OpenSSL hosts.
+          In <code>vpqc {vpqc.version}</code>, <code>vpqc.slhdsa</code> ships all 12/12 FIPS 205 parameter sets in Pure V (<code>libcrypto_count=0</code>, cross-validated against OpenSSL 4.1.1). Because V stdlib&apos;s <code>x.crypto.slhdsa</code> emits <code>#flag -lcrypto</code> unconditionally and installs an <code>init()</code> check that panics if <code>OpenSSL &lt; 3.5</code>, the optional OpenSSL FFI cross-check provider remains isolated behind <code>-d vpqc_slhdsa_openssl</code> so default Pure-V builds never crash on older OpenSSL hosts.
         </p>
       </div>
     </div>
@@ -126,7 +127,7 @@ const vpqc = STAGED_PROJECTS.vpqc;
                   <td>
                     <code>{pkg.name}</code>
                     <div>
-                      <span class:list={['status-pill', pkg.status === 'v0.2.0 (Pure V)' ? 'status-yes' : 'status-part']}>
+                      <span class:list={['status-pill', pkg.status === 'v0.3.0 (Pure V)' ? 'status-yes' : 'status-part']}>
                         {pkg.status}
                       </span>
                     </div>
@@ -139,6 +140,51 @@ const vpqc = STAGED_PROJECTS.vpqc;
             }
           </tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="section-tight" aria-labelledby="vpqc-bench-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vpqc">2026-12-11 Cross-Language Benchmarks · vpqc#10</span>
+        <h2 id="vpqc-bench-heading">Pure-V ML-KEM, ML-DSA, SLH-DSA &amp; HPKE vs OpenSSL 4.1.1</h2>
+        <p>
+          Measured on AMD Ryzen 9 5900X (<code>x86_64</code>, AVX2+FMA, Linux) with <code>V 0.5.3 (60dc762)</code> and <code>GCC 16.2.1</code>, single-core pinned (<code>taskset -c 0</code>, <code>OPENBLAS_NUM_THREADS=1</code>, <code>OMP_NUM_THREADS=1</code>, <code>VJOBS=1</code>) using <code>-prod</code> binaries with <code>libcrypto_count=0</code>.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Primitive</th>
+              <th>Operation</th>
+              <th>VPQC {vpqc.version} (-prod)</th>
+              <th>OpenSSL 4.1.1 / v0.2.0 Comparison</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              VPQC_BENCHMARKS.map((row) => (
+                <tr>
+                  <td><strong>{row.primitive}</strong></td>
+                  <td>{row.operation}</td>
+                  <td><strong class="mono">{row.vpqcResult}</strong></td>
+                  <td>{row.comparator}</td>
+                  <td>{row.notes}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-vpqc bench-note">
+        <p>
+          <strong>Constant-Time &amp; Cross-Validation Disclosure:</strong> All 12/12 Pure-V FIPS 205 SLH-DSA parameter sets and FIPS 203/204 KATs are cross-validated against <code>OpenSSL 4.1.1</code>. Timing resistance is continuously verified with <code>dudect</code> Welch t-test harnesses alongside zero-alloc stack SHAKE/NTT and CT Barrett reductions.
+        </p>
       </div>
     </div>
   </section>
@@ -278,6 +324,10 @@ const vpqc = STAGED_PROJECTS.vpqc;
   }
 
   .slhdsa-callout {
+    margin-top: 1.25rem;
+  }
+
+  .bench-note {
     margin-top: 1.25rem;
   }
 

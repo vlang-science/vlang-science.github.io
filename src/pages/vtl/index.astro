@@ -178,10 +178,10 @@ const vtl = PROJECTS.vtl;
   <section id="benchmarks" class="section-tight" aria-labelledby="vtl-bench-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-vtl">VSL-Backed &amp; Kernel Benchmarks</span>
-        <h2 id="vtl-bench-heading">Measured Execution &amp; Fused Autograd Gates</h2>
+        <span class="eyebrow eyebrow-vtl">2026-12-11 Cross-Language Benchmarks · vtl#1057</span>
+        <h2 id="vtl-bench-heading">f32 AVX2 SGEMM, Autograd, Conv2D, Tiled Causal SDPA &amp; Safetensors</h2>
         <p>
-          Measurements recorded on an AMD Ryzen 9 5900X with <code>-prod</code> compiled binaries (never <code>v run</code>). Internal kernel comparisons measure contiguous vs coordinate-indexed VTL loops and do not claim library-wide PyTorch parity.
+          Measured on AMD Ryzen 9 5900X (<code>x86_64</code>, AVX2+FMA, Linux) with <code>V 0.5.3 (60dc762)</code> and <code>GCC 16.2.1</code>, single-core pinned (<code>taskset -c 0</code>, <code>OPENBLAS_NUM_THREADS=1</code>, <code>OMP_NUM_THREADS=1</code>, <code>VJOBS=1</code>) using <code>-prod</code> binaries (never <code>v run</code>).
         </p>
       </div>
 
@@ -190,7 +190,7 @@ const vtl = PROJECTS.vtl;
           <thead>
             <tr>
               <th>Workload</th>
-              <th>Baseline</th>
+              <th>Comparator / Baseline</th>
               <th>Measured</th>
               <th>Environment &amp; Caveats</th>
             </tr>
@@ -212,8 +212,7 @@ const vtl = PROJECTS.vtl;
 
       <div class="callout callout-vtl bench-note">
         <p>
-          Reproduce locally using <code>python3 benchmarks/vs_numpy/run_matrix.py</code> or explore the full suite in
-          <a href={vtl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vtl/benchmarks</code></a>.
+          <strong>Transparent BLAS Disclosure &amp; vtl#1057 Scope:</strong> Host <code>NumPy 2.5.5</code> links against Arch Linux reference <code>cblas 3.12.0</code> / <code>lapack 3.12.0</code> (not OpenBLAS/MKL), so VTL reports both absolute single-core hardware throughput (up to <code>135.32 GFLOP/s</code> <code>f32</code>) and direct native C comparison (<code>GCC 16 -O3 -march=native</code> on Tiled Causal SDPA). <code>vtl#1057</code> also introduces RoPE, SwiGLU, and <code>KVCache</code> primitives. Reproduce or inspect drivers in <a href={vtl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vtl/benchmarks</code></a>.
         </p>
       </div>
     </div>

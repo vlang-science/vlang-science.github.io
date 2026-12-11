@@ -142,7 +142,7 @@ const vql = STAGED_PROJECTS.vql;
         <span class="eyebrow eyebrow-vql">Module Catalog</span>
         <h2 id="vql-packages-heading">Pure-V Subpackages in VQL {vql.version}</h2>
         <p>
-          Covers Euler ZYZ &amp; 2-qubit SU(4) KAK synthesis, 50-qubit MPS &amp; stochastic trajectories, Pauli tomography &amp; entanglement, QPE/Teleportation/BV/QAOA/Shor-15/VQE-H<sub>2</sub>, and Shor/CSS QEC codes &amp; decoders.
+          Covers DAG transpilation, zero-alloc fused StateVector, bit-packed <code>u64</code> Clifford stabilizer (500q+), 64-shot Pauli-Frame QEC + DEM &amp; Union-Find decoders, Adjoint Differentiation, Lindblad RK4, Euler ZYZ &amp; SU(4) KAK synthesis, and 50-qubit MPS.
         </p>
       </div>
 
@@ -166,10 +166,10 @@ const vql = STAGED_PROJECTS.vql;
   <section id="benchmarks" class="section-tight" aria-labelledby="vql-bench-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-vql">Reproducible -prod Benchmarks</span>
-        <h2 id="vql-bench-heading">Measured Execution vs NumPy &amp; Large-Qubit Simulators</h2>
+        <span class="eyebrow eyebrow-vql">2026-12-11 Cross-Language Benchmarks · vql#9</span>
+        <h2 id="vql-bench-heading">Fused StateVector, Bit-Packed Clifford, Pauli-Frame QEC &amp; Adjoint Diff</h2>
         <p>
-          Measured on AMD Ryzen 9 5900X with <code>v -no-parallel -prod -no-prod-options -cc gcc -cflags -O3 -cflags -fno-lto</code> (single-threaded, warm-up outside timing loops). See <a href={`${vql.repoUrl}/blob/main/benchmarks/README.md`} target="_blank" rel="noopener noreferrer"><code>benchmarks/README.md</code></a>.
+          Measured on AMD Ryzen 9 5900X (<code>x86_64</code>, AVX2+FMA, Linux) with <code>V 0.5.3 (60dc762)</code> and <code>GCC 16.2.1</code>, single-core pinned (<code>taskset -c 0</code>, <code>OPENBLAS_NUM_THREADS=1</code>, <code>OMP_NUM_THREADS=1</code>, <code>VJOBS=1</code>) using <code>-prod</code> binaries (warm-up outside timing loops). See <a href={`${vql.repoUrl}/blob/main/benchmarks/README.md`} target="_blank" rel="noopener noreferrer"><code>benchmarks/README.md</code></a>.
         </p>
       </div>
 
@@ -178,9 +178,9 @@ const vql = STAGED_PROJECTS.vql;
           <thead>
             <tr>
               <th>Workload</th>
-              <th>Size &amp; Iterations</th>
-              <th>VQL (-prod)</th>
-              <th>Reference Baseline</th>
+              <th>Size &amp; Scope</th>
+              <th>VQL {vql.version} (-prod)</th>
+              <th>C11 / NumPy / v0.2.0 Comparison</th>
               <th>Notes</th>
             </tr>
           </thead>
@@ -198,6 +198,12 @@ const vql = STAGED_PROJECTS.vql;
             }
           </tbody>
         </table>
+      </div>
+
+      <div class="callout callout-vql bench-note">
+        <p>
+          <strong>Methodology &amp; Native C11 Comparison:</strong> Host <code>NumPy 2.5.5</code> links against Arch Linux reference <code>cblas 3.12.0</code> / <code>lapack 3.12.0</code>, so VQL <code>v0.3.0</code> is also benchmarked directly against native <code>GCC 16.2.1</code> C11 kernels (reaching <code>1.23x–1.52x</code> of C11 wall time on 12–16 qubit StateVector) and absolute shot-gate throughput (<code>3.63B shot-gates/s</code> on <code>d=7</code> surface QEC).
+        </p>
       </div>
     </div>
   </section>
@@ -395,6 +401,10 @@ const vql = STAGED_PROJECTS.vql;
   }
 
   .ordering-callout {
+    margin-top: 1.25rem;
+  }
+
+  .bench-note {
     margin-top: 1.25rem;
   }
 

@@ -7,6 +7,7 @@ import VslPlotFigure from '../../components/VslPlotFigure.astro';
 import { PROJECTS } from '../../data/ecosystem';
 import {
   VSL_BACKENDS,
+  VSL_BENCHMARK_ROWS,
   VSL_BENCHMARKS,
   VSL_EXAMPLES,
   VSL_MODULE_DOMAINS,
@@ -166,10 +167,10 @@ const vsl = PROJECTS.vsl;
   <section id="benchmarks" class="section-tight" aria-labelledby="vsl-bench-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-vsl">Performance, Measured</span>
-        <h2 id="vsl-bench-heading">Paired GEMM, SIMD &amp; GPU Pool Measurements</h2>
+        <span class="eyebrow eyebrow-vsl">2026-12-11 Cross-Language Benchmarks · vsl#846</span>
+        <h2 id="vsl-bench-heading">Single-Core BLIS DGEMM, Blocked DGESV, Sparse CSR, ODE &amp; SIMD</h2>
         <p>
-          Sample measurements from an AMD Ryzen 9 5900X (2 threads, OpenBLAS 0.3.34 vs NumPy 2.5.3 wheel) and NVIDIA GeForce RTX 3060 (CUDA 13.5). Compile benchmarks with <code>-prod</code> first and run the resulting binary — never time <code>v run</code>.
+          Measured on AMD Ryzen 9 5900X (<code>x86_64</code>, AVX2+FMA, Linux) with <code>V 0.5.3 (60dc762)</code> and <code>GCC 16.2.1</code>, single-core pinned (<code>taskset -c 0</code>, <code>OPENBLAS_NUM_THREADS=1</code>, <code>OMP_NUM_THREADS=1</code>, <code>VJOBS=1</code>). Drivers are compiled with <code>-prod</code> — never time <code>v run</code>.
         </p>
       </div>
 
@@ -186,13 +187,36 @@ const vsl = PROJECTS.vsl;
         }
       </div>
 
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Workload</th>
+              <th>Size</th>
+              <th>VSL (-prod)</th>
+              <th>Hardware / C / Python Comparison</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              VSL_BENCHMARK_ROWS.map((row) => (
+                <tr>
+                  <td><strong>{row.workload}</strong></td>
+                  <td><code>{row.size}</code></td>
+                  <td><strong class="mono">{row.vslResult}</strong></td>
+                  <td>{row.comparators}</td>
+                  <td>{row.notes}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
       <div class="callout callout-vsl bench-note">
         <p>
-          <strong>Methodology &amp; Full Suite:</strong> Every driver in
-          <a href={vsl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vsl/benchmarks</code></a>
-          verifies numerical agreement before timing. See
-          <a href="https://github.com/vlang-science/vsl/blob/main/benchmarks/README.md" target="_blank" rel="noopener noreferrer"><code>benchmarks/README.md</code></a>
-          for <code>run_matrix.py</code>, LAPACK vs SciPy, sparse CSR solvers, and FFT baselines.
+          <strong>Transparent BLAS Disclosure &amp; Suite:</strong> Host <code>NumPy 2.5.5</code> links against Arch Linux reference <code>cblas 3.12.0</code> / <code>lapack 3.12.0</code> (not OpenBLAS/MKL), so this table reports both absolute hardware throughput (<code>GFLOP/s</code>, <code>ns/elem</code>) and apples-to-apples native <code>GSL 2.9</code> C comparisons. Note that <code>vsl#846</code> also ships zero-alloc SparseLU/CG/GMRES and <code>L-BFGS</code>. See <a href={vsl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vsl/benchmarks</code></a> and <a href="https://github.com/vlang-science/vsl/blob/main/benchmarks/README.md" target="_blank" rel="noopener noreferrer"><code>benchmarks/README.md</code></a>.
         </p>
       </div>
     </div>
@@ -365,6 +389,10 @@ const vsl = PROJECTS.vsl;
 
   .bench-grid {
     margin-bottom: 1.25rem;
+  }
+
+  .bench-note {
+    margin-top: 1.25rem;
   }
 
   .bench-card {
