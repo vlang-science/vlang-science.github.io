@@ -19,32 +19,54 @@ const vql = STAGED_PROJECTS.vql;
 >
   <section class="section vql-hero">
     <div class="container">
-      <div class="card hero-card-vql">
-        <div class="hero-id-row">
-          <img src={vql.logo} width="84" height="84" alt={vql.logoAlt} />
-          <div>
-            <div class="hero-badges">
-              <span class="eyebrow eyebrow-vql">ADR-003 · Pure-V Quantum Computing &amp; QEC</span>
-              <span class="badge badge-vql">{vql.version}</span>
-              <span class="badge badge-v">{vql.ciStatus}</span>
+      <div class="vql-hero-split">
+        <div class="card hero-card-vql">
+          <div class="hero-id-row">
+            <img src={vql.logo} width="84" height="84" alt={vql.logoAlt} />
+            <div>
+              <div class="hero-badges">
+                <span class="eyebrow eyebrow-vql">ADR-003 · Pure-V Quantum Computing &amp; QEC</span>
+                <span class="badge badge-vql">{vql.version}</span>
+                <span class="badge badge-v">{vql.ciStatus}</span>
+              </div>
+              <h1>{vql.fullName} (VQL)</h1>
             </div>
-            <h1>{vql.fullName} (VQL)</h1>
+          </div>
+          <p class="hero-lede">{vql.summary}</p>
+          <div class="hero-actions">
+            <a class="btn btn-vql" href={vql.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+            <a class="btn" href={vql.releasesUrl} target="_blank" rel="noopener noreferrer">Release {vql.version}</a>
+            <a class="btn" href={vql.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #4)</a>
+            <a class="btn" href={`${vql.repoUrl}/tree/main/examples`} target="_blank" rel="noopener noreferrer">9 Runnable Examples</a>
+            <a class="btn" href="/architecture/#domain-invariants">ADR-003 Invariants</a>
+            <a class="btn" href="/vpqc/">Explore VPQC</a>
+          </div>
+          <div class="hero-meta mono">
+            <span><strong>Manifest:</strong> {vql.dependencies}</span>
+            <span><strong>Qubit Order:</strong> Little-endian (q0 = LSB)</span>
+            <span><strong>API Docs:</strong> {vql.apiNote}</span>
           </div>
         </div>
-        <p class="hero-lede">{vql.summary}</p>
-        <div class="hero-actions">
-          <a class="btn btn-vql" href={vql.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-          <a class="btn" href={vql.releasesUrl} target="_blank" rel="noopener noreferrer">Release {vql.version}</a>
-          <a class="btn" href={vql.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #4)</a>
-          <a class="btn" href={`${vql.repoUrl}/tree/main/examples`} target="_blank" rel="noopener noreferrer">9 Runnable Examples</a>
-          <a class="btn" href="/architecture/#domain-invariants">ADR-003 Invariants</a>
-          <a class="btn" href="/vpqc/">Explore VPQC</a>
-        </div>
-        <div class="hero-meta mono">
-          <span><strong>Manifest:</strong> {vql.dependencies}</span>
-          <span><strong>Qubit Order:</strong> Little-endian (q0 = LSB)</span>
-          <span><strong>API Docs:</strong> {vql.apiNote}</span>
-        </div>
+
+        <figure class="card vql-mascot-figure">
+          <div class="vql-mascot-stage">
+            <img
+              src="/assets/brand/schrodingers-veasel.svg"
+              width="320"
+              height="320"
+              alt="Schrödinger's Veasel peeking out of an open isometric quantum crate in coherent |0⟩ and |1⟩ superposition"
+            />
+          </div>
+          <figcaption class="vql-mascot-caption">
+            <p class="vql-mascot-joke">
+              <strong>Schrödinger's Veasel</strong> — simultaneously in <code>|0⟩</code> and <code>|1⟩</code> until <code>vql.measure()</code> collapses the state.
+            </p>
+            <span class="vql-mascot-attr mono">
+              <span>fig. |ψ⟩ — VQL quantum mascot</span>
+              <a href="https://github.com/vlang/v-mascot/blob/add-mascot/veasel.svg" target="_blank" rel="noopener noreferrer">Veasel (CC BY-NC 4.0)</a>
+            </span>
+          </figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -216,12 +238,84 @@ const vql = STAGED_PROJECTS.vql;
     padding-bottom: 1.75rem;
   }
 
+  .vql-hero-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.92fr);
+    gap: 1.35rem;
+    align-items: stretch;
+  }
+
   .hero-card-vql {
     display: flex;
     flex-direction: column;
     gap: 1.1rem;
     border-top: 3px solid var(--accent-vql);
     padding: 2rem;
+  }
+
+  .vql-mascot-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85rem;
+    border-top: 3px solid var(--accent-vql);
+    padding: 1.25rem 1.35rem;
+    background: var(--bg-surface);
+  }
+
+  .vql-mascot-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.35rem;
+    border-radius: var(--radius-md);
+    background: radial-gradient(circle at 50% 48%, var(--accent-vql-soft), transparent 72%);
+  }
+
+  .vql-mascot-stage img {
+    display: block;
+    width: min(100%, 272px);
+    height: auto;
+  }
+
+  .vql-mascot-caption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .vql-mascot-joke {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+
+  .vql-mascot-joke strong {
+    color: var(--ink-primary);
+  }
+
+  .vql-mascot-attr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem;
+    font-size: 0.73rem;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 940px) {
+    .vql-hero-split {
+      grid-template-columns: 1fr;
+    }
+
+    .vql-mascot-stage img {
+      width: min(100%, 248px);
+    }
   }
 
   .hero-id-row {

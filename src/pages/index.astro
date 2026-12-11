@@ -136,6 +136,17 @@ y.backprop()!`;
           <ul class="pillar-list">
             {STAGED_PROJECTS.vql.highlights.map((item) => <li>{item}</li>)}
           </ul>
+          <a class="vql-mascot-strip" href={STAGED_PROJECTS.vql.sitePath}>
+            <img
+              src="/assets/brand/schrodingers-veasel.svg"
+              width="68"
+              height="68"
+              alt="Schrödinger's Veasel quantum superposition artwork"
+            />
+            <span>
+              <strong>Schrödinger's Veasel</strong> — simultaneously in <code>|0⟩</code> and <code>|1⟩</code> until <code>vql.measure()</code> collapses the state.
+            </span>
+          </a>
           <div class="pillar-links">
             <a class="btn btn-vql" href={STAGED_PROJECTS.vql.sitePath}>VQL Portal</a>
             <a class="btn" href={STAGED_PROJECTS.vql.releasesUrl} target="_blank" rel="noopener noreferrer">Release {STAGED_PROJECTS.vql.version}</a>
@@ -442,6 +453,36 @@ y.backprop()!`;
 
   .staged-pillars-grid {
     margin-top: 1.5rem;
+  }
+
+  .vql-mascot-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+    background: var(--accent-vql-soft);
+    color: var(--ink-secondary);
+    text-decoration: none;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
+  .vql-mascot-strip:hover {
+    text-decoration: none;
+    border-color: var(--accent-vql);
+  }
+
+  .vql-mascot-strip img {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .vql-mascot-strip strong {
+    color: var(--ink-primary);
   }
 
   .pillar-badges {

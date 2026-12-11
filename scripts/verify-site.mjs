@@ -20,6 +20,8 @@ const REQUIRED_BRAND_ASSETS = [
   'assets/brand/vql-logo.png',
   'assets/brand/vpqc-logo.svg',
   'assets/brand/vpqc-logo.png',
+  'assets/brand/schrodingers-veasel.svg',
+  'assets/brand/schrodingers-veasel.png',
 ];
 
 const REQUIRED_ROUTES = [
