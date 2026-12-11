@@ -128,11 +128,11 @@ export const VDL_DATA = {
         'select, drop, with_column, zero-alloc RowView filter, sort, group_by (sum/mean/min/max/count), and hash inner/left join.',
     },
     {
-      name: 'vdl.io.codecs',
+      name: 'vdl.io',
       target: 'CSV, JSONL, Arrow IPC & Parquet Subset',
       status: 'v0.1.0',
       summary:
-        'Bounded CSV (vlib/encoding/csv) & JSONL (vlib/x/json2), Apache Arrow IPC Stream/File (ARROW1 + FlatBuffers), and Parquet subset (PAR1 + Thrift Compact + PLAIN/RLE_DICTIONARY + UNCOMPRESSED/SNAPPY/ZSTD).',
+        'Bounded CSV (vlib/encoding/csv) & JSONL (vlib/x/json2), Apache Arrow IPC Stream/File (ARROW1 + FlatBuffers), and Parquet subset (PAR1 + Thrift Compact + PLAIN/RLE_DICTIONARY + UNCOMPRESSED/SNAPPY/ZSTD); vdl.io.codecs kept as compat alias.',
     },
     {
       name: 'vdl.lazy',
@@ -189,13 +189,13 @@ export const VDL_DATA = {
     },
   ] as ProductBenchRow[],
   snippet: `import vdl.frame
-import vdl.io.codecs as vdlio
+import vdl.io
 import vdl.lazy
 
 fn main() {
-	df := vdlio.from_csv('id,zone,temp_c\\n1,north,21.5\\n2,north,\\n3,south,19.0\\n')!
-	pq := vdlio.to_parquet(df, compression: .zstd, encoding: .rle_dictionary)!
-	loaded := vdlio.from_parquet(pq)!
+	df := io.from_csv('id,zone,temp_c\\n1,north,21.5\\n2,north,\\n3,south,19.0\\n')!
+	pq := io.to_parquet(df, compression: .zstd, encoding: .rle_dictionary)!
+	loaded := io.from_parquet(pq)!
 
 	res := lazy.scan(loaded)
 		.filter(lazy.is_not_null(lazy.col('temp_c')))
