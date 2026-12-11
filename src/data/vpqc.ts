@@ -88,12 +88,12 @@ export const VPQC_SUBPACKAGES: VpqcSubpackage[] = [
   },
   {
     name: 'vpqc.hybrid',
-    standard: 'Draft / Custom X25519MLKEM768 & Ed25519+ML-DSA-65',
+    standard: 'Draft / Custom X25519MLKEM768, SecP256r1MLKEM768 (TLS 0x11eb), X448MLKEM1024 & Ed25519+ML-DSA-65',
     buildMode: 'Gated (allow_experimental_unaudited: true)',
     status: 'Experimental (Opt-In Only)',
     defaultEnabled: false,
     summary:
-      'Custom combiners (vpqc-x25519-mlkem768-v1, vpqc-ed25519-mldsa65-v1 — non-LAMPS) and X-Wing helper isolated behind explicit allow_experimental_unaudited: true opt-in.',
+      'Pure-V hybrid KEMs (X-Wing X25519MLKEM768, TLS 0x11eb SecP256r1MLKEM768 in P-256 || ML-KEM order, Pure-V RFC 7748 X448 + ML-KEM-1024) and Ed25519+ML-DSA-65 composite signatures, isolated behind explicit allow_experimental_unaudited: true opt-in.',
   },
   {
     name: 'vpqc.envelope',
@@ -106,12 +106,12 @@ export const VPQC_SUBPACKAGES: VpqcSubpackage[] = [
   },
   {
     name: 'vpqc.codec',
-    standard: 'Bounded Raw-Key PEM & NIST CSOR OIDs',
+    standard: 'Bounded Raw-Key PEM, Strict DER SPKI / PKCS#8 & NIST CSOR OIDs',
     buildMode: 'Pure V (default)',
     status: 'Pre-Audit Utility',
     defaultEnabled: true,
     summary:
-      'All 18 NIST CSOR OIDs + size-capped raw-key PEM encode/decode. ASN.1 DER SubjectPublicKeyInfo / PKCS#8 support is tracked as Gate D before v1.0.0.',
+      'All 18 NIST CSOR OIDs, size-capped raw-key PEM armor, strict ASN.1 DER SubjectPublicKeyInfo (SPKI), and RFC 9881/9935 PKCS#8 PrivateKeyInfo supporting all 3 CHOICE arms (seed [0], expandedKey, both) with secret-buffer zeroization.',
   },
   {
     name: 'vpqc.migration',
