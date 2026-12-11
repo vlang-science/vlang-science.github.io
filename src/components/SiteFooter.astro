@@ -1,5 +1,5 @@
 ---
-import { ECOSYSTEM, PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
+import { ALL_PRODUCTS, ECOSYSTEM } from '../data/ecosystem';
 ---
 
 <footer class="site-footer">
@@ -10,49 +10,58 @@ import { ECOSYSTEM, PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
         <strong>{ECOSYSTEM.orgName}</strong>
       </div>
       <p class="footer-desc">
-        Open-source scientific computing (VSL), tensor ML (VTL), quantum simulation &amp; QEC (VQL), and isolated post-quantum cryptography (VPQC) in V.
+        Ten open-source V libraries across nine strategic initiatives: numerics, tensors, quantum &amp; QEC, isolated PQC, AI engineering, columnar data, SciML, sandboxed notebooks, bounded MCP tools, and robotics simulation.
       </p>
     </div>
 
     <div class="footer-col">
-      <h3>Projects</h3>
+      <h3>Core, Quantum &amp; AI</h3>
       <ul>
-        <li><a href={PROJECTS.vsl.sitePath}>VSL Overview</a></li>
-        <li><a href={PROJECTS.vsl.gettingStartedPath}>VSL Getting Started</a></li>
-        <li><a href={PROJECTS.vtl.sitePath}>VTL Overview</a></li>
-        <li><a href={PROJECTS.vtl.gettingStartedPath}>VTL Getting Started</a></li>
-        <li><a href={STAGED_PROJECTS.vql.sitePath}>VQL Overview</a></li>
-        <li><a href={STAGED_PROJECTS.vpqc.sitePath}>VPQC Overview</a></li>
+        <li><a href="/vsl/">VSL — Scientific Library</a></li>
+        <li><a href="/vtl/">VTL — Tensor Library</a></li>
+        <li><a href="/vql/">VQL — Quantum &amp; QEC</a></li>
+        <li><a href="/vpqc/">VPQC — Post-Quantum Crypto</a></li>
+        <li><a href="/langchainv/">LangChainV — AI Engineering</a></li>
       </ul>
     </div>
 
     <div class="footer-col">
-      <h3>Docs &amp; Architecture</h3>
+      <h3>Data, SciML &amp; Tooling</h3>
       <ul>
-        <li><a href="/architecture/">Architecture &amp; ADRs</a></li>
+        <li><a href="/vdl/">VDL — DataFrames &amp; Arrow</a></li>
+        <li><a href="/vsciml/">VSciML — PINNs &amp; Neural ODEs</a></li>
+        <li><a href="/studio/">Studio — Sandboxed Notebooks</a></li>
+        <li><a href="/science-mcp/">Science MCP — Agent Tools</a></li>
+        <li><a href="/vsim/">VSim — Physics &amp; Robotics</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3>Architecture &amp; Dashboards</h3>
+      <ul>
+        <li><a href="/architecture/">Architecture &amp; 10-Product DAG</a></li>
+        <li><a href="/architecture/#benchmarks">Benchmark Dashboard</a></li>
+        <li><a href="/architecture/#security-audit">Security &amp; Audit Gate</a></li>
         <li><a href="/architecture/#compute-matrix">Compute Maturity</a></li>
-        <li><a href={PROJECTS.vsl.apiPath}>VSL API Docs</a></li>
-        <li><a href={PROJECTS.vtl.apiPath}>VTL API Docs</a></li>
-        <li><a href="https://vlang.io" target="_blank" rel="noopener noreferrer">V Language</a></li>
+        <li><a href="/vsl/api/">VSL API Docs</a> · <a href="/vtl/api/">VTL API Docs</a></li>
       </ul>
     </div>
 
     <div class="footer-col">
-      <h3>Organization</h3>
+      <h3>Governance</h3>
       <ul>
         <li><a href={ECOSYSTEM.githubOrgUrl} target="_blank" rel="noopener noreferrer">GitHub Organization</a></li>
-        <li><a href={PROJECTS.vsl.repoUrl} target="_blank" rel="noopener noreferrer">vlang-science/vsl</a></li>
-        <li><a href={PROJECTS.vtl.repoUrl} target="_blank" rel="noopener noreferrer">vlang-science/vtl</a></li>
-        <li><a href={STAGED_PROJECTS.vql.repoUrl} target="_blank" rel="noopener noreferrer">vlang-science/vql</a></li>
-        <li><a href={STAGED_PROJECTS.vpqc.repoUrl} target="_blank" rel="noopener noreferrer">vlang-science/vpqc</a></li>
         <li><a href={ECOSYSTEM.dotGithubUrl} target="_blank" rel="noopener noreferrer">Org Standards (.github)</a></li>
+        <li><a href={ECOSYSTEM.securityUrl} target="_blank" rel="noopener noreferrer">Security Policy</a></li>
+        <li><a href={ECOSYSTEM.responsibleAiUrl} target="_blank" rel="noopener noreferrer">Responsible AI</a></li>
+        <li><a href="https://vlang.io" target="_blank" rel="noopener noreferrer">V Language</a></li>
       </ul>
     </div>
   </div>
 
   <div class="container footer-bottom">
-    <span>MIT Licensed · Vlang Science</span>
-    <span class="mono">VSL {PROJECTS.vsl.version} · VTL {PROJECTS.vtl.version} · VQL {STAGED_PROJECTS.vql.version} · VPQC {STAGED_PROJECTS.vpqc.version}</span>
+    <span>MIT Licensed · Vlang Science · {ALL_PRODUCTS.length} Ecosystem Libraries</span>
+    <span class="mono">V 0.5.3 · VSL/VTL v0.2.0-beta.6 · VQL v0.3.0 · VPQC v0.4.0 · LangChainV v0.2.0 · VDL/VSciML/Studio/MCP/VSim v0.1.0</span>
   </div>
 </footer>
 
@@ -66,8 +75,8 @@ import { ECOSYSTEM, PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
 
   .footer-grid {
     display: grid;
-    grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
-    gap: 2rem;
+    grid-template-columns: 1.45fr repeat(4, minmax(0, 1fr));
+    gap: 1.75rem;
   }
 
   .footer-logo-row {
@@ -84,13 +93,13 @@ import { ECOSYSTEM, PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
   }
 
   .footer-desc {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     max-width: 34ch;
     margin: 0;
   }
 
   .footer-col h3 {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-family: var(--font-mono);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -104,13 +113,13 @@ import { ECOSYSTEM, PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.42rem;
   }
 
   .footer-col a {
     color: var(--ink-secondary);
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
   .footer-col a:hover {
@@ -126,13 +135,17 @@ import { ECOSYSTEM, PROJECTS, STAGED_PROJECTS } from '../data/ecosystem';
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.75rem;
-    font-size: 0.85rem;
+    font-size: 0.83rem;
     color: var(--ink-muted);
   }
 
-  @media (max-width: 850px) {
+  @media (max-width: 1020px) {
     .footer-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer-brand {
+      grid-column: 1 / -1;
     }
   }
 

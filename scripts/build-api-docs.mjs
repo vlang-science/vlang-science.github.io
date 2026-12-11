@@ -9,27 +9,55 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-const EXCLUDED_DIRS = new Set([
+const ALWAYS_EXCLUDED_DIRS = new Set([
   '.git',
+  '.github',
   'examples',
   'benchmarks',
   'tests',
   'autograd_tests',
   'bin',
-  'tools',
+  'scripts',
   'website',
   'docker',
   'node_modules',
   '.astro',
   'dist',
+  'assets',
+  'docs',
 ]);
+
+function hasVFiles(dirPath) {
+  if (!fs.existsSync(dirPath)) return false;
+  const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.isFile() && entry.name.endsWith('.v') && !entry.name.endsWith('_test.v')) {
+      return true;
+    }
+    if (entry.isDirectory() && hasVFiles(path.join(dirPath, entry.name))) {
+      return true;
+    }
+  }
+  return false;
+}
 
 function parseArgs(argv) {
   const defaultVmodules = path.join(os.homedir(), '.vmodules');
+  const aiRepos = path.join(os.homedir(), '.ai-workspace', 'repos');
+  const pickExisting = (candidates) => candidates.find((p) => p && fs.existsSync(p)) || candidates[0];
+
   const opts = {
     out: path.resolve(REPO_ROOT, 'dist'),
     vslDir: process.env.VSL_DIR || path.join(defaultVmodules, 'vsl'),
     vtlDir: process.env.VTL_DIR || path.join(defaultVmodules, 'vtl'),
+    vqlDir: process.env.VQL_DIR || path.join(defaultVmodules, 'vql'),
+    vpqcDir: process.env.VPQC_DIR || path.join(defaultVmodules, 'vpqc'),
+    langchainvDir:
+      process.env.LANGCHAINV_DIR ||
+      pickExisting([path.join(defaultVmodules, 'langchainv'), path.join(aiRepos, 'langchainv')]),
+    vdlDir: process.env.VDL_DIR || path.join(defaultVmodules, 'vdl'),
+    vscimlDir: process.env.VSCIML_DIR || path.join(defaultVmodules, 'vsciml'),
+    vsimDir: process.env.VSIM_DIR || path.join(defaultVmodules, 'vsim'),
     themeDir: path.resolve(REPO_ROOT, 'vdoc-theme'),
     direct: process.env.VDOC_DIRECT === '1' || process.env.CI === 'true',
   };
@@ -57,11 +85,14 @@ function copyFilteredDir(srcDir, dstDir) {
   fs.mkdirSync(dstDir, { recursive: true });
   const entries = fs.readdirSync(srcDir, { withFileTypes: true });
   for (const entry of entries) {
-    if (EXCLUDED_DIRS.has(entry.name)) {
+    if (ALWAYS_EXCLUDED_DIRS.has(entry.name)) {
       continue;
     }
     const srcPath = path.join(srcDir, entry.name);
     const dstPath = path.join(dstDir, entry.name);
+    if (entry.name === 'tools' && entry.isDirectory() && !hasVFiles(srcPath)) {
+      continue;
+    }
     if (entry.isDirectory()) {
       copyFilteredDir(srcPath, dstPath);
     } else if (entry.isSymbolicLink()) {
@@ -70,7 +101,7 @@ function copyFilteredDir(srcDir, dstDir) {
       if (fs.existsSync(resolved)) {
         const stat = fs.statSync(resolved);
         if (stat.isDirectory()) {
-          if (!EXCLUDED_DIRS.has(entry.name)) {
+          if (!ALWAYS_EXCLUDED_DIRS.has(entry.name)) {
             copyFilteredDir(resolved, dstPath);
           }
         } else {
@@ -110,26 +141,23 @@ function resolveRepoRelPath(mdRelDir, rawTarget) {
 function toGitHubUrl(repoName, mdRelDir, rawTarget, isImage) {
   const trimmed = rawTarget.trim();
 
-  // Brand logo rewrites
-  if (
-    repoName === 'vsl' &&
-    /(?:^|\/)static\/vsl-logo\.(?:png|svg)(?:\?.*)?$/i.test(trimmed)
-  ) {
-    return '/assets/brand/vsl-logo.svg';
+  // Brand logo rewrites across all 10 products + mascot
+  const logoMatch = trimmed.match(
+    /(?:^|\/)(?:static|assets)\/(vsl|vtl|vql|vpqc|langchainv|vdl|vsciml|studio|science-mcp|vsim)-logo\.(?:png|svg)(?:\?.*)?$/i,
+  );
+  if (logoMatch) {
+    return `/assets/brand/${logoMatch[1].toLowerCase()}-logo.svg`;
   }
-  if (
-    repoName === 'vtl' &&
-    /(?:^|\/)static\/vtl-logo\.(?:png|svg)(?:\?.*)?$/i.test(trimmed)
-  ) {
-    return '/assets/brand/vtl-logo.svg';
+  if (/(?:^|\/)assets\/schrodingers-veasel\.(?:png|svg)(?:\?.*)?$/i.test(trimmed)) {
+    return '/assets/brand/schrodingers-veasel.svg';
   }
 
   // Normalize old or external docs site links to internal routes
-  if (/^https?:\/\/(?:vlang|vlang-science)\.github\.io\/vsl\/?$/i.test(trimmed)) {
-    return '/vsl/';
-  }
-  if (/^https?:\/\/(?:vlang|vlang-science)\.github\.io\/vtl\/?$/i.test(trimmed)) {
-    return '/vtl/';
+  const portalMatch = trimmed.match(
+    /^https?:\/\/(?:vlang|vlang-science)\.github\.io\/(vsl|vtl|vql|vpqc|langchainv|vdl|vsciml|studio|science-mcp|vsim)\/?$/i,
+  );
+  if (portalMatch) {
+    return `/${portalMatch[1].toLowerCase()}/`;
   }
 
   if (!isRelativeUrl(trimmed)) {
@@ -186,7 +214,6 @@ function splitMarkdownFences(content) {
 function preprocessMarkdownContent(content, repoName, mdRelDir) {
   const segments = splitMarkdownFences(content);
 
-  // Collect reference link/image definitions across all non-fenced segments
   const refDefs = new Map();
   for (const seg of segments) {
     if (seg.fenced) continue;
@@ -203,36 +230,29 @@ function preprocessMarkdownContent(content, repoName, mdRelDir) {
 
     let text = seg.text;
 
-    // Collapse multiline HTML tags (<img ...>, <a ...>, <source ...>) to single-line tags
-    // so vdoc's prepare_markdown_for_html does not misread '>' as a blockquote.
     text = text.replace(/<(img|a|source)\b[\s\S]*?>/gi, (tag) =>
       tag.replace(/\s*\r?\n\s*/g, ' ').replace(/\s{2,}/g, ' '),
     );
 
-    // Ensure blank lines inside block <div ...>...</div> so vdoc's x.markdown parses inner Markdown
     text = text.replace(/(<div\b[^>]*>)\s*\n(?!\s*\n)/gi, '$1\n\n');
     text = text.replace(/(?<!\n\s*)\n(<\/div>)/gi, '\n\n$1');
 
-    // Inline reference images: ![alt][ref]
     text = text.replace(/!\[([^\]]*)\]\[([^\]]+)\]/g, (m, alt, ref) => {
       const url = refDefs.get(ref.toLowerCase());
       if (!url) return m;
       return `![${alt}](${toGitHubUrl(repoName, mdRelDir, url, true)})`;
     });
 
-    // Inline reference links (including nested [![alt](img)][ref])
     text = text.replace(/\[((?:!\[[^\]]*\]\([^)]*\)|[^\]]+))\]\[([^\]]+)\]/g, (m, label, ref) => {
       const url = refDefs.get(ref.toLowerCase());
       if (!url) return m;
       return `[${label}](${toGitHubUrl(repoName, mdRelDir, url, false)})`;
     });
 
-    // Remove reference definition lines that were inlined (to avoid stray text)
     text = text.replace(/^\s*\[([^\]]+)\]:\s*(\S+)(.*)$/gm, (m, ref, url, rest) => {
       return `[${ref}]: ${toGitHubUrl(repoName, mdRelDir, url, false)}${rest}`;
     });
 
-    // Rewrite raw HTML src="..." and href="..."
     text = text.replace(/(<img\b[^>]*?\bsrc=)(["'])([^"']+)\2/gi, (m, pre, q, url) => {
       return `${pre}${q}${toGitHubUrl(repoName, mdRelDir, url, true)}${q}`;
     });
@@ -243,12 +263,10 @@ function preprocessMarkdownContent(content, repoName, mdRelDir) {
       return `${pre}${q}${toGitHubUrl(repoName, mdRelDir, url, false)}${q}`;
     });
 
-    // Markdown images: ![alt](url)
     text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)(\s+"[^"]*")?\)/g, (m, alt, url, title = '') => {
       return `![${alt}](${toGitHubUrl(repoName, mdRelDir, url, true)}${title})`;
     });
 
-    // Markdown links: [text](url) (avoid matching ![alt](url))
     text = text.replace(/(^|[^!])\[([^\]]+)\]\(([^)\s]+)(\s+"[^"]*")?\)/gm, (m, lead, textLabel, url, title = '') => {
       return `${lead}[${textLabel}](${toGitHubUrl(repoName, mdRelDir, url, false)}${title})`;
     });
@@ -274,25 +292,34 @@ function walkReadmeFiles(dir, repoRoot, repoName) {
   }
 }
 
-function stageRepositories(tmpRoot, vslSrc, vtlSrc) {
-  const vslStage = path.join(tmpRoot, 'vsl');
-  const vtlStage = path.join(tmpRoot, 'vtl');
+function stageRepo(tmpRoot, repoName, srcDir) {
+  const stageDir = path.join(tmpRoot, repoName);
+  console.log(`Staging ${repoName} from ${srcDir} -> ${stageDir}`);
+  copyFilteredDir(srcDir, stageDir);
 
-  console.log(`Staging vsl from ${vslSrc} -> ${vslStage}`);
-  copyFilteredDir(vslSrc, vslStage);
-
-  const vslDocsMd = path.join(vslStage, 'static', 'DOCS.md');
-  const vslRootReadme = path.join(vslStage, 'README.md');
-  if (fs.existsSync(vslDocsMd)) {
-    fs.copyFileSync(vslDocsMd, vslRootReadme);
+  if (repoName === 'vsl') {
+    const vslDocsMd = path.join(stageDir, 'static', 'DOCS.md');
+    const vslRootReadme = path.join(stageDir, 'README.md');
+    if (fs.existsSync(vslDocsMd)) {
+      fs.copyFileSync(vslDocsMd, vslRootReadme);
+    }
   }
-  walkReadmeFiles(vslStage, vslStage, 'vsl');
 
-  console.log(`Staging vtl from ${vtlSrc} -> ${vtlStage}`);
-  copyFilteredDir(vtlSrc, vtlStage);
-  walkReadmeFiles(vtlStage, vtlStage, 'vtl');
+  // Handle legacy ulises_jeremias.langchainv namespace cleanly if unmerged checkout is staged
+  if (repoName === 'langchainv') {
+    const vmodPath = path.join(stageDir, 'v.mod');
+    if (fs.existsSync(vmodPath) && fs.readFileSync(vmodPath, 'utf8').includes('ulises_jeremias.langchainv')) {
+      const aliasParent = path.join(tmpRoot, 'ulises_jeremias');
+      fs.mkdirSync(aliasParent, { recursive: true });
+      const aliasTarget = path.join(aliasParent, 'langchainv');
+      if (!fs.existsSync(aliasTarget)) {
+        fs.symlinkSync(stageDir, aliasTarget);
+      }
+    }
+  }
 
-  return { vslStage, vtlStage };
+  walkReadmeFiles(stageDir, stageDir, repoName);
+  return stageDir;
 }
 
 function waitForNoRunningV() {
@@ -313,6 +340,11 @@ function waitForNoRunningV() {
 
 function hasSystemdRun() {
   const res = spawnSync('systemd-run', ['--user', '--version'], { stdio: 'ignore' });
+  return res.status === 0;
+}
+
+function hasFlock() {
+  const res = spawnSync('which', ['flock'], { stdio: 'ignore' });
   return res.status === 0;
 }
 
@@ -348,8 +380,7 @@ function runVDoc({ direct, stagedInput, outDir, themeDir, extraEnv = {} }) {
     for (const [k, v] of Object.entries(extraEnv)) {
       envPairs.push(`${k}=${v}`);
     }
-    cmd = 'systemd-run';
-    args = [
+    const systemdArgs = [
       '--user',
       '--scope',
       '--quiet',
@@ -365,9 +396,16 @@ function runVDoc({ direct, stagedInput, outDir, themeDir, extraEnv = {} }) {
       'v',
       ...vdocArgs,
     ];
+    if (hasFlock()) {
+      cmd = 'flock';
+      args = ['/tmp/vlang_science_v.lock', 'systemd-run', ...systemdArgs];
+    } else {
+      cmd = 'systemd-run';
+      args = systemdArgs;
+    }
   } else {
     if (!env.VJOBS) {
-      env.VJOBS = '2';
+      env.VJOBS = '1';
     }
     cmd = 'v';
     args = vdocArgs;
@@ -384,21 +422,21 @@ function runVDoc({ direct, stagedInput, outDir, themeDir, extraEnv = {} }) {
   }
 }
 
-function postProcessGeneratedHtml(apiDir, repoName) {
+function postProcessGeneratedHtml(apiDir) {
+  if (!fs.existsSync(apiDir)) return;
   const htmlFiles = fs.readdirSync(apiDir).filter((f) => f.endsWith('.html'));
   for (const file of htmlFiles) {
     const filePath = path.join(apiDir, file);
     let html = fs.readFileSync(filePath, 'utf8');
 
-    // Ensure GitHub blob image links (if any slipped through) use raw.githubusercontent.com
     html = html.replace(
       /(<img\b[^>]*?\bsrc=)(["'])https:\/\/github\.com\/vlang-science\/([^/]+)\/blob\/main\/([^"']+)\2/gi,
       '$1$2https://raw.githubusercontent.com/vlang-science/$3/main/$4$2',
     );
 
-    // Ensure any stale vlang.github.io links in generated HTML point to vlang-science.github.io or internal routes
     html = html.replace(/https?:\/\/vlang\.github\.io\/vsl\/?/gi, '/vsl/');
     html = html.replace(/https?:\/\/vlang\.github\.io\/vtl\/?/gi, '/vtl/');
+    html = html.replace(/<img\b(?![^>]*\balt=)([^>]*?)>/gi, '<img alt="Repository visual"$1>');
 
     fs.writeFileSync(filePath, html, 'utf8');
   }
@@ -417,32 +455,57 @@ function main() {
     throw new Error(`vdoc theme directory not found: ${opts.themeDir}`);
   }
 
+  const targets = [
+    { name: 'vsl', dir: opts.vslDir, required: true, needsVmodules: false },
+    { name: 'vtl', dir: opts.vtlDir, required: true, needsVmodules: true },
+    { name: 'vql', dir: opts.vqlDir, required: false, needsVmodules: false },
+    { name: 'vpqc', dir: opts.vpqcDir, required: false, needsVmodules: false },
+    { name: 'langchainv', dir: opts.langchainvDir, required: false, needsVmodules: true },
+    { name: 'vdl', dir: opts.vdlDir, required: false, needsVmodules: true },
+    { name: 'vsciml', dir: opts.vscimlDir, required: false, needsVmodules: true },
+    { name: 'vsim', dir: opts.vsimDir, required: false, needsVmodules: true },
+  ];
+
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vlang-science-vdoc-'));
+  const generated = [];
+
   try {
-    const { vslStage, vtlStage } = stageRepositories(tmpRoot, opts.vslDir, opts.vtlDir);
+    const stagedMap = new Map();
+    for (const t of targets) {
+      if (!t.dir || !fs.existsSync(t.dir) || !hasVFiles(t.dir)) {
+        if (t.required) {
+          throw new Error(`Required V module source directory missing or empty: ${t.dir}`);
+        }
+        console.log(`Skipping optional API docs for ${t.name} (not found or empty at ${t.dir})`);
+        continue;
+      }
+      stagedMap.set(t.name, stageRepo(tmpRoot, t.name, t.dir));
+    }
 
-    const vslOut = path.join(opts.out, 'vsl', 'api');
-    const vtlOut = path.join(opts.out, 'vtl', 'api');
+    for (const t of targets) {
+      const stagedInput = stagedMap.get(t.name);
+      if (!stagedInput) continue;
+      const outDir = path.join(opts.out, t.name, 'api');
+      try {
+        runVDoc({
+          direct: opts.direct,
+          stagedInput,
+          outDir,
+          themeDir: opts.themeDir,
+          extraEnv: t.needsVmodules ? { VMODULES: tmpRoot } : {},
+        });
+        postProcessGeneratedHtml(outDir);
+        generated.push(outDir);
+      } catch (err) {
+        if (t.required) {
+          throw err;
+        }
+        console.warn(`Warning: optional v doc build skipped for ${t.name}: ${err.message}`);
+        fs.rmSync(outDir, { recursive: true, force: true });
+      }
+    }
 
-    // Run sequentially (never in parallel) per R4
-    runVDoc({
-      direct: opts.direct,
-      stagedInput: vslStage,
-      outDir: vslOut,
-      themeDir: opts.themeDir,
-    });
-    postProcessGeneratedHtml(vslOut, 'vsl');
-
-    runVDoc({
-      direct: opts.direct,
-      stagedInput: vtlStage,
-      outDir: vtlOut,
-      themeDir: opts.themeDir,
-      extraEnv: { VMODULES: tmpRoot },
-    });
-    postProcessGeneratedHtml(vtlOut, 'vtl');
-
-    console.log(`API docs successfully generated in:\n  - ${vslOut}\n  - ${vtlOut}`);
+    console.log(`API docs successfully generated in:\n${generated.map((p) => `  - ${p}`).join('\n')}`);
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }

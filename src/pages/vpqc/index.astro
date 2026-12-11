@@ -4,6 +4,7 @@ import CodeBlock from '../../components/CodeBlock.astro';
 import { STAGED_PROJECTS } from '../../data/ecosystem';
 import {
   VPQC_ACKNOWLEDGEMENTS,
+  VPQC_AUDIT_FINDINGS,
   VPQC_BENCHMARKS,
   VPQC_DESIGN_SNIPPET,
   VPQC_HYGIENE_RULES,
@@ -24,8 +25,9 @@ const vpqc = STAGED_PROJECTS.vpqc;
           <img src={vpqc.logo} width="84" height="84" alt={vpqc.logoAlt} />
           <div>
             <div class="hero-badges">
-              <span class="eyebrow eyebrow-vpqc">ADR-004 · Isolated NIST PQC &amp; Migration</span>
+              <span class="eyebrow eyebrow-vpqc">ADR-004 · ADR-009 · Isolated NIST PQC</span>
               <span class="badge badge-vpqc">{vpqc.version}</span>
+              <span class="badge badge-gate">Pre-Audit Gate (v1.0.0 Blocked)</span>
               <span class="badge badge-v">{vpqc.ciStatus}</span>
             </div>
             <h1>{vpqc.fullName} (VPQC)</h1>
@@ -33,18 +35,31 @@ const vpqc = STAGED_PROJECTS.vpqc;
         </div>
         <p class="hero-lede">{vpqc.summary}</p>
         <div class="hero-actions">
-          <a class="btn btn-vpqc" href={vpqc.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a class="btn btn-vpqc" href="/vpqc/api/">API Reference</a>
+          <a class="btn" href={vpqc.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           <a class="btn" href={vpqc.releasesUrl} target="_blank" rel="noopener noreferrer">Release {vpqc.version}</a>
           <a class="btn" href={vpqc.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #5)</a>
-          <a class="btn" href={`${vpqc.repoUrl}/tree/main/examples`} target="_blank" rel="noopener noreferrer">6 Runnable Examples</a>
-          <a class="btn" href="/architecture/#domain-invariants">ADR-004 Isolation Rules</a>
-          <a class="btn" href="/vql/">Explore VQL</a>
+          <a class="btn" href={`${vpqc.repoUrl}/blob/main/docs/CRYPTO_STANDARDS_AUDIT.md`} target="_blank" rel="noopener noreferrer">Standards Audit</a>
+          <a class="btn" href={`${vpqc.repoUrl}/blob/main/docs/EXPERT_REVIEW_GATE.md`} target="_blank" rel="noopener noreferrer">Expert Review Gate</a>
+          <a class="btn" href="/architecture/#security-audit">Org Security Dashboard</a>
         </div>
         <div class="hero-meta mono">
           <span><strong>Manifest:</strong> {vpqc.dependencies}</span>
-          <span><strong>Standards:</strong> FIPS 203 · 204 · 205 · IR 8547</span>
-          <span><strong>API Docs:</strong> {vpqc.apiNote}</span>
+          <span><strong>Default Link:</strong> libcrypto_count=0</span>
+          <span><strong>HPKE Default:</strong> RFC 9180 DHKEM(X25519)</span>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="audit" class="section-tight" aria-labelledby="vpqc-gate-heading">
+    <div class="container">
+      <div class="callout callout-gate gate-callout">
+        <h2 id="vpqc-gate-heading">Mandatory Independent Expert Review Gate (<code>v1.0.0</code> Blocker)</h2>
+        <p>
+          <strong><code>vpqc v0.4.0</code> has NOT yet completed an independent third-party cryptographic and constant-time side-channel audit.</strong>
+          NIST FIPS 203/204/205 KATs, OpenSSL <code>4.1.1</code> differential checks, RFC 9180 Appendix A.1.1 HPKE vectors, and CI <code>dudect</code> Welch t-tests are necessary regression controls, not a certification substitute. Per <code>docs/EXPERT_REVIEW_GATE.md</code>, <strong><code>v1.0.0</code> production certification is explicitly blocked</strong> until independent reviewers sign off on Gates A–D (including full-primitive <code>ctgrind</code>/assembly checks and <code>x.crypto.mldsa</code> inner heap slice zeroization).
+        </p>
       </div>
     </div>
   </section>
@@ -53,19 +68,19 @@ const vpqc = STAGED_PROJECTS.vpqc;
     <div class="container">
       <div class="grid-2 vpqc-install-grid">
         <div class="card install-card">
-          <span class="eyebrow eyebrow-vpqc">Quick Start</span>
-          <h2 id="vpqc-install-heading">Install, Run Examples &amp; Benchmark</h2>
+          <span class="eyebrow eyebrow-vpqc">Quick Start ({vpqc.version})</span>
+          <h2 id="vpqc-install-heading">Standardized Defaults &amp; Gated Drafts</h2>
           <p>
-            Install directly from GitHub into <code>~/.vmodules/vpqc</code> with zero dependencies on VSL, VTL, VQL, or <code>-lcrypto</code> in default Pure-V mode (<code>libcrypto_count=0</code>, including all 12/12 FIPS 205 SLH-DSA sets). Inspect symbols locally with <code>v doc -m vpqc</code> (portal API docs coming soon).
+            Install directly from GitHub into <code>~/.vmodules/vpqc</code> with zero dependencies on VSL, VTL, VQL, or <code>-lcrypto</code> in default Pure-V mode (<code>libcrypto_count=0</code>). Draft/custom PQ-HPKE, hybrid combiners, and <code>VPQC</code> v1 envelopes are disabled by default and require explicit <code>allow_experimental_unaudited: true</code>.
           </p>
           <CodeBlock
-            title="Install VPQC, inspect docs & run -prod benchmarks"
+            title="Install VPQC, check isolation & run benchmarks"
             lang="sh"
-            code={`${vpqc.installGitCmd}\nv doc -m vpqc\n# Reproducible -prod benchmarks vs OpenSSL 4.1.1:\n# python3 ~/.vmodules/vpqc/benchmarks/run_benchmarks.py`}
+            code={`${vpqc.installGitCmd}\npython3 ~/.vmodules/vpqc/tools/check_isolation.py --root ~/.vmodules/vpqc\npython3 ~/.vmodules/vpqc/tools/verify_cryptography.py`}
           />
         </div>
 
-        <CodeBlock title="vpqc_mlkem768.v" lang="v" code={VPQC_DESIGN_SNIPPET} />
+        <CodeBlock title="vpqc_rfc9180_dhkem.v" lang="v" code={VPQC_DESIGN_SNIPPET} />
       </div>
     </div>
   </section>
@@ -73,10 +88,10 @@ const vpqc = STAGED_PROJECTS.vpqc;
   <section class="section-tight" aria-labelledby="vpqc-isolation-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-vpqc">Minimal Trusted Computing Base</span>
-        <h2 id="vpqc-isolation-heading">Cryptographic Isolation &amp; Dual-Mode SLH-DSA</h2>
+        <span class="eyebrow eyebrow-vpqc">Standards Audit &amp; Minimal TCB</span>
+        <h2 id="vpqc-isolation-heading">ADR-009 Remediation Findings (<code>v0.3.0</code> → <code>v0.4.0</code>)</h2>
         <p>
-          Security-critical cryptography never pulls in scientific BLAS/LAPACK, tensor autograd, GPU bindings, or quantum simulators. Default Pure-V builds compile with <code>libcrypto_count=0</code> while delivering zero-alloc stack SHAKE/NTT + CT Barrett ML-KEM, ML-DSA, all 12/12 FIPS 205 SLH-DSA sets, RFC 9180 PQ-Hybrid HPKE, X.509/PEM/CSR migration auditing, and <code>dudect</code> Welch t-tests.
+          Every non-finalized draft or custom cryptographic construction is isolated behind explicit opt-in guards so no unaudited construction is enabled as a production default.
         </p>
       </div>
 
@@ -91,10 +106,41 @@ const vpqc = STAGED_PROJECTS.vpqc;
         }
       </div>
 
+      <div class="table-wrap audit-table">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Severity</th>
+              <th>Package</th>
+              <th>Audit Finding (v0.3.0)</th>
+              <th>v0.4.0 Remediation &amp; Gate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              VPQC_AUDIT_FINDINGS.map((item) => (
+                <tr>
+                  <td><code>{item.id}</code></td>
+                  <td>
+                    <span class:list={['status-pill', item.severity === 'HIGH' ? 'status-gate' : 'status-part']}>
+                      {item.severity}
+                    </span>
+                  </td>
+                  <td><code>{item.packageName}</code></td>
+                  <td>{item.finding}</td>
+                  <td>{item.remediation}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
       <div class="callout callout-vpqc slhdsa-callout">
         <h3>FIPS 205 SLH-DSA: Pure-V 12/12 Sets + OpenSSL 3.5+ FFI Caveat</h3>
         <p>
-          In <code>vpqc {vpqc.version}</code>, <code>vpqc.slhdsa</code> ships all 12/12 FIPS 205 parameter sets in Pure V (<code>libcrypto_count=0</code>, cross-validated against OpenSSL 4.1.1). Because V stdlib&apos;s <code>x.crypto.slhdsa</code> emits <code>#flag -lcrypto</code> unconditionally and installs an <code>init()</code> check that panics if <code>OpenSSL &lt; 3.5</code>, the optional OpenSSL FFI cross-check provider remains isolated behind <code>-d vpqc_slhdsa_openssl</code> so default Pure-V builds never crash on older OpenSSL hosts.
+          In <code>vpqc {vpqc.version}</code>, <code>vpqc.slhdsa</code> ships all 12/12 FIPS 205 parameter sets in Pure V (<code>libcrypto_count=0</code>, cross-validated against OpenSSL 4.1.1). Because V stdlib&apos;s <code>x.crypto.slhdsa</code> emits <code>#flag -lcrypto</code> unconditionally and panics on startup if <code>OpenSSL &lt; 3.5</code>, the optional OpenSSL FFI cross-check provider remains isolated behind <code>-d vpqc_slhdsa_openssl</code>.
         </p>
       </div>
     </div>
@@ -103,11 +149,8 @@ const vpqc = STAGED_PROJECTS.vpqc;
   <section class="section-tight" aria-labelledby="vpqc-packages-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-vpqc">Module Catalog</span>
-        <h2 id="vpqc-packages-heading">NIST Standards, Authenticated Envelopes &amp; Migration ({vpqc.version})</h2>
-        <p>
-          Browse source, 6 runnable examples, <code>-prod</code> benchmarks vs OpenSSL 4.1.1, and security policies in <a href={vpqc.repoUrl} target="_blank" rel="noopener noreferrer"><code>vlang-science/vpqc</code></a>, or generate HTML reference docs locally with <code>v doc -m vpqc</code>.
-        </p>
+        <span class="eyebrow eyebrow-vpqc">Module Standardization Ledger</span>
+        <h2 id="vpqc-packages-heading">Standardized Primitives vs. Opt-In Experimental Surface ({vpqc.version})</h2>
       </div>
 
       <div class="table-wrap">
@@ -116,7 +159,7 @@ const vpqc = STAGED_PROJECTS.vpqc;
             <tr>
               <th>Subpackage</th>
               <th>Standard / Specification</th>
-              <th>Build Mode</th>
+              <th>Default Enabled</th>
               <th>Scope &amp; Verification</th>
             </tr>
           </thead>
@@ -127,13 +170,29 @@ const vpqc = STAGED_PROJECTS.vpqc;
                   <td>
                     <code>{pkg.name}</code>
                     <div>
-                      <span class:list={['status-pill', pkg.status === 'v0.3.0 (Pure V)' ? 'status-yes' : 'status-part']}>
+                      <span
+                        class:list={[
+                          'status-pill',
+                          pkg.status === 'Experimental (Opt-In Only)'
+                            ? 'status-gate'
+                            : pkg.status === 'Pre-Audit Standardized'
+                              ? 'status-yes'
+                              : 'status-beta',
+                        ]}
+                      >
                         {pkg.status}
                       </span>
                     </div>
                   </td>
-                  <td><strong>{pkg.standard}</strong></td>
-                  <td><code>{pkg.buildMode}</code></td>
+                  <td>
+                    <strong>{pkg.standard}</strong>
+                    <div class="mono build-mode">{pkg.buildMode}</div>
+                  </td>
+                  <td>
+                    <span class:list={['status-pill', pkg.defaultEnabled ? 'status-yes' : 'status-gate']}>
+                      {pkg.defaultEnabled ? 'Yes (Pre-Audit)' : 'No (Opt-In)'}
+                    </span>
+                  </td>
                   <td>{pkg.summary}</td>
                 </tr>
               ))
@@ -147,10 +206,10 @@ const vpqc = STAGED_PROJECTS.vpqc;
   <section id="benchmarks" class="section-tight" aria-labelledby="vpqc-bench-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-vpqc">2026-12-11 Cross-Language Benchmarks · vpqc#10</span>
-        <h2 id="vpqc-bench-heading">Pure-V ML-KEM, ML-DSA, SLH-DSA &amp; HPKE vs OpenSSL 4.1.1</h2>
+        <span class="eyebrow eyebrow-vpqc">2026-12-11 Cross-Language Benchmarks</span>
+        <h2 id="vpqc-bench-heading">Pure-V ML-KEM, ML-DSA &amp; SLH-DSA vs OpenSSL 4.1.1</h2>
         <p>
-          Measured on AMD Ryzen 9 5900X (<code>x86_64</code>, AVX2+FMA, Linux) with <code>V 0.5.3 (60dc762)</code> and <code>GCC 16.2.1</code>, single-core pinned (<code>taskset -c 0</code>, <code>OPENBLAS_NUM_THREADS=1</code>, <code>OMP_NUM_THREADS=1</code>, <code>VJOBS=1</code>) using <code>-prod</code> binaries with <code>libcrypto_count=0</code>.
+          Measured on AMD Ryzen 9 5900X (<code>x86_64</code>, AVX2+FMA, Linux) with <code>V 0.5.3 (60dc762)</code> and <code>GCC 16.2.1</code>, single-core pinned (<code>taskset -c 0</code>, <code>VJOBS=1</code>) using <code>-prod</code> binaries with <code>libcrypto_count=0</code>.
         </p>
       </div>
 
@@ -160,7 +219,7 @@ const vpqc = STAGED_PROJECTS.vpqc;
             <tr>
               <th>Primitive</th>
               <th>Operation</th>
-              <th>VPQC {vpqc.version} (-prod)</th>
+              <th>VPQC (-prod)</th>
               <th>OpenSSL 4.1.1 / v0.2.0 Comparison</th>
               <th>Notes</th>
             </tr>
@@ -180,12 +239,6 @@ const vpqc = STAGED_PROJECTS.vpqc;
           </tbody>
         </table>
       </div>
-
-      <div class="callout callout-vpqc bench-note">
-        <p>
-          <strong>Constant-Time &amp; Cross-Validation Disclosure:</strong> All 12/12 Pure-V FIPS 205 SLH-DSA parameter sets and FIPS 203/204 KATs are cross-validated against <code>OpenSSL 4.1.1</code>. Timing resistance is continuously verified with <code>dudect</code> Welch t-test harnesses alongside zero-alloc stack SHAKE/NTT and CT Barrett reductions.
-        </p>
-      </div>
     </div>
   </section>
 
@@ -194,9 +247,6 @@ const vpqc = STAGED_PROJECTS.vpqc;
       <div class="section-header">
         <span class="eyebrow eyebrow-vpqc">Community Acknowledgements &amp; Prior Art</span>
         <h2 id="vpqc-ack-heading">Upstream Cryptography &amp; Standards Attribution</h2>
-        <p>
-          <code>vpqc</code> gratefully acknowledges community V cryptography projects, upstream V stdlib / Go cryptographic authors, and public NIST/IETF standards.
-        </p>
       </div>
 
       <div class="grid-3">
@@ -224,157 +274,33 @@ const vpqc = STAGED_PROJECTS.vpqc;
 </BaseLayout>
 
 <style>
-  .vpqc-hero {
-    padding-top: 2.25rem;
-    padding-bottom: 1.75rem;
-  }
-
-  .hero-card-vpqc {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    border-top: 3px solid var(--accent-vpqc);
-    padding: 2rem;
-  }
-
-  .hero-id-row {
-    display: flex;
-    align-items: center;
-    gap: 1.15rem;
-  }
-
-  .hero-id-row img {
-    width: 84px;
-    height: 84px;
-    flex-shrink: 0;
-    display: block;
-  }
-
-  .hero-badges {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.35rem;
-  }
-
-  .hero-badges .eyebrow {
-    margin-bottom: 0;
-  }
-
-  .hero-id-row h1 {
-    margin-bottom: 0;
-    font-size: clamp(1.7rem, 3vw, 2.4rem);
-  }
-
-  .hero-lede {
-    max-width: 72ch;
-    font-size: 1.03rem;
-    margin-bottom: 0;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .hero-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    font-size: 0.8rem;
-    color: var(--ink-muted);
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--border-hairline);
-  }
-
-  .hero-meta strong {
-    color: var(--ink-primary);
-  }
-
-  .vpqc-install-grid {
-    align-items: start;
-  }
-
-  .install-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .install-card h2 {
-    margin-bottom: 0;
-    font-size: 1.35rem;
-  }
-
-  .install-card p {
-    margin-bottom: 0.15rem;
-    font-size: 0.93rem;
-  }
-
-  .rule-card h3 {
-    font-size: 1rem;
-    margin-bottom: 0.4rem;
-  }
-
-  .rule-card p {
-    font-size: 0.91rem;
-    margin-bottom: 0;
-  }
-
-  .slhdsa-callout {
-    margin-top: 1.25rem;
-  }
-
-  .bench-note {
-    margin-top: 1.25rem;
-  }
-
-  .slhdsa-callout h3 {
-    font-size: 1.02rem;
-    margin-bottom: 0.45rem;
-  }
-
-  .slhdsa-callout p {
-    font-size: 0.92rem;
-    margin-bottom: 0;
-  }
-
-  .ack-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-  }
-
-  .ack-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .ack-card h3 {
-    margin-bottom: 0;
-    font-size: 1.05rem;
-  }
-
-  .ack-role {
-    font-size: 0.77rem;
-    color: var(--accent-vpqc);
-    margin-bottom: 0;
-  }
-
-  .ack-card p {
-    margin-bottom: 0;
-    font-size: 0.91rem;
-  }
-
-  @media (max-width: 600px) {
-    .hero-id-row {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
+  .vpqc-hero { padding-top: 2.25rem; padding-bottom: 1.75rem; }
+  .hero-card-vpqc { display: flex; flex-direction: column; gap: 1.1rem; border-top: 3px solid var(--accent-vpqc); padding: 2rem; }
+  .hero-id-row { display: flex; align-items: center; gap: 1.15rem; }
+  .hero-id-row img { width: 84px; height: 84px; flex-shrink: 0; display: block; }
+  .hero-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+  .hero-badges .eyebrow { margin-bottom: 0; }
+  .hero-id-row h1 { margin-bottom: 0; font-size: clamp(1.7rem, 3vw, 2.4rem); }
+  .hero-lede { max-width: 72ch; font-size: 1.02rem; margin-bottom: 0; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.8rem; color: var(--ink-muted); padding-top: 0.85rem; border-top: 1px solid var(--border-hairline); }
+  .hero-meta strong { color: var(--ink-primary); }
+  .gate-callout h2 { font-size: 1.15rem; margin-bottom: 0.45rem; }
+  .vpqc-install-grid { align-items: start; }
+  .install-card { display: flex; flex-direction: column; gap: 0.75rem; }
+  .install-card h2 { margin-bottom: 0; font-size: 1.35rem; }
+  .install-card p { margin-bottom: 0.15rem; font-size: 0.93rem; }
+  .rule-card h3 { font-size: 1rem; margin-bottom: 0.4rem; }
+  .rule-card p { font-size: 0.91rem; margin-bottom: 0; }
+  .audit-table { margin-top: 1.25rem; }
+  .slhdsa-callout { margin-top: 1.25rem; }
+  .slhdsa-callout h3 { font-size: 1.02rem; margin-bottom: 0.45rem; }
+  .slhdsa-callout p { font-size: 0.92rem; margin-bottom: 0; }
+  .build-mode { font-size: 0.75rem; color: var(--ink-muted); margin-top: 0.25rem; }
+  .ack-card { display: flex; flex-direction: column; gap: 0.55rem; }
+  .ack-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .ack-card h3 { margin-bottom: 0; font-size: 1.05rem; }
+  .ack-role { font-size: 0.77rem; color: var(--accent-vpqc); margin-bottom: 0; }
+  .ack-card p { margin-bottom: 0; font-size: 0.91rem; }
+  @media (max-width: 600px) { .hero-id-row { flex-direction: column; align-items: flex-start; } }
 </style>

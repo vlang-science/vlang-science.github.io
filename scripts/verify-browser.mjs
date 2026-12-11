@@ -27,7 +27,7 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-const ROUTES = [
+const CORE_ROUTES = [
   { name: 'home', path: '/' },
   { name: 'vsl', path: '/vsl/' },
   { name: 'vsl-getting-started', path: '/vsl/getting-started/' },
@@ -35,10 +35,27 @@ const ROUTES = [
   { name: 'vtl-getting-started', path: '/vtl/getting-started/' },
   { name: 'vql', path: '/vql/' },
   { name: 'vpqc', path: '/vpqc/' },
+  { name: 'langchainv', path: '/langchainv/' },
+  { name: 'vdl', path: '/vdl/' },
+  { name: 'vsciml', path: '/vsciml/' },
+  { name: 'studio', path: '/studio/' },
+  { name: 'science-mcp', path: '/science-mcp/' },
+  { name: 'vsim', path: '/vsim/' },
   { name: 'architecture', path: '/architecture/' },
   { name: 'vsl-api', path: '/vsl/api/' },
   { name: 'vtl-api', path: '/vtl/api/' },
 ];
+
+const OPTIONAL_API_ROUTES = [
+  { name: 'vql-api', path: '/vql/api/' },
+  { name: 'vpqc-api', path: '/vpqc/api/' },
+  { name: 'langchainv-api', path: '/langchainv/api/' },
+  { name: 'vdl-api', path: '/vdl/api/' },
+  { name: 'vsciml-api', path: '/vsciml/api/' },
+  { name: 'vsim-api', path: '/vsim/api/' },
+];
+
+const THEMES = ['light', 'dark'];
 
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
@@ -119,6 +136,14 @@ async function main() {
     process.exit(1);
   }
 
+  const routes = [...CORE_ROUTES];
+  for (const r of OPTIONAL_API_ROUTES) {
+    const idx = path.join(distDir, r.path.slice(1), 'index.html');
+    if (fs.existsSync(idx)) {
+      routes.push(r);
+    }
+  }
+
   fs.mkdirSync(screenshotDir, { recursive: true });
   const executablePath = resolveChromiumExecutable();
   const { server, baseUrl } = await startStaticServer(distDir);
@@ -132,120 +157,174 @@ async function main() {
       args: ['--no-sandbox', '--disable-dev-shm-usage'],
     });
 
-    for (const vp of VIEWPORTS) {
-      const context = await browser.newContext({
-        viewport: { width: vp.width, height: vp.height },
-      });
-      const page = await context.newPage();
+    for (const theme of THEMES) {
+      for (const vp of VIEWPORTS) {
+        const context = await browser.newContext({
+          viewport: { width: vp.width, height: vp.height },
+          colorScheme: theme,
+        });
+        await context.addInitScript((chosenTheme) => {
+          try {
+            localStorage.setItem('vlang-science-theme', chosenTheme);
+            localStorage.setItem('dark-mode', String(chosenTheme === 'dark'));
+          } catch {}
+        }, theme);
 
-      for (const route of ROUTES) {
-        const consoleErrors = [];
-        const pageErrors = [];
-        const failedRequests = [];
+        const page = await context.newPage();
 
-        const onConsole = (msg) => {
-          if (msg.type() === 'error') {
-            consoleErrors.push(msg.text());
-          }
-        };
-        const onPageError = (err) => {
-          pageErrors.push(String(err));
-        };
-        const onResponse = (resp) => {
-          if (resp.url().startsWith(baseUrl) && resp.status() >= 400) {
-            failedRequests.push(`${resp.status()} ${resp.url()}`);
-          }
-        };
+        for (const route of routes) {
+          const consoleErrors = [];
+          const pageErrors = [];
+          const failedRequests = [];
 
-        page.on('console', onConsole);
-        page.on('pageerror', onPageError);
-        page.on('response', onResponse);
+          const onConsole = (msg) => {
+            if (msg.type() === 'error') {
+              consoleErrors.push(msg.text());
+            }
+          };
+          const onPageError = (err) => {
+            pageErrors.push(String(err));
+          };
+          const onResponse = (resp) => {
+            if (resp.url().startsWith(baseUrl) && resp.status() >= 400) {
+              failedRequests.push(`${resp.status()} ${resp.url()}`);
+            }
+          };
 
-        const targetUrl = `${baseUrl}${route.path}`;
-        await page.goto(targetUrl, { waitUntil: 'load', timeout: 30_000 });
-        await page.waitForTimeout(250);
+          page.on('console', onConsole);
+          page.on('pageerror', onPageError);
+          page.on('response', onResponse);
 
-        const metrics = await page.evaluate((routePath) => {
-          const docEl = document.documentElement;
-          const imgs = Array.from(document.querySelectorAll('img'));
-          const brokenImgs = imgs
-            .filter((img) => {
-              const style = window.getComputedStyle(img);
-              const visible = style.display !== 'none' && style.visibility !== 'hidden';
-              if (!visible) return false;
-              return !img.complete || img.naturalWidth === 0;
-            })
-            .map((img) => img.getAttribute('src'));
+          const targetUrl = `${baseUrl}${route.path}`;
+          await page.goto(targetUrl, { waitUntil: 'load', timeout: 30_000 });
+          await page.waitForTimeout(200);
 
-          let apiHeaderOverlap = null;
-          if (routePath === '/vsl/api/' || routePath === '/vtl/api/') {
-            const ecoNav = document.querySelector('.eco-nav');
-            const docNav = document.querySelector('header.doc-nav');
-            const firstHeading =
-              document.querySelector('.doc-content h1') ||
-              document.querySelector('.doc-content');
-            if (ecoNav && firstHeading) {
-              const ecoBottom = ecoNav.getBoundingClientRect().bottom;
-              const docNavBottom =
-                window.innerWidth < 1024 && docNav
-                  ? docNav.getBoundingClientRect().bottom
-                  : 0;
-              const headerBottom = Math.max(ecoBottom, docNavBottom);
-              const headingTop = firstHeading.getBoundingClientRect().top;
-              if (headingTop < headerBottom - 1) {
-                apiHeaderOverlap = { headingTop, headerBottom };
+          const metrics = await page.evaluate(
+            ({ routePath, expectedTheme }) => {
+              const docEl = document.documentElement;
+              const isApiRoute = routePath.endsWith('/api/');
+              const imgs = Array.from(document.querySelectorAll('img'));
+              const brokenImgs = imgs
+                .filter((img) => {
+                  const style = window.getComputedStyle(img);
+                  const visible = style.display !== 'none' && style.visibility !== 'hidden';
+                  if (!visible) return false;
+                  return !img.complete || img.naturalWidth === 0;
+                })
+                .map((img) => img.getAttribute('src'));
+
+              let apiHeaderOverlap = null;
+              if (isApiRoute) {
+                const ecoNav = document.querySelector('.eco-nav');
+                const docNav = document.querySelector('header.doc-nav');
+                const firstHeading =
+                  document.querySelector('.doc-content h1') ||
+                  document.querySelector('.doc-content');
+                if (ecoNav && firstHeading) {
+                  const ecoBottom = ecoNav.getBoundingClientRect().bottom;
+                  const docNavBottom =
+                    window.innerWidth < 1024 && docNav
+                      ? docNav.getBoundingClientRect().bottom
+                      : 0;
+                  const headerBottom = Math.max(ecoBottom, docNavBottom);
+                  const headingTop = firstHeading.getBoundingClientRect().top;
+                  if (headingTop < headerBottom - 1) {
+                    apiHeaderOverlap = { headingTop, headerBottom };
+                  }
+                }
               }
+
+              const hasMain = Boolean(document.querySelector('main#main-content'));
+              const hasSkipLink = Boolean(document.querySelector('a[href="#main-content"]'));
+              const missingImgAlts = imgs
+                .filter((img) => !img.hasAttribute('alt'))
+                .map((img) => img.getAttribute('src'));
+              const resolvedTheme = docEl.dataset.theme || (docEl.classList.contains('dark') ? 'dark' : 'light');
+
+              return {
+                scrollWidth: docEl.scrollWidth,
+                innerWidth: window.innerWidth,
+                scrollY: window.scrollY,
+                brokenImgs,
+                apiHeaderOverlap,
+                hasMain,
+                hasSkipLink,
+                missingImgAlts,
+                resolvedTheme,
+                isApiRoute,
+                expectedTheme,
+              };
+            },
+            { routePath: route.path, expectedTheme: theme },
+          );
+
+          // Test interactive benchmark filter on /architecture/ once on desktop light
+          if (route.path === '/architecture/' && vp.name === 'desktop' && theme === 'light') {
+            const quantumBtn = page.locator('[data-bench-filter="quantum-crypto"]');
+            if ((await quantumBtn.count()) > 0) {
+              await quantumBtn.click();
+              const visibleRows = await page.locator('[data-bench-row]:not([hidden])').count();
+              if (visibleRows === 0) {
+                failures.push('/architecture/ benchmark filter "quantum-crypto" resulted in 0 visible rows');
+              }
+              await page.locator('[data-bench-filter="all"]').click();
             }
           }
 
-          return {
-            scrollWidth: docEl.scrollWidth,
-            innerWidth: window.innerWidth,
-            scrollY: window.scrollY,
-            brokenImgs,
-            apiHeaderOverlap,
-          };
-        }, route.path);
+          const shotPath = path.join(screenshotDir, `${route.name}-${vp.name}-${theme}.png`);
+          await page.screenshot({ path: shotPath, fullPage: false });
 
-        const shotPath = path.join(screenshotDir, `${route.name}-${vp.name}.png`);
-        await page.screenshot({ path: shotPath, fullPage: false });
+          page.off('console', onConsole);
+          page.off('pageerror', onPageError);
+          page.off('response', onResponse);
 
-        page.off('console', onConsole);
-        page.off('pageerror', onPageError);
-        page.off('response', onResponse);
+          if (consoleErrors.length > 0) {
+            failures.push(`${route.path} [${vp.name}/${theme}] console errors: ${consoleErrors.join('; ')}`);
+          }
+          if (pageErrors.length > 0) {
+            failures.push(`${route.path} [${vp.name}/${theme}] page errors: ${pageErrors.join('; ')}`);
+          }
+          if (failedRequests.length > 0) {
+            failures.push(`${route.path} [${vp.name}/${theme}] failed local requests: ${failedRequests.join('; ')}`);
+          }
+          if (!route.path.includes('#') && metrics.scrollY !== 0) {
+            failures.push(`${route.path} [${vp.name}/${theme}] unexpected initial scrollY=${metrics.scrollY}`);
+          }
+          if (metrics.apiHeaderOverlap) {
+            failures.push(
+              `${route.path} [${vp.name}/${theme}] API heading clipped under fixed header: top=${metrics.apiHeaderOverlap.headingTop} < headerBottom=${metrics.apiHeaderOverlap.headerBottom}`,
+            );
+          }
+          if (metrics.scrollWidth > metrics.innerWidth) {
+            failures.push(
+              `${route.path} [${vp.name}/${theme}] horizontal overflow: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`,
+            );
+          }
+          if (metrics.brokenImgs.length > 0) {
+            failures.push(`${route.path} [${vp.name}/${theme}] broken local <img>: ${metrics.brokenImgs.join(', ')}`);
+          }
+          if (metrics.missingImgAlts.length > 0) {
+            failures.push(`${route.path} [${vp.name}/${theme}] <img> missing alt: ${metrics.missingImgAlts.join(', ')}`);
+          }
+          if (!metrics.isApiRoute) {
+            if (!metrics.hasMain) {
+              failures.push(`${route.path} [${vp.name}/${theme}] missing <main id="main-content"> landmark`);
+            }
+            if (!metrics.hasSkipLink) {
+              failures.push(`${route.path} [${vp.name}/${theme}] missing skip-to-content link`);
+            }
+            if (metrics.resolvedTheme !== theme) {
+              failures.push(`${route.path} [${vp.name}/${theme}] expected theme=${theme}, got ${metrics.resolvedTheme}`);
+            }
+          }
 
-        if (consoleErrors.length > 0) {
-          failures.push(`${route.path} [${vp.name}] console errors: ${consoleErrors.join('; ')}`);
-        }
-        if (pageErrors.length > 0) {
-          failures.push(`${route.path} [${vp.name}] page errors: ${pageErrors.join('; ')}`);
-        }
-        if (failedRequests.length > 0) {
-          failures.push(`${route.path} [${vp.name}] failed local requests: ${failedRequests.join('; ')}`);
-        }
-        if (!route.path.includes('#') && metrics.scrollY !== 0) {
-          failures.push(`${route.path} [${vp.name}] unexpected initial scrollY=${metrics.scrollY} (expected 0)`);
-        }
-        if (metrics.apiHeaderOverlap) {
-          failures.push(
-            `${route.path} [${vp.name}] API heading clipped under fixed header: top=${metrics.apiHeaderOverlap.headingTop} < headerBottom=${metrics.apiHeaderOverlap.headerBottom}`,
+          console.log(
+            `Checked ${route.path} [${vp.name}/${theme}] -> scrollWidth=${metrics.scrollWidth}/${metrics.innerWidth}`,
           );
         }
-        if (metrics.scrollWidth > metrics.innerWidth) {
-          failures.push(
-            `${route.path} [${vp.name}] horizontal overflow: scrollWidth=${metrics.scrollWidth} > innerWidth=${metrics.innerWidth}`,
-          );
-        }
-        if (metrics.brokenImgs.length > 0) {
-          failures.push(`${route.path} [${vp.name}] broken local <img>: ${metrics.brokenImgs.join(', ')}`);
-        }
 
-        console.log(
-          `Checked ${route.path} [${vp.name}] -> scrollWidth=${metrics.scrollWidth}/${metrics.innerWidth}, screenshot=${shotPath}`,
-        );
+        await context.close();
       }
-
-      await context.close();
     }
   } finally {
     if (browser) await browser.close();
@@ -260,7 +339,9 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`\nBrowser verification PASSED across ${ROUTES.length} routes x ${VIEWPORTS.length} viewports.`);
+  console.log(
+    `\nBrowser verification PASSED across ${routes.length} routes x ${VIEWPORTS.length} viewports x ${THEMES.length} themes.`,
+  );
 }
 
 main();

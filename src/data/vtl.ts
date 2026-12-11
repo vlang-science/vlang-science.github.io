@@ -133,10 +133,11 @@ export const VTL_MODULE_DOMAINS: ModuleDomain[] = [
       'Reverse-mode automatic differentiation, Sequential models, layers, losses, optimizers, and gradient hooks.',
     docsHref: 'https://github.com/vlang-science/vtl/blob/main/docs/TUTORIAL_NEURAL_NETWORKS.md',
     modules: [
-      { name: 'vtl.autograd', apiHref: '/vtl/api/autograd.html', summary: 'Context, Variable, native f32 AVX2 SGEMM autograd, fused gates, vmap, jacobian & jvp' },
+      { name: 'vtl.autograd', apiHref: '/vtl/api/autograd.html', summary: 'Context, Variable, native f32 AVX2 SGEMM AD, retained graph, vjp/grad/vmap/jvp' },
       { name: 'vtl.autograd_cuda', apiHref: '/vtl/api/autograd_cuda.html', summary: 'Optional CUDA autograd operations (-d cuda)' },
       { name: 'vtl.nn.models', apiHref: '/vtl/api/models.html', summary: 'Sequential model builder, forward/loss & checkpoint serialization' },
-      { name: 'vtl.nn.layers', apiHref: '/vtl/api/layers.html', summary: 'Linear, im2col+BLAS Conv2D, GRU/LSTM, Tiled Causal SDPA + KVCache, RoPE, SwiGLU & LayerNorm' },
+      { name: 'vtl.nn.layers', apiHref: '/vtl/api/layers.html', summary: 'Linear, im2col Conv2D, GRU/LSTM, Tiled Causal SDPA + KVCache, RoPE, SwiGLU' },
+      { name: 'vtl.nn.inference', apiHref: '/vtl/api/inference.html', summary: 'GGUF v2/v3 metadata reader & Q4_0/Q8_0 KV-cache bridge (vtl#1060)' },
       { name: 'vtl.nn.loss', apiHref: '/vtl/api/loss.html', summary: 'MSE, MAE, BCE, CrossEntropy, Hinge, Focal & Huber losses' },
       { name: 'vtl.nn.optimizers', apiHref: '/vtl/api/optimizers.html', summary: 'Adam, AdamW, NAdam, RAdam, RMSProp, SGD & LR schedulers' },
       { name: 'vtl.nn.activation', apiHref: '/vtl/api/activation.html', summary: 'ReLU, GELU, SiLU, Softplus, SELU, Sigmoid, Tanh & Softmax' },

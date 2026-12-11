@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { ALL_PRODUCTS } from '../../data/ecosystem';
+import { VDL_DATA } from '../../data/new-products';
+
+const prod = ALL_PRODUCTS.find((p) => p.id === 'vdl')!;
+---
+
+<BaseLayout title="VDL — The V Data Library" description={prod.tagline}>
+  <section class="section prod-hero">
+    <div class="container">
+      <div class="card hero-card-vdl">
+        <div class="hero-id-row">
+          <img src={prod.logo} width="84" height="84" alt={prod.logoAlt} />
+          <div>
+            <div class="hero-badges">
+              <span class="eyebrow eyebrow-vdl">Initiative #5 · ADR-007 · Columnar Data &amp; Arrow/Parquet</span>
+              <span class="badge badge-vdl">{prod.maturityLabel}</span>
+              <span class="badge badge-v">vsl@v0.2.0-beta.6</span>
+            </div>
+            <h1>{prod.fullName} (VDL)</h1>
+          </div>
+        </div>
+        <p class="hero-lede">{prod.summary}</p>
+        <div class="hero-actions">
+          <a class="btn btn-vdl" href="/vdl/api/">API Reference</a>
+          <a class="btn" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #7)</a>
+          <a class="btn" href={`${prod.repoUrl}/blob/main/docs/PARQUET_SUBSET.md`} target="_blank" rel="noopener noreferrer">Parquet Subset Spec</a>
+          <a class="btn" href="#benchmarks">100k-Row Benchmarks</a>
+          <a class="btn" href="/vsciml/">Explore VSciML</a>
+        </div>
+        <div class="hero-meta mono">
+          <span><strong>Manifest:</strong> {prod.dependencies}</span>
+          <span><strong>Interchange:</strong> Arrow IPC · Parquet · CSV · JSONL</span>
+          <span><strong>Stdlib Reuse:</strong> vlib/x/dataframe · compress.*</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="vdl-quick-heading">
+    <div class="container">
+      <div class="grid-2 quick-grid">
+        <div class="card install-card">
+          <span class="eyebrow eyebrow-vdl">Quick Start (v0.1.0 Vertical Slice)</span>
+          <h2 id="vdl-quick-heading">Typed Series, Lazy Pushdown &amp; Parquet</h2>
+          <p>
+            Unlike V stdlib's string-celled <code>vlib/x/dataframe</code>, VDL stores contiguous typed <code>f64</code>, <code>i64</code>, <code>string</code>, and <code>bool</code> columns with LSB-first Arrow/Parquet null bitmaps, while reusing <code>vlib/encoding/csv</code>, <code>vlib/x/json2</code>, and <code>vlib/compress/{'{snappy,zstd}'}</code>.
+          </p>
+          <CodeBlock
+            title="Install VDL & VSL"
+            lang="sh"
+            code={`v install --git https://github.com/vlang-science/vsl\n${prod.installCmd}`}
+          />
+        </div>
+        <CodeBlock title="vdl_parquet_lazy.v" lang="v" code={VDL_DATA.snippet} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="vdl-packages-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vdl">Module Catalog</span>
+        <h2 id="vdl-packages-heading">Columnar Analytics, Codecs &amp; AI Vector Tables</h2>
+        <p>
+          Explicitly bridges <code>vlib/x/dataframe</code>, <code>vsl.la.Matrix[f64]</code>, optional <code>-d vdl_vtl</code> <code>vtl.Tensor[f64]</code>, and <code>vdl.vector</code> cosine/L2 similarity tables.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {
+          VDL_DATA.packages.map((pkg) => (
+            <article class="card pkg-card">
+              <div class="pkg-head">
+                <code class="pkg-name">{pkg.name}</code>
+                <span class="status-pill status-beta">{pkg.status}</span>
+              </div>
+              <h3>{pkg.target}</h3>
+              <p>{pkg.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="callout callout-vdl vdl-callout">
+        <h3>Honest Parquet Subset Contract (<code>docs/PARQUET_SUBSET.md</code>)</h3>
+        <p>
+          <code>vdl.io.codecs</code> implements a bounds-checked subset: <code>PAR1</code> leading/trailing magic, Apache Thrift <code>TCompactProtocol</code> footer metadata, flat <code>REQUIRED</code>/<code>OPTIONAL</code> columns (<code>BOOLEAN</code>, <code>INT64</code>, <code>DOUBLE</code>, <code>BYTE_ARRAY</code>/<code>UTF8</code>), <code>PLAIN</code> &amp; <code>RLE_DICTIONARY</code> encodings, and <code>UNCOMPRESSED</code>, <code>SNAPPY</code>, or <code>ZSTD</code> pages. Nested Parquet schemas remain out-of-scope for <code>v0.1.0</code>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="section-tight" aria-labelledby="vdl-bench-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vdl">2026-12-11 Reproducible Benchmarks (100,000 Rows)</span>
+        <h2 id="vdl-bench-heading">CSV Scan, Lazy Filter+GroupBy, Arrow IPC &amp; Parquet Zstd</h2>
+        <p>
+          Measured on AMD Ryzen 9 5900X (<code>taskset -c 0</code>, <code>V 0.5.3</code>, <code>-prod -fno-lto</code>) vs <code>vlib/x/dataframe</code> and <code>Python 3.14.10 / NumPy 2.5.5</code>.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Workload</th>
+              <th>VDL v0.1.0 (-prod)</th>
+              <th>Baseline / Byte Footprint</th>
+              <th>Honest Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              VDL_DATA.benchmarks.map((row) => (
+                <tr>
+                  <td><strong>{row.workload}</strong></td>
+                  <td><strong class="mono">{row.measured}</strong></td>
+                  <td>{row.comparator}</td>
+                  <td>{row.notes}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prod-hero { padding-top: 2.25rem; padding-bottom: 1.75rem; }
+  .hero-card-vdl { display: flex; flex-direction: column; gap: 1.1rem; border-top: 3px solid var(--accent-vdl); padding: 2rem; }
+  .hero-id-row { display: flex; align-items: center; gap: 1.15rem; }
+  .hero-id-row img { width: 84px; height: 84px; flex-shrink: 0; display: block; }
+  .hero-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+  .hero-badges .eyebrow { margin-bottom: 0; }
+  .hero-id-row h1 { margin-bottom: 0; font-size: clamp(1.7rem, 3vw, 2.35rem); }
+  .hero-lede { max-width: 72ch; font-size: 1.02rem; margin-bottom: 0; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.8rem; color: var(--ink-muted); padding-top: 0.85rem; border-top: 1px solid var(--border-hairline); }
+  .hero-meta strong { color: var(--ink-primary); }
+  .quick-grid { align-items: start; }
+  .install-card, .pkg-card { display: flex; flex-direction: column; gap: 0.7rem; }
+  .install-card h2, .pkg-card h3 { margin-bottom: 0; }
+  .install-card p, .pkg-card p { margin-bottom: 0; font-size: 0.91rem; }
+  .pkg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .pkg-name { font-weight: 600; color: var(--accent-vdl); }
+  .vdl-callout { margin-top: 1.25rem; }
+  .vdl-callout h3 { font-size: 1.02rem; margin-bottom: 0.35rem; }
+  @media (max-width: 600px) { .hero-id-row { flex-direction: column; align-items: flex-start; } }
+</style>

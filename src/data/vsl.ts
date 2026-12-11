@@ -184,12 +184,12 @@ export const VSL_MODULE_DOMAINS: ModuleDomain[] = [
     docsHref: 'https://github.com/vlang-science/vsl/blob/main/docs/scientific-computing/01-fft-signal-processing.md',
     modules: [
       { name: 'vsl.fft', apiHref: '/vsl/api/fft.html', summary: 'Reusable real and complex 1D/N-D FFT plans backed by PocketFFT' },
-      { name: 'vsl.signal', apiHref: '/vsl/api/signal.html', summary: 'Signal windows, convolution, correlation & spectral filtering' },
+      { name: 'vsl.signal', apiHref: '/vsl/api/signal.html', summary: 'STFT/ISTFT spectrograms (vsl#850), Hann/Hamming windows, FIR/IIR & filtfilt' },
       { name: 'vsl.ndimage', apiHref: '/vsl/api/ndimage.html', summary: 'Multidimensional image filtering, kernels & morphology' },
       { name: 'vsl.stats', apiHref: '/vsl/api/stats.html', summary: 'Descriptive summaries, quantiles, covariance, correlation & tests' },
       { name: 'vsl.noise', apiHref: '/vsl/api/noise.html', summary: 'Deterministic procedural Perlin & Simplex noise generators' },
       { name: 'vsl.float.float32', apiHref: '/vsl/api/float32.html', summary: 'SIMD f32 unitary kernels (exp, log, tanh, sigmoid, reductions)' },
-      { name: 'vsl.float.float64', apiHref: '/vsl/api/float64.html', summary: 'SIMD f64 unitary kernels and pairwise reductions' },
+      { name: 'vsl.float.float64', apiHref: '/vsl/api/float64.html', summary: 'SIMD f64 unitary kernels, pairwise reductions & exact decimal (vsl#838)' },
       { name: 'vsl.consts', apiHref: '/vsl/api/consts.html', summary: 'High-precision mathematical and physical constants' },
       { name: 'vsl.prec', apiHref: '/vsl/api/prec.html', summary: 'Machine epsilon and numerical tolerance helpers' },
     ],
@@ -201,7 +201,7 @@ export const VSL_MODULE_DOMAINS: ModuleDomain[] = [
       'Supervised and unsupervised estimators, preprocessing scalers, train/test splitting, and evaluation metrics.',
     docsHref: 'https://github.com/vlang-science/vsl/blob/main/docs/machine-learning/01-data-preparation.md',
     modules: [
-      { name: 'vsl.ml', apiHref: '/vsl/api/ml.html', summary: 'LinReg, LogReg, K-Means, KNN, GaussianNB, PCA, SVM & Decision Trees' },
+      { name: 'vsl.ml', apiHref: '/vsl/api/ml.html', summary: 'LinReg, LogReg, GBDT/GBC, ExtraTrees, DBSCAN/GMM, PCA, SVM & Decision Trees' },
       { name: 'vsl.preprocessing', apiHref: '/vsl/api/preprocessing.html', summary: 'Feature scaling, normalization, encoding & transformers' },
       { name: 'vsl.model_selection', apiHref: '/vsl/api/model_selection.html', summary: 'Train/test splitting and k-fold cross-validation helpers' },
       { name: 'vsl.metrics', apiHref: '/vsl/api/metrics.html', summary: 'MSE, MAE, R2, accuracy, confusion matrix & classification scores' },
@@ -231,7 +231,7 @@ export const VSL_MODULE_DOMAINS: ModuleDomain[] = [
       'Unified vsl.compute dispatch surface plus optional CUDA, Vulkan, OpenCL (VCL), and MPI acceleration backends.',
     docsHref: 'https://github.com/vlang-science/vsl/blob/main/cuda/README.md',
     modules: [
-      { name: 'vsl.compute', apiHref: '/vsl/api/compute.html', summary: 'Recommended backend-agnostic compute & GEMM dispatch interface' },
+      { name: 'vsl.compute', apiHref: '/vsl/api/compute.html', summary: 'Backend-agnostic compute, GEMM dispatch & honest environment probe (vsl#850)' },
       { name: 'vsl.gpu', apiHref: '/vsl/api/gpu.html', summary: 'Shared GPU device abstraction and buffer management' },
       { name: 'vsl.cuda', apiHref: '/vsl/api/cuda.html', summary: 'CUDA/cuBLAS/cuDNN kernels, pooled device buffers & LayerNorm (-d cuda)' },
       { name: 'vsl.vulkan', apiHref: '/vsl/api/vulkan.html', summary: 'Vulkan compute shaders: GEMM, Conv2D im2col & fused Adam (-d vulkan)' },

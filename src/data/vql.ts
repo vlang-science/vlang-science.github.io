@@ -31,10 +31,10 @@ export interface AcknowledgementItem {
 export const VQL_SUBPACKAGES: PlannedSubpackage[] = [
   {
     name: 'vql.core',
-    target: 'Circuits, DAG Transpiler, OpenQASM & Euler/KAK Synthesis',
+    target: 'Circuits, OpenQASM 3.0 Control Flow, DAG Transpiler & KAK Synthesis',
     status: 'v0.3.0',
     summary:
-      'Qubit registers, DAG transpiler, standard & parameterized gates (X/Y/Z/H/S/T/Rx/Ry/Rz/U3/CX/CZ/SWAP/CCX), OpenQASM 2.0/3.0 export/import, Euler ZYZ decomposition (euler_zyz_from_unitary), and 2-qubit SU(4) Cartan KAK decomposition (kak_decompose_su4, kak_to_circuit).',
+      'Qubit registers, DAG transpiler, standard & parameterized gates (X/Y/Z/H/S/T/Rx/Ry/Rz/U3/CX/CZ/SWAP/CCX), OpenQASM 2.0/3.0 + bounded if/for control flow (vql#11), Euler ZYZ, and SU(4) Cartan KAK decomposition.',
   },
   {
     name: 'vql.sim',
@@ -59,10 +59,17 @@ export const VQL_SUBPACKAGES: PlannedSubpackage[] = [
   },
   {
     name: 'vql.qec',
-    target: '64-Shot Pauli-Frame QEC, DEM, Union-Find & CSS/Surface Decoders',
+    target: 'Circuit-Level Noise, 64-Shot Pauli-Frame QEC, DEM & Union-Find',
     status: 'v0.3.0',
     summary:
-      '64-shot Pauli-Frame QEC + Detector Error Model (DEM), Union-Find decoder, symplectic PauliString, bit_flip_3, phase_flip_3, steane_7_1_3, surface_distance_3, shor_9_1_3, repetition_bit_flip_code, css_code_from_checks, lookup/minimum-weight decoders, and logical_error_rate.',
+      'CircuitNoiseModel (depolarizing, amplitude/phase damping, reset/meas flips, vql#11), 64-shot Pauli-Frame QEC + DEM, Union-Find decoder, symplectic PauliString, Steane/Surface/Shor/CSS codes, and logical_error_rate.',
+  },
+  {
+    name: 'vql.adapters.vsl',
+    target: 'Isolated Optional VSL Statistics Bridge (-d vql_vsl)',
+    status: 'v0.3.0',
+    summary:
+      'Strictly compile-gated (-d vql_vsl) bridge exporting probability summaries to VSL statistics without adding vsl to vql/v.mod dependencies.',
   },
 ];
 

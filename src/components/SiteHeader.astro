@@ -1,16 +1,18 @@
 ---
-import { ECOSYSTEM, NAV_ITEMS } from '../data/ecosystem';
+import { ECOSYSTEM, MORE_PRODUCT_LINKS, NAV_ITEMS } from '../data/ecosystem';
 import ThemeToggle from './ThemeToggle.astro';
 
 const currentPath = Astro.url.pathname;
 
-function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
+function isActive(item: { href: string; external?: boolean; matchPrefix?: string }): boolean {
   if (item.external) return false;
   if (item.matchPrefix) {
     return currentPath.startsWith(item.matchPrefix) && !currentPath.startsWith(`${item.matchPrefix}api/`);
   }
   return currentPath === item.href;
 }
+
+const isMoreActive = MORE_PRODUCT_LINKS.some((item) => isActive(item));
 ---
 
 <header class="site-header">
@@ -27,7 +29,45 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
 
     <nav class="desktop-nav" aria-label="Primary navigation">
       {
-        NAV_ITEMS.map((item) => (
+        NAV_ITEMS.slice(0, 5).map((item) => (
+          <a
+            href={item.href}
+            class:list={['nav-link', { active: isActive(item) }]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+
+      <div class="nav-dropdown" data-nav-dropdown>
+        <button
+          type="button"
+          class:list={['nav-link nav-dropdown-btn', { active: isMoreActive }]}
+          aria-expanded="false"
+          aria-controls="more-products-menu"
+          data-dropdown-btn
+        >
+          <span>Data · SciML · Tools</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        <div id="more-products-menu" class="nav-dropdown-panel" hidden data-dropdown-panel>
+          {
+            MORE_PRODUCT_LINKS.map((item) => (
+              <a
+                href={item.href}
+                class:list={['dropdown-link', { active: isActive(item) }]}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      {
+        NAV_ITEMS.slice(5).map((item) => (
           <a
             href={item.href}
             class:list={['nav-link', { active: isActive(item) }]}
@@ -61,8 +101,31 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
 
   <nav id="mobile-nav-drawer" class="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
     <div class="container mobile-nav-list">
+      <span class="mobile-nav-group mono">Core, Quantum &amp; AI</span>
       {
-        NAV_ITEMS.map((item) => (
+        NAV_ITEMS.slice(0, 5).map((item) => (
+          <a
+            href={item.href}
+            class:list={['mobile-nav-link', { active: isActive(item) }]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      <span class="mobile-nav-group mono">Data, SciML, Studio, MCP &amp; Robotics</span>
+      {
+        MORE_PRODUCT_LINKS.map((item) => (
+          <a
+            href={item.href}
+            class:list={['mobile-nav-link', { active: isActive(item) }]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      <span class="mobile-nav-group mono">Ecosystem</span>
+      {
+        NAV_ITEMS.slice(5).map((item) => (
           <a
             href={item.href}
             class:list={['mobile-nav-link', { active: isActive(item) }]}
@@ -93,6 +156,32 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
       });
     });
   }
+
+  document.querySelectorAll<HTMLElement>('[data-nav-dropdown]').forEach((wrap) => {
+    const toggle = wrap.querySelector<HTMLButtonElement>('[data-dropdown-btn]');
+    const panel = wrap.querySelector<HTMLElement>('[data-dropdown-panel]');
+    if (!toggle || !panel) return;
+
+    const close = () => {
+      toggle.setAttribute('aria-expanded', 'false');
+      panel.hidden = true;
+    };
+
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      panel.hidden = open;
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target as Node)) close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+    });
+  });
 </script>
 
 <style>
@@ -110,7 +199,7 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.85rem;
   }
 
   .brand-link {
@@ -120,7 +209,7 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
     text-decoration: none;
     color: var(--ink-primary);
     font-weight: 700;
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     letter-spacing: -0.015em;
     flex-shrink: 0;
   }
@@ -139,15 +228,15 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
   .desktop-nav {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.15rem;
   }
 
   .nav-link {
     color: var(--ink-secondary);
     text-decoration: none;
-    font-size: 0.925rem;
+    font-size: 0.9rem;
     font-weight: 500;
-    padding: 0.4rem 0.75rem;
+    padding: 0.4rem 0.62rem;
     border-radius: var(--radius-sm);
     transition: background-color 0.15s ease, color 0.15s ease;
     white-space: nowrap;
@@ -155,6 +244,57 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
 
   .nav-link:hover,
   .nav-link.active {
+    text-decoration: none;
+    color: var(--accent-v);
+    background-color: var(--accent-v-soft);
+  }
+
+  .nav-dropdown {
+    position: relative;
+  }
+
+  .nav-dropdown-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .nav-dropdown-panel {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    left: 0;
+    min-width: 265px;
+    padding: 0.45rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    z-index: 60;
+  }
+
+  .nav-dropdown-panel[hidden] {
+    display: none;
+  }
+
+  .dropdown-link {
+    display: block;
+    padding: 0.5rem 0.7rem;
+    border-radius: var(--radius-sm);
+    color: var(--ink-primary);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .dropdown-link:hover,
+  .dropdown-link.active {
     text-decoration: none;
     color: var(--accent-v);
     background-color: var(--accent-v-soft);
@@ -184,21 +324,32 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
     border-top: 1px solid var(--border-hairline);
     background-color: var(--bg-surface);
     padding: 0.75rem 0 1rem;
+    max-height: calc(100vh - var(--header-h));
+    overflow-y: auto;
   }
 
   .mobile-nav-list {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 0.2rem;
+  }
+
+  .mobile-nav-group {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    padding: 0.5rem 0.75rem 0.2rem;
   }
 
   .mobile-nav-link {
     display: block;
-    padding: 0.6rem 0.75rem;
+    padding: 0.55rem 0.75rem;
     border-radius: var(--radius-sm);
     text-decoration: none;
     color: var(--ink-primary);
     font-weight: 500;
+    font-size: 0.92rem;
   }
 
   .mobile-nav-link.active,
@@ -208,18 +359,12 @@ function isActive(item: (typeof NAV_ITEMS)[number]): boolean {
     color: var(--accent-v);
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 980px) {
     .desktop-nav {
       display: none;
     }
-    .header-actions {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    flex-shrink: 0;
-  }
 
-  .mobile-menu-btn {
+    .mobile-menu-btn {
       display: inline-flex;
     }
   }

@@ -20,6 +20,18 @@ const REQUIRED_BRAND_ASSETS = [
   'assets/brand/vql-logo.png',
   'assets/brand/vpqc-logo.svg',
   'assets/brand/vpqc-logo.png',
+  'assets/brand/langchainv-logo.svg',
+  'assets/brand/langchainv-logo.png',
+  'assets/brand/vdl-logo.svg',
+  'assets/brand/vdl-logo.png',
+  'assets/brand/vsciml-logo.svg',
+  'assets/brand/vsciml-logo.png',
+  'assets/brand/studio-logo.svg',
+  'assets/brand/studio-logo.png',
+  'assets/brand/science-mcp-logo.svg',
+  'assets/brand/science-mcp-logo.png',
+  'assets/brand/vsim-logo.svg',
+  'assets/brand/vsim-logo.png',
   'assets/brand/schrodingers-veasel.svg',
   'assets/brand/schrodingers-veasel.png',
 ];
@@ -32,11 +44,29 @@ const REQUIRED_ROUTES = [
   'vtl/getting-started/index.html',
   'vql/index.html',
   'vpqc/index.html',
+  'langchainv/index.html',
+  'vdl/index.html',
+  'vsciml/index.html',
+  'studio/index.html',
+  'science-mcp/index.html',
+  'vsim/index.html',
   'architecture/index.html',
   'vsl/api/index.html',
   'vsl/api/search_index.js',
   'vtl/api/index.html',
   'vtl/api/search_index.js',
+  'vql/api/index.html',
+  'vql/api/search_index.js',
+  'vpqc/api/index.html',
+  'vpqc/api/search_index.js',
+  'langchainv/api/index.html',
+  'langchainv/api/search_index.js',
+  'vdl/api/index.html',
+  'vdl/api/search_index.js',
+  'vsciml/api/index.html',
+  'vsciml/api/search_index.js',
+  'vsim/api/index.html',
+  'vsim/api/search_index.js',
   'favicon.svg',
   'favicon.ico',
   '.nojekyll',
@@ -81,7 +111,6 @@ function resolveDistTarget(fromHtmlFile, rawUrl) {
     targetFsPath = path.resolve(path.dirname(fromHtmlFile), cleanPath);
   }
 
-  // Ensure it stays within distDir
   if (!targetFsPath.startsWith(distDir)) {
     return { exists: false, reason: 'escapes dist root', targetFsPath, fragment };
   }
@@ -95,7 +124,6 @@ function resolveDistTarget(fromHtmlFile, rawUrl) {
     return { exists: true, targetFsPath, fragment };
   }
 
-  // Try directory index fallback
   const idxFallback = path.join(targetFsPath, 'index.html');
   if (fs.existsSync(idxFallback)) {
     return { exists: true, targetFsPath: idxFallback, fragment };
@@ -131,7 +159,6 @@ function verify() {
     process.exit(1);
   }
 
-  // 1. Required files & non-empty checks
   for (const rel of [...REQUIRED_BRAND_ASSETS, ...REQUIRED_ROUTES]) {
     const full = path.join(distDir, rel);
     if (!fs.existsSync(full)) {
@@ -141,15 +168,13 @@ function verify() {
     }
   }
 
-  // 2. Zero stray main.html in API docs
-  for (const apiRoot of ['vsl/api', 'vtl/api']) {
+  for (const apiRoot of ['vsl/api', 'vtl/api', 'vql/api', 'vpqc/api', 'vdl/api', 'vsciml/api', 'vsim/api', 'langchainv/api']) {
     const strayMain = path.join(distDir, apiRoot, 'main.html');
     if (fs.existsSync(strayMain)) {
       errors.push(`Stray ${apiRoot}/main.html detected (examples/tests were not properly excluded)`);
     }
   }
 
-  // 3. Validate all HTML links, assets, and anchors
   const htmlFiles = collectHtmlFiles(distDir);
   let checkedRefs = 0;
 
@@ -157,7 +182,6 @@ function verify() {
     const relHtml = path.relative(distDir, htmlFile);
     const content = fs.readFileSync(htmlFile, 'utf8');
 
-    // Strip <script> and <style> blocks before scanning attributes so inline JS templates don't trigger false positives
     const sanitized = content
       .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (tag) => {
         const srcMatch = tag.match(/\bsrc=(["'])([^"']+)\1/i);
@@ -187,7 +211,7 @@ function verify() {
       if (
         resolved.fragment &&
         resolved.targetFsPath.endsWith('.html') &&
-        !relHtml.includes('/api/') // vdoc readme markdown headings may use github-slugs; verify Astro pages strictly and non-readme vdoc anchors
+        !relHtml.includes('/api/')
       ) {
         const ids = getHtmlIds(resolved.targetFsPath);
         let decodedFrag = resolved.fragment;

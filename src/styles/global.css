@@ -27,6 +27,24 @@
   --accent-vpqc: #b45309;
   --accent-vpqc-hover: #92400e;
   --accent-vpqc-soft: rgba(180, 83, 9, 0.09);
+  --accent-lcv: #1d4ed8;
+  --accent-lcv-hover: #1e40af;
+  --accent-lcv-soft: rgba(29, 78, 216, 0.09);
+  --accent-vdl: #0e7490;
+  --accent-vdl-hover: #155e75;
+  --accent-vdl-soft: rgba(14, 116, 144, 0.09);
+  --accent-vsciml: #be185d;
+  --accent-vsciml-hover: #9d174d;
+  --accent-vsciml-soft: rgba(190, 24, 93, 0.09);
+  --accent-studio: #c2410c;
+  --accent-studio-hover: #9a3412;
+  --accent-studio-soft: rgba(194, 65, 12, 0.09);
+  --accent-mcp: #4338ca;
+  --accent-mcp-hover: #3730a3;
+  --accent-mcp-soft: rgba(67, 56, 202, 0.09);
+  --accent-vsim: #15803d;
+  --accent-vsim-hover: #166534;
+  --accent-vsim-soft: rgba(21, 128, 61, 0.09);
   --accent-coral: #e45c3e;
   --accent-coral-soft: rgba(228, 92, 62, 0.09);
 
@@ -40,15 +58,29 @@
   --btn-vql-hover: #075985;
   --btn-vpqc-bg: #b45309;
   --btn-vpqc-hover: #92400e;
+  --btn-lcv-bg: #1d4ed8;
+  --btn-lcv-hover: #1e40af;
+  --btn-vdl-bg: #0e7490;
+  --btn-vdl-hover: #155e75;
+  --btn-vsciml-bg: #be185d;
+  --btn-vsciml-hover: #9d174d;
+  --btn-studio-bg: #c2410c;
+  --btn-studio-hover: #9a3412;
+  --btn-mcp-bg: #4338ca;
+  --btn-mcp-hover: #3730a3;
+  --btn-vsim-bg: #15803d;
+  --btn-vsim-hover: #166534;
 
   --status-yes-bg: rgba(13, 148, 136, 0.11);
   --status-yes-ink: #0f766e;
   --status-beta-bg: rgba(43, 91, 153, 0.11);
   --status-beta-ink: #1e40af;
   --status-part-bg: rgba(217, 119, 6, 0.12);
-  --status-part-ink: #b45309;
+  --status-part-ink: #92400e;
+  --status-gate-bg: rgba(190, 18, 60, 0.11);
+  --status-gate-ink: #9f1239;
   --status-planned-bg: rgba(100, 116, 139, 0.14);
-  --status-planned-ink: #475569;
+  --status-planned-ink: #334155;
 
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -90,6 +122,24 @@ html[data-theme='dark'] {
   --accent-vpqc: #fbbf24;
   --accent-vpqc-hover: #fcd34d;
   --accent-vpqc-soft: rgba(251, 191, 36, 0.16);
+  --accent-lcv: #60a5fa;
+  --accent-lcv-hover: #93c5fd;
+  --accent-lcv-soft: rgba(96, 165, 250, 0.16);
+  --accent-vdl: #2dd4bf;
+  --accent-vdl-hover: #5eead4;
+  --accent-vdl-soft: rgba(45, 212, 191, 0.15);
+  --accent-vsciml: #f472b6;
+  --accent-vsciml-hover: #f9a8d4;
+  --accent-vsciml-soft: rgba(244, 114, 182, 0.16);
+  --accent-studio: #fb923c;
+  --accent-studio-hover: #fdba74;
+  --accent-studio-soft: rgba(251, 146, 60, 0.16);
+  --accent-mcp: #818cf8;
+  --accent-mcp-hover: #a5b4fc;
+  --accent-mcp-soft: rgba(129, 140, 248, 0.16);
+  --accent-vsim: #4ade80;
+  --accent-vsim-hover: #86efac;
+  --accent-vsim-soft: rgba(74, 222, 128, 0.15);
   --accent-coral: #ff8a6b;
   --accent-coral-soft: rgba(255, 138, 107, 0.16);
 
@@ -103,6 +153,18 @@ html[data-theme='dark'] {
   --btn-vql-hover: #0ea5e9;
   --btn-vpqc-bg: #b45309;
   --btn-vpqc-hover: #d97706;
+  --btn-lcv-bg: #1d4ed8;
+  --btn-lcv-hover: #2563eb;
+  --btn-vdl-bg: #0e7490;
+  --btn-vdl-hover: #0891b2;
+  --btn-vsciml-bg: #be185d;
+  --btn-vsciml-hover: #db2777;
+  --btn-studio-bg: #c2410c;
+  --btn-studio-hover: #ea580c;
+  --btn-mcp-bg: #4338ca;
+  --btn-mcp-hover: #4f46e5;
+  --btn-vsim-bg: #15803d;
+  --btn-vsim-hover: #16a34a;
 
   --status-yes-bg: rgba(54, 201, 184, 0.16);
   --status-yes-ink: #5ce0d0;
@@ -110,6 +172,8 @@ html[data-theme='dark'] {
   --status-beta-ink: #8bb8f0;
   --status-part-bg: rgba(245, 158, 11, 0.18);
   --status-part-ink: #fbbf24;
+  --status-gate-bg: rgba(251, 113, 133, 0.18);
+  --status-gate-ink: #fda4af;
   --status-planned-bg: rgba(148, 163, 184, 0.18);
   --status-planned-ink: #cbd5e1;
 
@@ -184,7 +248,9 @@ a:hover {
 }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
   outline: 2px solid var(--accent-v);
   outline-offset: 2px;
 }
@@ -310,6 +376,30 @@ pre code {
   color: var(--accent-vpqc);
 }
 
+.eyebrow-lcv {
+  color: var(--accent-lcv);
+}
+
+.eyebrow-vdl {
+  color: var(--accent-vdl);
+}
+
+.eyebrow-vsciml {
+  color: var(--accent-vsciml);
+}
+
+.eyebrow-studio {
+  color: var(--accent-studio);
+}
+
+.eyebrow-mcp {
+  color: var(--accent-mcp);
+}
+
+.eyebrow-vsim {
+  color: var(--accent-vsim);
+}
+
 .card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
@@ -364,6 +454,48 @@ pre code {
   color: var(--accent-vpqc);
 }
 
+.badge-lcv {
+  background-color: var(--accent-lcv-soft);
+  border-color: rgba(29, 78, 216, 0.26);
+  color: var(--accent-lcv);
+}
+
+.badge-vdl {
+  background-color: var(--accent-vdl-soft);
+  border-color: rgba(14, 116, 144, 0.26);
+  color: var(--accent-vdl);
+}
+
+.badge-vsciml {
+  background-color: var(--accent-vsciml-soft);
+  border-color: rgba(190, 24, 93, 0.26);
+  color: var(--accent-vsciml);
+}
+
+.badge-studio {
+  background-color: var(--accent-studio-soft);
+  border-color: rgba(194, 65, 12, 0.26);
+  color: var(--accent-studio);
+}
+
+.badge-mcp {
+  background-color: var(--accent-mcp-soft);
+  border-color: rgba(67, 56, 202, 0.26);
+  color: var(--accent-mcp);
+}
+
+.badge-vsim {
+  background-color: var(--accent-vsim-soft);
+  border-color: rgba(21, 128, 61, 0.26);
+  color: var(--accent-vsim);
+}
+
+.badge-gate {
+  background-color: var(--status-gate-bg);
+  border-color: rgba(190, 18, 60, 0.28);
+  color: var(--status-gate-ink);
+}
+
 .badge-staged {
   background-color: var(--status-part-bg);
   border-color: rgba(217, 119, 6, 0.28);
@@ -394,6 +526,10 @@ pre code {
 @media (max-width: 639px) {
   .btn {
     white-space: normal;
+  }
+  .badge {
+    white-space: normal;
+    max-width: 100%;
   }
 }
 
@@ -460,6 +596,78 @@ pre code {
 .btn-vpqc:hover {
   background-color: var(--btn-vpqc-hover);
   border-color: var(--btn-vpqc-hover);
+  color: #ffffff;
+}
+
+.btn-lcv {
+  background-color: var(--btn-lcv-bg);
+  border-color: var(--btn-lcv-bg);
+  color: #ffffff;
+}
+
+.btn-lcv:hover {
+  background-color: var(--btn-lcv-hover);
+  border-color: var(--btn-lcv-hover);
+  color: #ffffff;
+}
+
+.btn-vdl {
+  background-color: var(--btn-vdl-bg);
+  border-color: var(--btn-vdl-bg);
+  color: #ffffff;
+}
+
+.btn-vdl:hover {
+  background-color: var(--btn-vdl-hover);
+  border-color: var(--btn-vdl-hover);
+  color: #ffffff;
+}
+
+.btn-vsciml {
+  background-color: var(--btn-vsciml-bg);
+  border-color: var(--btn-vsciml-bg);
+  color: #ffffff;
+}
+
+.btn-vsciml:hover {
+  background-color: var(--btn-vsciml-hover);
+  border-color: var(--btn-vsciml-hover);
+  color: #ffffff;
+}
+
+.btn-studio {
+  background-color: var(--btn-studio-bg);
+  border-color: var(--btn-studio-bg);
+  color: #ffffff;
+}
+
+.btn-studio:hover {
+  background-color: var(--btn-studio-hover);
+  border-color: var(--btn-studio-hover);
+  color: #ffffff;
+}
+
+.btn-mcp {
+  background-color: var(--btn-mcp-bg);
+  border-color: var(--btn-mcp-bg);
+  color: #ffffff;
+}
+
+.btn-mcp:hover {
+  background-color: var(--btn-mcp-hover);
+  border-color: var(--btn-mcp-hover);
+  color: #ffffff;
+}
+
+.btn-vsim {
+  background-color: var(--btn-vsim-bg);
+  border-color: var(--btn-vsim-bg);
+  color: #ffffff;
+}
+
+.btn-vsim:hover {
+  background-color: var(--btn-vsim-hover);
+  border-color: var(--btn-vsim-hover);
   color: #ffffff;
 }
 
@@ -565,6 +773,11 @@ pre code {
   color: var(--status-part-ink);
 }
 
+.status-gate {
+  background-color: var(--status-gate-bg);
+  color: var(--status-gate-ink);
+}
+
 .status-planned {
   background-color: var(--status-planned-bg);
   color: var(--status-planned-ink);
@@ -593,6 +806,34 @@ pre code {
 
 .callout-vpqc {
   border-left-color: var(--accent-vpqc);
+}
+
+.callout-lcv {
+  border-left-color: var(--accent-lcv);
+}
+
+.callout-vdl {
+  border-left-color: var(--accent-vdl);
+}
+
+.callout-vsciml {
+  border-left-color: var(--accent-vsciml);
+}
+
+.callout-studio {
+  border-left-color: var(--accent-studio);
+}
+
+.callout-mcp {
+  border-left-color: var(--accent-mcp);
+}
+
+.callout-vsim {
+  border-left-color: var(--accent-vsim);
+}
+
+.callout-gate {
+  border-left-color: var(--status-gate-ink);
 }
 
 .sr-only {

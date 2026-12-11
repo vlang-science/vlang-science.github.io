@@ -1,0 +1,125 @@
+---
+import { ECOSYSTEM_BENCHMARKS } from '../data/ecosystem';
+
+const categories = [
+  { id: 'all', label: 'All Verified Workloads' },
+  { id: 'numerics', label: 'Numerics & Tensors (VSL / VTL)' },
+  { id: 'quantum-crypto', label: 'Quantum & PQC (VQL / VPQC)' },
+  { id: 'ai-data', label: 'AI & Data (LangChainV / VDL)' },
+  { id: 'sciml-sim', label: 'SciML, Studio & Robotics' },
+] as const;
+---
+
+<div class="bench-dashboard" data-bench-dashboard>
+  <div class="bench-controls" role="tablist" aria-label="Filter verified benchmarks by ecosystem domain">
+    {
+      categories.map((cat, idx) => (
+        <button
+          type="button"
+          role="tab"
+          class:list={['bench-filter-btn', { active: idx === 0 }]}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-bench-filter={cat.id}
+        >
+          {cat.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Workload</th>
+          <th>Measured (-prod)</th>
+          <th>Baseline / Throughput</th>
+          <th>Methodology Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          ECOSYSTEM_BENCHMARKS.map((row) => (
+            <tr data-bench-row={row.category}>
+              <td>
+                <a class="bench-prod-link mono" href={row.productHref}>{row.product}</a>
+              </td>
+              <td><strong>{row.workload}</strong></td>
+              <td><strong class="mono">{row.measured}</strong></td>
+              <td>{row.comparator}</td>
+              <td>{row.notes}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-bench-dashboard]').forEach((root) => {
+    if (root.dataset.benchBound === '1') return;
+    root.dataset.benchBound = '1';
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-bench-filter]');
+    const rows = root.querySelectorAll<HTMLTableRowElement>('[data-bench-row]');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.benchFilter || 'all';
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        rows.forEach((row) => {
+          const show = filter === 'all' || row.dataset.benchRow === filter;
+          row.hidden = !show;
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .bench-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .bench-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .bench-filter-btn {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.42rem 0.78rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-surface);
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .bench-filter-btn:hover {
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+  }
+
+  .bench-filter-btn.active {
+    background-color: var(--accent-v-soft);
+    border-color: var(--accent-v);
+    color: var(--accent-v);
+  }
+
+  .bench-prod-link {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+</style>

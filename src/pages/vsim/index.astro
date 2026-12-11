@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { ALL_PRODUCTS } from '../../data/ecosystem';
+import { VSIM_DATA } from '../../data/new-products';
+
+const prod = ALL_PRODUCTS.find((p) => p.id === 'vsim')!;
+---
+
+<BaseLayout title="VSim — Physics, Robotics, Control & RL Simulator in V" description={prod.tagline}>
+  <section class="section prod-hero">
+    <div class="container">
+      <div class="card hero-card-vsim">
+        <div class="hero-id-row">
+          <img src={prod.logo} width="84" height="84" alt={prod.logoAlt} />
+          <div>
+            <div class="hero-badges">
+              <span class="eyebrow eyebrow-vsim">Initiative #9 · ADR-008 · Physics, Control &amp; RL</span>
+              <span class="badge badge-vsim">{prod.maturityLabel}</span>
+              <span class="badge badge-v">Simulation-Only Default</span>
+            </div>
+            <h1>{prod.fullName} (VSim)</h1>
+          </div>
+        </div>
+        <p class="hero-lede">{prod.summary}</p>
+        <div class="hero-actions">
+          <a class="btn btn-vsim" href="/vsim/api/">API Reference</a>
+          <a class="btn" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #8)</a>
+          <a class="btn" href={`${prod.repoUrl}/tree/main/examples`} target="_blank" rel="noopener noreferrer">4 Runnable Examples</a>
+          <a class="btn" href="#safety">Safety Interlock</a>
+          <a class="btn" href="#benchmarks">1.38M steps/s Benchmark</a>
+        </div>
+        <div class="hero-meta mono">
+          <span><strong>Manifest:</strong> {prod.dependencies}</span>
+          <span><strong>Default Mode:</strong> DeploymentMode.simulation_only</span>
+          <span><strong>Engines:</strong> vsl.la · vsl.ode · vtl.Tensor[f64]</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety" class="section-tight" aria-labelledby="vsim-safety-heading">
+    <div class="container">
+      <div class="callout callout-vsim safety-callout">
+        <h2 id="vsim-safety-heading">Mandatory Simulation-Only Default &amp; <code>SafetyInterlock</code> (<code>ADR-008</code>)</h2>
+        <p>
+          <strong>VSim never auto-deploys unverified controllers to real robot hardware.</strong>
+          Without explicit compile flag <code>-d vsim_allow_hardware_actuation</code>, <code>SafetyInterlock</code> unconditionally rejects every <code>HardwareSink</code> actuation call—even if a certificate is supplied. Enabling physical mode requires <strong>both</strong> the opt-in build flag <strong>and</strong> a verified SHA-256 <code>ValidationCertificate</code> produced by simulation envelope tests (<code>verify_cartpole_envelope</code>), while checking finite, position, velocity, and torque bounds at every step.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="vsim-quick-heading">
+    <div class="container">
+      <div class="grid-2 quick-grid">
+        <div class="card install-card">
+          <span class="eyebrow eyebrow-vsim">Quick Start (v0.1.0 Vertical Slice)</span>
+          <h2 id="vsim-quick-heading">Rigid-Body RK4, LQR/MPC &amp; Vectorized RL</h2>
+          <p>
+            Reuses <code>vsl.la</code> for discrete-time Riccati (DARE) LQR solves, <code>vsl.ode.solve_rk45</code> for adaptive physics checks, and <code>vtl.Tensor[f64]</code> for vectorized <code>BatchEnv</code> RL rollouts.
+          </p>
+          <CodeBlock
+            title="Install VSim with VSL & VTL"
+            lang="sh"
+            code={`v install --git https://github.com/vlang-science/vsl\nv install --git https://github.com/vlang-science/vtl\n${prod.installCmd}`}
+          />
+        </div>
+        <CodeBlock title="vsim_cartpole_lqr.v" lang="v" code={VSIM_DATA.snippet} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="vsim-packages-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsim">Module Catalog</span>
+        <h2 id="vsim-packages-heading">Physics, Optimal Control, Gymnasium RL &amp; Safety</h2>
+      </div>
+
+      <div class="grid-2">
+        {
+          VSIM_DATA.packages.map((pkg) => (
+            <article class="card pkg-card">
+              <div class="pkg-head">
+                <code class="pkg-name">{pkg.name}</code>
+                <span class="status-pill status-beta">{pkg.status}</span>
+              </div>
+              <h3>{pkg.target}</h3>
+              <p>{pkg.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="section-tight" aria-labelledby="vsim-bench-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsim">2026-12-11 Pinned -prod Benchmarks</span>
+        <h2 id="vsim-bench-heading">CartPole RK4 &amp; Vectorized BatchEnv vs NumPy 2.5.5</h2>
+        <p>
+          Measured on AMD Ryzen 9 5900X (<code>taskset -c 0</code>, <code>V 0.5.3</code>, <code>-prod -no-prod-options -cc gcc -O3 -fno-lto</code>) against <code>Python 3.14.10 / NumPy 2.5.5</code>.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Workload</th>
+              <th>VSim v0.1.0 (-prod)</th>
+              <th>NumPy 2.5.5 Comparison</th>
+              <th>Honest Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              VSIM_DATA.benchmarks.map((row) => (
+                <tr>
+                  <td><strong>{row.workload}</strong></td>
+                  <td><strong class="mono">{row.measured}</strong></td>
+                  <td>{row.comparator}</td>
+                  <td>{row.notes}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prod-hero { padding-top: 2.25rem; padding-bottom: 1.75rem; }
+  .hero-card-vsim { display: flex; flex-direction: column; gap: 1.1rem; border-top: 3px solid var(--accent-vsim); padding: 2rem; }
+  .hero-id-row { display: flex; align-items: center; gap: 1.15rem; }
+  .hero-id-row img { width: 84px; height: 84px; flex-shrink: 0; display: block; }
+  .hero-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+  .hero-badges .eyebrow { margin-bottom: 0; }
+  .hero-id-row h1 { margin-bottom: 0; font-size: clamp(1.7rem, 3vw, 2.35rem); }
+  .hero-lede { max-width: 72ch; font-size: 1.02rem; margin-bottom: 0; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.8rem; color: var(--ink-muted); padding-top: 0.85rem; border-top: 1px solid var(--border-hairline); }
+  .hero-meta strong { color: var(--ink-primary); }
+  .safety-callout h2 { font-size: 1.15rem; margin-bottom: 0.45rem; }
+  .quick-grid { align-items: start; }
+  .install-card, .pkg-card { display: flex; flex-direction: column; gap: 0.7rem; }
+  .install-card h2, .pkg-card h3 { margin-bottom: 0; }
+  .install-card p, .pkg-card p { margin-bottom: 0; font-size: 0.91rem; }
+  .pkg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .pkg-name { font-weight: 600; color: var(--accent-vsim); }
+  @media (max-width: 600px) { .hero-id-row { flex-direction: column; align-items: flex-start; } }
+</style>

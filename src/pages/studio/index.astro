@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { ALL_PRODUCTS } from '../../data/ecosystem';
+import { STUDIO_DATA } from '../../data/new-products';
+
+const prod = ALL_PRODUCTS.find((p) => p.id === 'studio')!;
+---
+
+<BaseLayout title="Studio — Sandboxed Reactive Notebooks & WCAG 2.2 AA Viz" description={prod.tagline}>
+  <section class="section prod-hero">
+    <div class="container">
+      <div class="card hero-card-studio">
+        <div class="hero-id-row">
+          <img src={prod.logo} width="84" height="84" alt={prod.logoAlt} />
+          <div>
+            <div class="hero-badges">
+              <span class="eyebrow eyebrow-studio">Initiative #7 · ADR-008 · Sandboxed Reactive Notebooks</span>
+              <span class="badge badge-studio">{prod.maturityLabel}</span>
+              <span class="badge badge-v">No Public Native Exec</span>
+            </div>
+            <h1>{prod.fullName} (Studio)</h1>
+          </div>
+        </div>
+        <p class="hero-lede">{prod.summary}</p>
+        <div class="hero-actions">
+          <a class="btn btn-studio" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #8)</a>
+          <a class="btn" href={`${prod.repoUrl}/blob/main/docs/SANDBOX_SECURITY.md`} target="_blank" rel="noopener noreferrer">Sandbox Security Spec</a>
+          <a class="btn" href="#sandbox">Sandbox Guarantees</a>
+          <a class="btn" href="#benchmarks">Benchmarks</a>
+        </div>
+        <div class="hero-meta mono">
+          <span><strong>Manifest:</strong> {prod.dependencies}</span>
+          <span><strong>Bind Mode:</strong> 127.0.0.1 + Origin CSRF</span>
+          <span><strong>VPQC Boundary:</strong> Read-Only JSON Schema Only</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sandbox" class="section-tight" aria-labelledby="studio-sandbox-heading">
+    <div class="container">
+      <div class="callout callout-studio sandbox-callout">
+        <h2 id="studio-sandbox-heading">Hard Sandbox &amp; Public Portal Boundary (<code>ADR-008</code>)</h2>
+        <p>
+          <strong>Vlang Science Studio NEVER exposes unrestricted native V compilation or <code>os.execute</code> on a public website or default runtime.</strong>
+          <code>studio.core.SandboxPolicy</code> locks <code>allow_shell=false</code>, <code>allow_network=false</code>, <code>allow_arbitrary_codegen=false</code>, <code>max_cells=64</code>, <code>max_output_bytes=1_048_576</code>, and <code>timeout_ms=5000</code>. Untrusted <code>.vnb.json</code> cached outputs are stripped before loading, and <code>server.export_static_bundle</code> emits static precomputed HTML + SVG fragments with zero executable <code>&lt;script&gt;</code> tags.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="studio-quick-heading">
+    <div class="container">
+      <div class="grid-2 quick-grid">
+        <div class="card install-card">
+          <span class="eyebrow eyebrow-studio">Quick Start (v0.1.0 Vertical Slice)</span>
+          <h2 id="studio-quick-heading">Reactive DAG + Accessible Visualizers</h2>
+          <p>
+            Compose deterministic scientific, tensor, quantum/QEC, DataFrame, SciML, and VSim cells with Kahn topological sorting and automatic transitive dirty invalidation.
+          </p>
+          <CodeBlock
+            title="Install Studio"
+            lang="sh"
+            code={`${prod.installCmd}\n# Requires sibling vsl, vtl, vql, vdl, vsciml, vsim in ~/.vmodules/`}
+          />
+        </div>
+        <CodeBlock title="studio_sandboxed_dag.v" lang="v" code={STUDIO_DATA.snippet} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" aria-labelledby="studio-packages-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-studio">Packages &amp; WCAG 2.2 AA Visualization</span>
+        <h2 id="studio-packages-heading">Core DAG, Accessible SVGs &amp; Localhost Server</h2>
+        <p>
+          <code>studio.viz</code> emits semantic SVGs (<code>role="img"</code>, <code>&lt;title&gt;</code>, <code>&lt;desc&gt;</code>, light/dark CSS tokens, verified <code>&gt;= 4.5:1</code> text contrast) and never touches <code>vpqc</code> secret keys.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        {
+          STUDIO_DATA.packages.map((pkg) => (
+            <article class="card pkg-card">
+              <div class="pkg-head">
+                <code class="pkg-name">{pkg.name}</code>
+                <span class="status-pill status-beta">{pkg.status}</span>
+              </div>
+              <h3>{pkg.target}</h3>
+              <p>{pkg.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="section-tight" aria-labelledby="studio-bench-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-studio">2026-12-11 -prod Benchmarks (200 Iterations)</span>
+        <h2 id="studio-bench-heading">DAG Topological Sort, Invalidation, Schema Decode &amp; SVG Plots</h2>
+        <p>
+          Measured on AMD Ryzen 9 5900X (<code>taskset -c 0</code>, <code>V 0.5.3</code>, <code>-prod -cc gcc -fno-lto</code>).
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Workload</th>
+              <th>Measured (-prod)</th>
+              <th>Scope / Baseline</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              STUDIO_DATA.benchmarks.map((row) => (
+                <tr>
+                  <td><strong>{row.workload}</strong></td>
+                  <td><strong class="mono">{row.measured}</strong></td>
+                  <td>{row.comparator}</td>
+                  <td>{row.notes}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .prod-hero { padding-top: 2.25rem; padding-bottom: 1.75rem; }
+  .hero-card-studio { display: flex; flex-direction: column; gap: 1.1rem; border-top: 3px solid var(--accent-studio); padding: 2rem; }
+  .hero-id-row { display: flex; align-items: center; gap: 1.15rem; }
+  .hero-id-row img { width: 84px; height: 84px; flex-shrink: 0; display: block; }
+  .hero-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+  .hero-badges .eyebrow { margin-bottom: 0; }
+  .hero-id-row h1 { margin-bottom: 0; font-size: clamp(1.7rem, 3vw, 2.35rem); }
+  .hero-lede { max-width: 72ch; font-size: 1.02rem; margin-bottom: 0; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.8rem; color: var(--ink-muted); padding-top: 0.85rem; border-top: 1px solid var(--border-hairline); }
+  .hero-meta strong { color: var(--ink-primary); }
+  .sandbox-callout h2 { font-size: 1.15rem; margin-bottom: 0.45rem; }
+  .quick-grid { align-items: start; }
+  .install-card, .pkg-card { display: flex; flex-direction: column; gap: 0.7rem; }
+  .install-card h2, .pkg-card h3 { margin-bottom: 0; }
+  .install-card p, .pkg-card p { margin-bottom: 0; font-size: 0.91rem; }
+  .pkg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .pkg-name { font-weight: 600; color: var(--accent-studio); }
+  @media (max-width: 600px) { .hero-id-row { flex-direction: column; align-items: flex-start; } }
+</style>

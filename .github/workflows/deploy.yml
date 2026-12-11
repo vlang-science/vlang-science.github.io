@@ -21,26 +21,68 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout site repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: site
 
       - name: Checkout vsl (main)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vlang-science/vsl
           ref: main
           path: sources/vsl
 
       - name: Checkout vtl (main)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: vlang-science/vtl
           ref: main
           path: sources/vtl
 
+      - name: Checkout vql (main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang-science/vql
+          ref: main
+          path: sources/vql
+
+      - name: Checkout vpqc (main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang-science/vpqc
+          ref: main
+          path: sources/vpqc
+
+      - name: Checkout langchainv (main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang-science/langchainv
+          ref: main
+          path: sources/langchainv
+
+      - name: Checkout vdl (main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang-science/vdl
+          ref: main
+          path: sources/vdl
+
+      - name: Checkout vsciml (main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang-science/vsciml
+          ref: main
+          path: sources/vsciml
+
+      - name: Checkout vsim (main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: vlang-science/vsim
+          ref: main
+          path: sources/vsim
+
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
           cache: npm
@@ -67,6 +109,12 @@ jobs:
         env:
           VSL_DIR: ${{ github.workspace }}/sources/vsl
           VTL_DIR: ${{ github.workspace }}/sources/vtl
+          VQL_DIR: ${{ github.workspace }}/sources/vql
+          VPQC_DIR: ${{ github.workspace }}/sources/vpqc
+          LANGCHAINV_DIR: ${{ github.workspace }}/sources/langchainv
+          VDL_DIR: ${{ github.workspace }}/sources/vdl
+          VSCIML_DIR: ${{ github.workspace }}/sources/vsciml
+          VSIM_DIR: ${{ github.workspace }}/sources/vsim
           VDOC_DIRECT: '1'
         run: npm run build:api
 
@@ -75,12 +123,12 @@ jobs:
         run: npm run check:links
 
       - name: Setup GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
         with:
           enablement: true
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: site/dist
 
@@ -93,4 +141,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
