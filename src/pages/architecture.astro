@@ -13,12 +13,12 @@ import {
 
 <BaseLayout
   title="Ecosystem Architecture, Benchmarks & Security Audit — Vlang Science"
-  description="ADR-001 through ADR-009: 10-product dependency DAG, verified Ryzen 9 5900X -prod benchmark dashboard, VPQC v0.4.0 expert-review gate, Studio/MCP/VSim safety boundaries, and hardware-unverified GPU matrix."
+  description="ADR-001 through ADR-009: 11-product dependency DAG, verified Ryzen 9 5900X -prod benchmark dashboard, VPQC v0.4.0 expert-review gate, Studio/MCP/VSim safety boundaries, and hardware-unverified GPU matrix."
 >
   <section class="section arch-hero">
     <div class="container">
       <div class="card arch-hero-card">
-        <span class="eyebrow">ADR-001 – ADR-009 · 10 Products · 9 Strategic Initiatives</span>
+        <span class="eyebrow">ADR-001 – ADR-009 · 11 Projects · 9 GitHub Projects</span>
         <h1>Ecosystem Architecture, Benchmark &amp; Security Dashboards</h1>
         <p class="arch-lede">
           Every repository in <strong>Vlang Science</strong> follows explicit acyclic DAG boundaries, honest maturity labels, pinned single-core <code>-prod</code> benchmarks, and strict security/sandbox defaults. Unverified local GPU paths (CUDA, Vulkan, OpenCL) remain <code>hardware-unverified</code>, and <strong>VPQC</strong> <code>v1.0.0</code> remains blocked until external expert cryptographic review signs off.
@@ -26,7 +26,7 @@ import {
         <div class="arch-actions">
           <a class="btn btn-primary" href="#benchmarks">Benchmark Dashboard</a>
           <a class="btn" href="#security-audit">Security &amp; Audit Gate</a>
-          <a class="btn" href="#parity-matrix">10-Product Parity Matrix</a>
+          <a class="btn" href="#parity-matrix">11-Product Parity Matrix</a>
           <a class="btn" href="#compute-matrix">Compute Maturity</a>
           <a class="btn" href="#dag-boundaries">Dependency DAG</a>
         </div>
@@ -38,9 +38,9 @@ import {
     <div class="container">
       <div class="section-header">
         <span class="eyebrow">ADR-001 · Module Boundaries</span>
-        <h2 id="dag-heading">Acyclic 10-Product Dependency DAG &amp; Isolation</h2>
+        <h2 id="dag-heading">Acyclic 11-Product Dependency DAG &amp; Isolation</h2>
         <p>
-          Zero circular dependencies and zero duplicated compute engines. <code>vpqc</code> declares <code>dependencies: []</code> (<code>libcrypto_count=0</code>), while <code>vdl</code>, <code>vsciml</code>, <code>vsim</code>, <code>studio</code>, and <code>science_mcp</code> compose <code>vsl</code>, <code>vtl</code>, <code>vql</code>, and <code>langchainv</code> cleanly.
+          Zero circular dependencies and zero duplicated compute engines. <code>vpqc</code> declares <code>dependencies: []</code> (<code>libcrypto_count=0</code>), while <code>llama.v</code> (created &amp; maintained by <code>@james-yusuke</code>), <code>vdl</code>, <code>vsciml</code>, <code>vsim</code>, <code>studio</code>, and <code>science_mcp</code> compose <code>vsl</code>, <code>vtl</code>, <code>vql</code>, and <code>langchainv</code> cleanly.
         </p>
       </div>
 
@@ -149,7 +149,7 @@ import {
     <div class="container">
       <div class="section-header">
         <span class="eyebrow">Cross-Ecosystem Parity &amp; Honest Caveats</span>
-        <h2 id="parity-heading">10-Product Maturity &amp; Parity Matrix</h2>
+        <h2 id="parity-heading">11-Product Maturity &amp; Parity Matrix</h2>
       </div>
 
       <div class="table-wrap">

@@ -212,7 +212,7 @@ const vtl = PROJECTS.vtl;
 
       <div class="callout callout-vtl bench-note">
         <p>
-          <strong>Transparent BLAS Disclosure &amp; vtl#1057 / vtl#1060 Scope:</strong> Host <code>NumPy 2.5.5</code> links against Arch Linux reference <code>cblas 3.12.0</code> / <code>lapack 3.12.0</code> (not OpenBLAS/MKL), so VTL reports both absolute single-core hardware throughput (up to <code>135.32 GFLOP/s</code> <code>f32</code>) and direct native C comparison (<code>GCC 16 -O3 -march=native</code> on Tiled Causal SDPA). <code>vtl#1057</code> and <code>vtl#1060</code> also ship RoPE, SwiGLU, <code>KVCache</code>, and GGUF v2/v3 metadata + <code>Q4_0</code>/<code>Q8_0</code> inference primitives consumed alongside <a href="https://github.com/james-yusuke/llama.v" target="_blank" rel="noopener noreferrer"><code>llama.v</code></a>. Reproduce or inspect drivers in <a href={vtl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vtl/benchmarks</code></a>.
+          <strong>Transparent BLAS Disclosure &amp; vtl#1057 / vtl#1060 Scope:</strong> Host <code>NumPy 2.5.5</code> links against Arch Linux reference <code>cblas 3.12.0</code> / <code>lapack 3.12.0</code> (not OpenBLAS/MKL), so VTL reports both absolute single-core hardware throughput (up to <code>135.32 GFLOP/s</code> <code>f32</code>) and direct native C comparison (<code>GCC 16 -O3 -march=native</code> on Tiled Causal SDPA). <code>vtl#1057</code> and <code>vtl#1060</code> also ship RoPE, SwiGLU, <code>KVCache</code>, and GGUF v2/v3 metadata + <code>Q4_0</code>/<code>Q8_0</code> inference primitives consumed alongside <a href="/llama.v/"><code>llama.v</code></a>. Reproduce or inspect drivers in <a href={vtl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vtl/benchmarks</code></a>.
         </p>
       </div>
     </div>
@@ -221,10 +221,9 @@ const vtl = PROJECTS.vtl;
   <section id="showcase" class="section-tight" aria-labelledby="vtl-showcase-heading">
     <div class="container">
       <div class="callout callout-vtl">
-        <h3 id="vtl-showcase-heading">Built with VTL &amp; VSL: <a href="https://github.com/james-yusuke/llama.v" target="_blank" rel="noopener noreferrer"><code>llama.v</code></a></h3>
+        <h3 id="vtl-showcase-heading">Built with VTL &amp; VSL: <a href="/llama.v/"><code>vlang-science/llama.v</code></a></h3>
         <p>
-          <a href="https://github.com/james-yusuke/llama.v" target="_blank" rel="noopener noreferrer"><strong>james-yusuke/llama.v</strong></a>
-          is an MIT-licensed LLM inference CLI written in pure V that runs Llama, Qwen2, Qwen3, Qwen3-MoE, and Qwen3.5 GGUF models on both CPU (<code>vtl</code> + <code>vtl.la.matmul</code>) and Vulkan GPUs (<code>vtl.VulkanTensor</code>, <code>vtl.gemm_vulkan</code>, and custom quantized matvec shaders on <code>vsl.vulkan</code>) across Linux and Apple Silicon (MoltenVK).
+          <a href="/llama.v/"><strong>llama.v</strong></a> (MIT, created &amp; maintained by <a href="https://github.com/james-yusuke" target="_blank" rel="noopener noreferrer"><strong>@james-yusuke</strong></a>) is a native LLM &amp; multimodal GGUF inference engine written in V atop <code>vtl</code> (CPU tensors &amp; dense Vulkan projections) and <code>vsl.blas</code> / <code>vsl.vulkan</code>, supporting CPU, Vulkan (Linux &amp; Apple M4 MoltenVK), CUDA, Metal, and OpenCL.
         </p>
       </div>
     </div>

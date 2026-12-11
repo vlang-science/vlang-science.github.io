@@ -54,6 +54,7 @@ export type ProductId =
   | 'vql'
   | 'vpqc'
   | 'langchainv'
+  | 'llama.v'
   | 'vdl'
   | 'vsciml'
   | 'studio'
@@ -64,7 +65,7 @@ export type MaturityTier = 'beta' | 'alpha' | 'pre-audit-gate' | 'vertical-slice
 
 export interface EcosystemProduct {
   id: ProductId;
-  cssSlug: 'vsl' | 'vtl' | 'vql' | 'vpqc' | 'lcv' | 'vdl' | 'vsciml' | 'studio' | 'mcp' | 'vsim';
+  cssSlug: 'vsl' | 'vtl' | 'vql' | 'vpqc' | 'lcv' | 'llamav' | 'vdl' | 'vsciml' | 'studio' | 'mcp' | 'vsim';
   initiativeNumber: string;
   name: string;
   fullName: string;
@@ -174,7 +175,7 @@ export const ECOSYSTEM = {
   codeOfConductUrl: 'https://github.com/vlang-science/.github/blob/main/CODE_OF_CONDUCT.md',
   assetsUrl: 'https://github.com/vlang-science/.github/blob/main/ASSETS.md',
   description:
-    'Ten open-source V libraries across nine strategic initiatives: scientific computing (VSL), tensors & autograd (VTL), quantum & QEC (VQL), isolated PQC (VPQC), AI engineering (LangChainV), columnar data (VDL), SciML (VSciML), sandboxed notebooks (Studio), MCP tools (Science MCP), and robotics simulation (VSim).',
+    'Eleven open-source V projects across nine strategic initiatives: scientific computing (VSL), tensors & autograd (VTL), quantum & QEC (VQL), isolated PQC (VPQC), AI engineering (LangChainV), native LLM & multimodal GGUF inference (llama.v, created & maintained by @james-yusuke), columnar data (VDL), SciML (VSciML), sandboxed notebooks (Studio), MCP tools (Science MCP), and robotics simulation (VSim).',
   logo: '/assets/brand/vlang-science-logo.svg',
   logoAlt: 'Vlang Science official Veasel and orbital vector logo',
 } as const;
@@ -190,6 +191,7 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export const MORE_PRODUCT_LINKS: NavItem[] = [
+  { label: 'llama.v — Native GGUF Inference', href: '/llama.v/', matchPrefix: '/llama.v/' },
   { label: 'VDL — DataFrames & Arrow', href: '/vdl/', matchPrefix: '/vdl/' },
   { label: 'VSciML — PINNs & Neural ODEs', href: '/vsciml/', matchPrefix: '/vsciml/' },
   { label: 'Studio — Sandboxed Notebooks', href: '/studio/', matchPrefix: '/studio/' },
@@ -629,6 +631,36 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     ],
     safetyBadge: 'Simulation-Only Default Gate',
   },
+  {
+    id: 'llama.v',
+    cssSlug: 'llamav',
+    initiativeNumber: 'Project #9 · @james-yusuke',
+    name: 'llama.v',
+    fullName: 'llama.v Native GGUF Inference Engine',
+    domain: 'Native LLM & Multimodal GGUF Inference',
+    version: 'v0.1.0',
+    maturityTier: 'alpha',
+    maturityLabel: 'v0.1.0 · MIT · @james-yusuke',
+    tagline:
+      'Created & maintained by @james-yusuke: native V GGUF v2/v3 LLM & multimodal inference engine (Llama, Qwen2/3/3.5/VL/ASR, Gemma 1–4, Phi-3, BitNet, LFM2) across CPU, Vulkan, CUDA, Metal & OpenCL.',
+    summary:
+      'MIT-licensed native inference engine and CLI created and led by @james-yusuke (Yuu), built on VTL & VSL with 36 validated GGUF tensor layouts, GBNF/JSON Schema grammars, 6 speculative decoding modes, LoRA/aLoRA, control vectors, and shared-prefix KV cache.',
+    logo: '/assets/brand/llama-v-logo.svg',
+    logoAlt: 'llama.v crimson inference flame and geometric vector logo',
+    sitePath: '/llama.v/',
+    repoUrl: 'https://github.com/vlang-science/llama.v',
+    releasesUrl: 'https://github.com/vlang-science/llama.v/releases',
+    projectNumber: '#9',
+    projectUrl: 'https://github.com/orgs/vlang-science/projects/9',
+    dependencies: "['vtl@v0.2.0-beta.6'] (vsl.blas + vsl.vulkan)",
+    installCmd: 'git clone https://github.com/vlang-science/llama.v && cd llama.v && v install --locked',
+    highlights: [
+      'Created & led by @james-yusuke: 36 GGUF layouts, Llama/Qwen/Gemma 1–4/Phi-3/BitNet/LFM2 & multimodal',
+      '5 execution backends: CPU (vtl/vsl.blas), Vulkan (vsl.vulkan), CUDA (PTX), Metal (M4), OpenCL',
+      'GBNF & JSON Schema grammars, 6 speculative modes, LoRA/aLoRA, Control Vectors & shared KV cache',
+    ],
+    safetyBadge: 'Created by @james-yusuke',
+  },
 ];
 
 export const COMPUTE_MATURITY_MATRIX: ComputeBackendMaturity[] = [
@@ -703,9 +735,9 @@ export const ADR_SUMMARIES: AdrSummary[] = [
     id: 'ADR-001',
     title: 'Ecosystem DAG & Module Boundaries',
     status: 'Accepted',
-    scope: 'All 10 Repos',
+    scope: 'All 11 Repos',
     summary:
-      'Enforces an acyclic dependency DAG from V 0.5.3 stdlib with zero circular imports and zero duplicate compute engines; VPQC stays strictly isolated.',
+      'Enforces an acyclic dependency DAG from V 0.5.3 stdlib with zero circular imports and zero duplicate compute engines; VPQC stays strictly isolated while llama.v composes VTL & VSL.',
   },
   {
     id: 'ADR-002',
@@ -737,7 +769,7 @@ export const ADR_SUMMARIES: AdrSummary[] = [
     status: 'Accepted',
     scope: 'Org-Wide',
     summary:
-      'Establishes VSL/VTL as the minimum engineering/visual floor across all 10 repos: DangerJS issue linking, main-branch-governance, audit_public_docs, and transparent SVG/PNG logos.',
+      'Establishes VSL/VTL as the minimum engineering/visual floor across all 11 repos: DangerJS issue linking, main-branch-governance, audit_public_docs, and transparent SVG/PNG logos.',
   },
   {
     id: 'ADR-006',
@@ -792,7 +824,11 @@ v install --git https://github.com/vlang-science/vdl
 v install --git https://github.com/vlang-science/vsciml
 v install --git https://github.com/vlang-science/vsim
 v install --git https://github.com/vlang-science/studio
-v install --git https://github.com/vlang-science/science-mcp`,
+v install --git https://github.com/vlang-science/science-mcp
+
+# Native LLM & multimodal inference (created & maintained by @james-yusuke)
+git clone https://github.com/vlang-science/llama.v && cd llama.v
+v install --locked && v -prod -o llama-v .`,
     note: 'For science-mcp, V identifiers cannot contain hyphens: ensure `ln -sfn ~/.vmodules/science-mcp ~/.vmodules/science_mcp` so `import science_mcp.*` resolves cleanly.',
   },
   {
@@ -915,23 +951,31 @@ export const ROADMAP_PROJECTS: RoadmapProject[] = [
       'Hard-sandboxed Studio notebooks & WCAG 2.2 AA viz, bounded vlib/mcp Science MCP tools & skills, and simulation-first VSim physics, control & RL.',
     url: 'https://github.com/orgs/vlang-science/projects/8',
   },
+  {
+    number: '#9',
+    title: 'llama.v & Native AI Inference',
+    focus: 'GGUF v2/v3 LLMs, multimodal & 5 backends',
+    scope:
+      'Created & led by @james-yusuke: Llama, Qwen2/3/3.5/VL/ASR, Gemma 1–4, Phi-3, BitNet & LFM2 across CPU, Vulkan, CUDA, Metal & OpenCL with grammars, speculative decoding & LoRA.',
+    url: 'https://github.com/orgs/vlang-science/projects/9',
+  },
 ];
 
 export const COMMUNITY_SHOWCASE: CommunityProject[] = [
   {
     name: 'llama.v',
     author: 'james-yusuke',
-    repoUrl: 'https://github.com/james-yusuke/llama.v',
-    tagline: 'Independent MIT-licensed GGUF v3 LLM inference engine powered by VTL & VSL',
+    repoUrl: 'https://github.com/vlang-science/llama.v',
+    tagline: 'Native MIT-licensed GGUF v2/v3 LLM & multimodal inference engine created & maintained by @james-yusuke',
     description:
-      'External MIT project maintained by @james-yusuke (never rebranded or transferred). Runs Llama, Qwen2, Qwen3, Qwen3-MoE, and text-only Qwen3.5 (Gated DeltaNet) GGUF v3 models using VTL for CPU matmul and Vulkan tensors alongside custom VSL Vulkan compute pipelines on Linux and Apple Silicon (MoltenVK). Paired downstream with VTL GGUF Q4_0/Q8_0 inference primitives and LangChainV capability-gated adapters.',
-    uses: ['vtl', 'vtl.la', 'vtl.VulkanTensor', 'vsl.vulkan'],
+      'Created and led by @james-yusuke (Yuu) and integrated into Vlang Science (Project #9) atop VTL and VSL. Runs Llama, Qwen2/3/3.5/3-VL/3-ASR, Gemma 1–4 (including Gemma 4 E2B multimodal & 26B-A4B MoE), EmbeddingGemma 2, Phi-3 128K, BitNet b1.58, GPT-2, and LFM2 across CPU, Vulkan, NVIDIA CUDA, Apple Metal, and OpenCL with 36 validated GGUF tensor layouts.',
+    uses: ['vtl', 'vsl.blas', 'vsl.float.float32', 'vsl.vulkan'],
     highlights: [
-      'GGUF v3 models: F32, F16, Q4_0, Q4_1, Q8_0, Q4_K, Q5_K, Q6_K',
-      'CPU & Vulkan GPU execution (Linux Vulkan and macOS Apple M4 via MoltenVK)',
-      'Outputs verified against llama.cpp (stories260K/15M/42M, SmolLM2-135M, Qwen2.5/3/3.5)',
+      'Created & maintained by @james-yusuke (Yuu · Copyright (c) 2026 Yuu, MIT)',
+      '5 backends: CPU, Vulkan (MoltenVK & Linux), CUDA (embedded PTX), Metal (Apple M4), OpenCL',
+      'GBNF/JSON Schema grammars, 6 speculative modes, LoRA/aLoRA, Control Vectors & shared KV cache',
     ],
-    license: 'MIT (External)',
+    license: 'MIT (by @james-yusuke)',
   },
 ];
 
@@ -1244,5 +1288,14 @@ export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
     maturityLabel: 'v0.1.0 slice',
     verifiedScope: 'CartPole, DoublePendulum, 2-link arm, DifferentialDrive, PID/LQR/MPC, Gymnasium Env + BatchEnv, REINFORCE/Q-learning, SafetyInterlock',
     honestCaveat: 'Early vertical slice; simulation-only default; BatchEnv SIMD optimization still trailing NumPy',
+  },
+  {
+    product: 'llama.v (v0.1.0 · @james-yusuke)',
+    href: '/llama.v/',
+    peerTargets: 'llama.cpp v1.1.1 / Ollama / Candle',
+    maturity: 'alpha',
+    maturityLabel: 'v0.1.0 · MIT',
+    verifiedScope: '36 GGUF layouts, Llama/Qwen2-3.5/VL/ASR, Gemma 1–4, Phi-3, BitNet, LFM2, GBNF/JSON Schema, 6 speculative modes, LoRA/aLoRA, CPU/Vulkan/Metal/OpenCL/CUDA',
+    honestCaveat: 'CUDA built in Windows CI (NVIDIA HW check pending); Linux/Windows GPU OpenCL checks pending; parity tracked in docs/engine-parity.md',
   },
 ];

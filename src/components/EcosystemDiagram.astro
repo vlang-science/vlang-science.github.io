@@ -6,7 +6,7 @@ const byId = Object.fromEntries(ALL_PRODUCTS.map((p) => [p.id, p]));
 
 <div class="diagram-card card">
   <div class="diagram-header">
-    <span class="eyebrow">ADR-001 · Acyclic 10-Product Ecosystem DAG</span>
+    <span class="eyebrow">ADR-001 · Acyclic 11-Product Ecosystem DAG</span>
     <h3>Zero Circular Dependencies, Strict PQC &amp; Safety Isolation</h3>
     <p>
       Every library builds cleanly from <code>V 0.5.3</code> stdlib without duplicating compute engines. <strong>VPQC</strong> declares <code>dependencies: []</code> and never imports numerical/AI/quantum stacks; <strong>Studio</strong>, <strong>Science MCP</strong>, and <strong>VSim</strong> enforce sandboxed/bounded/simulation-only defaults.
@@ -53,7 +53,7 @@ const byId = Object.fromEntries(ALL_PRODUCTS.map((p) => [p.id, p]));
   </div>
 
   <div class="dag-tier">
-    <span class="tier-label mono">Layer 2 · Tensors, DataFrames &amp; External Inference (Depends on VSL / VTL)</span>
+    <span class="tier-label mono">Layer 2 · Tensors, DataFrames &amp; Native Inference (Depends on VSL / VTL)</span>
     <div class="tier-grid-3">
       <a href={byId.vtl.sitePath} class="node-card node-vtl">
         <img src={byId.vtl.logo} width="26" height="26" alt={byId.vtl.logoAlt} />
@@ -69,11 +69,11 @@ const byId = Object.fromEntries(ALL_PRODUCTS.map((p) => [p.id, p]));
           <span>deps: [vsl] · Arrow · Parquet · Lazy</span>
         </div>
       </a>
-      <a href="https://github.com/james-yusuke/llama.v" target="_blank" rel="noopener noreferrer" class="node-card node-ext">
-        <span class="ext-pill mono">MIT</span>
+      <a href={byId['llama.v'].sitePath} class="node-card node-llamav">
+        <img src={byId['llama.v'].logo} width="26" height="26" alt={byId['llama.v'].logoAlt} />
         <div>
-          <strong>llama.v <small>external</small></strong>
-          <span>deps: [vtl] · GGUF CPU &amp; Vulkan</span>
+          <strong>llama.v <small>{byId['llama.v'].version} · @james-yusuke</small></strong>
+          <span>deps: [vtl] · CPU &amp; 4 GPU Backends</span>
         </div>
       </a>
     </div>
@@ -267,6 +267,7 @@ const byId = Object.fromEntries(ALL_PRODUCTS.map((p) => [p.id, p]));
   .node-studio { border-left-color: var(--accent-studio); }
   .node-mcp { border-left-color: var(--accent-mcp); }
   .node-vsim { border-left-color: var(--accent-vsim); }
+  .node-llamav { border-left-color: var(--accent-llamav); }
   .node-ext { border-left-color: var(--ink-muted); }
 
   .backends-section {
