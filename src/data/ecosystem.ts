@@ -232,7 +232,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     installCmd: 'v install vsl',
     installGitCmd: 'v install --git https://github.com/vlang-science/vsl',
     highlights: [
-      'BLIS AVX2+FMA dgemm (68.30 GFLOP/s), blocked dgesv & zero-alloc SparseLU/CG/GMRES',
+      'BLIS AVX2+FMA dgemm (67.26 GFLOP/s), blocked dgesv & zero-alloc SparseLU/CG/GMRES',
       'Dormand-Prince RK45, L-BFGS, STFT/ISTFT spectrograms, exact decimal & GBDT/ExtraTrees',
       'vsl.compute environment probe & explicit opt-in CBLAS, LAPACKE, CUDA, Vulkan & VCL',
     ],
@@ -348,7 +348,7 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     dependencies: 'dependencies: []',
     installCmd: 'v install --git https://github.com/vlang-science/vsl',
     highlights: [
-      'BLIS AVX2+FMA dgemm (68.30 GFLOP/s single-core) & blocked dgesv (4.941 ms)',
+      'BLIS AVX2+FMA dgemm (67.26 GFLOP/s single-core) & blocked dgesv (4.850 ms)',
       'STFT/ISTFT spectrograms, Dormand-Prince RK45, L-BFGS & exact decimal',
       'Explicit compute probe; GPU backends marked hardware-unverified locally',
     ],

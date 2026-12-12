@@ -216,7 +216,7 @@ const vsl = PROJECTS.vsl;
 
       <div class="callout callout-vsl bench-note">
         <p>
-          <strong>Transparent BLAS Disclosure &amp; Suite:</strong> Host <code>NumPy 2.5.5</code> links against Arch Linux reference <code>cblas 3.12.0</code> / <code>lapack 3.12.0</code> (not OpenBLAS/MKL), so this table reports both absolute hardware throughput (<code>GFLOP/s</code>, <code>ns/elem</code>) and apples-to-apples native <code>GSL 2.9</code> C comparisons. Note that <code>vsl#846</code> also ships zero-alloc SparseLU/CG/GMRES and <code>L-BFGS</code>. See <a href={vsl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vsl/benchmarks</code></a> and <a href="https://github.com/vlang-science/vsl/blob/main/benchmarks/README.md" target="_blank" rel="noopener noreferrer"><code>benchmarks/README.md</code></a>.
+          <strong>Transparent BLAS Disclosure &amp; Suite:</strong> Host <code>NumPy 2.5.5</code> links against Arch Linux reference <code>cblas 3.12.0</code> / <code>lapack 3.12.0</code> (not OpenBLAS/MKL), so this table reports both absolute hardware throughput (<code>GFLOP/s</code>, <code>ns/elem</code>) and apples-to-apples native <code>GSL 2.9</code> C comparisons. The cross-language suite was re-measured against the official OpenBLAS wheel in vsl#865; where tuned LAPACK wins (DGESV), the table now says so. Note that <code>vsl#846</code> also ships zero-alloc SparseLU/CG/GMRES and <code>L-BFGS</code>. See <a href={vsl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vsl/benchmarks</code></a> and <a href="https://github.com/vlang-science/vsl/blob/main/benchmarks/README.md" target="_blank" rel="noopener noreferrer"><code>benchmarks/README.md</code></a>.
         </p>
       </div>
     </div>
