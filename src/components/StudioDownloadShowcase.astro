@@ -1,0 +1,457 @@
+---
+import { STUDIO_DATA } from '../data/new-products';
+
+interface Props {
+  variant?: 'full' | 'compact';
+}
+
+const { variant = 'full' } = Astro.props;
+const isCompact = variant === 'compact';
+---
+
+<div class:list={['cozy-studio-shell', { 'cozy-compact': isCompact }]}>
+  <div class="cozy-titlebar">
+    <div class="cozy-dots" aria-hidden="true">
+      <span class="dot dot-fox"></span>
+      <span class="dot dot-honey"></span>
+      <span class="dot dot-v"></span>
+    </div>
+    <span class="cozy-win-title mono">io.vlangscience.studio · vulpi://app</span>
+    <a
+      class="vulpi-chip"
+      href={STUDIO_DATA.vulpiSiteUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <img src="/assets/brand/vulpi-icon.svg" width="18" height="18" alt="Vulpi icon" />
+      <span>Built with Vulpi</span>
+    </a>
+  </div>
+
+  <div class="cozy-body">
+    <div class="cozy-intro-grid">
+      <div class="cozy-intro-copy">
+        <span class="eyebrow eyebrow-studio">
+          {isCompact ? 'Cozy Native Desktop · Studio × Vulpi' : 'One-Click Native Installers · Studio × Vulpi'}
+        </span>
+        <h2>
+          {isCompact
+            ? 'Download Vlang Science Studio — Native, Tiny & Cozy'
+            : 'Download Vlang Science Studio'}
+        </h2>
+        <p class="cozy-lede">
+          Run reactive scientific, tensor, quantum, SciML, and robotics notebooks in a calm, native desktop window—compiled in pure V with <strong>Vulpi</strong>, zero Electron bloat, and a strict <code>SandboxPolicy</code>.
+        </p>
+      </div>
+
+      {
+        isCompact && (
+          <a
+            class="cozy-mascot-badge"
+            href={STUDIO_DATA.vulpiSiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Powered by Vulpi — visit vulpi-apps.github.io"
+          >
+            <img
+              src="/assets/brand/vulpi-mascot.svg"
+              width="84"
+              height="84"
+              alt="Veasel wearing a cozy orange fox hoodie costume (Vulpi mascot)"
+            />
+            <div>
+              <span class="mono cozy-mascot-kicker">Powered by Vulpi</span>
+              <strong>Veasel in a cozy fox hoodie</strong>
+              <span>OS-native webviews · Tiny multi-MB footprint · Pure V</span>
+            </div>
+          </a>
+        )
+      }
+    </div>
+
+    <div class="grid-3 os-grid">
+      {
+        STUDIO_DATA.downloads.map((item) => (
+          <article class="os-card">
+            <div class="os-card-head">
+              <div class="os-icon" aria-hidden="true">
+                {item.id === 'linux' && (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="14" rx="2.5" />
+                    <path d="M7 20h10" />
+                    <path d="m8 10 2.5 2L8 14" />
+                    <path d="M12.5 14h3.5" />
+                  </svg>
+                )}
+                {item.id === 'macos' && (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3.5" y="4" width="17" height="16" rx="4" />
+                    <path d="M9.5 9.5v2" />
+                    <path d="M14.5 9.5v2" />
+                    <path d="M9 15c1.6 1.4 4.4 1.4 6 0" />
+                  </svg>
+                )}
+                {item.id === 'windows' && (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3.5" y="4" width="7.5" height="7" rx="1.2" />
+                    <rect x="13" y="4" width="7.5" height="7" rx="1.2" />
+                    <rect x="3.5" y="13" width="7.5" height="7" rx="1.2" />
+                    <rect x="13" y="13" width="7.5" height="7" rx="1.2" />
+                  </svg>
+                )}
+              </div>
+              <div>
+                <h3>{item.os}</h3>
+                <span class="mono os-arch">{item.badgeText}</span>
+              </div>
+            </div>
+
+            <div class="os-formats">
+              {item.formats.map((fmt) => <code class="fmt-pill">{fmt}</code>)}
+            </div>
+
+            <p class="os-note">{item.runtimeNote}</p>
+
+            <a
+              class="btn btn-studio os-btn"
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="m7 11 5 5 5-5" />
+                <path d="M5 20h14" />
+              </svg>
+              <span>{item.buttonLabel}</span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="release-strip">
+      <div class="release-links mono">
+        <a href={STUDIO_DATA.latestReleaseUrl} target="_blank" rel="noopener noreferrer">
+          Latest Release (<code>releases/latest</code>) ↗
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href={STUDIO_DATA.v020ReleaseUrl} target="_blank" rel="noopener noreferrer">
+          <code>v0.2.0</code> Desktop Release ↗
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href={STUDIO_DATA.allReleasesUrl} target="_blank" rel="noopener noreferrer">
+          All Releases &amp; Checksums ↗
+        </a>
+      </div>
+      {
+        isCompact && (
+          <div class="release-portal-links">
+            <a class="btn" href="/studio/">Studio Portal &amp; Benchmarks →</a>
+            <a class="btn" href={STUDIO_DATA.vulpiRepoUrl} target="_blank" rel="noopener noreferrer">
+              vulpi-apps/vulpi ↗
+            </a>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .cozy-studio-shell {
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(194, 65, 12, 0.24);
+    background:
+      radial-gradient(circle at 92% 12%, rgba(255, 138, 61, 0.12), transparent 44%),
+      radial-gradient(circle at 8% 88%, rgba(251, 191, 36, 0.1), transparent 40%),
+      var(--bg-surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  :global(html[data-theme='dark']) .cozy-studio-shell {
+    border-color: rgba(251, 146, 60, 0.3);
+    background:
+      radial-gradient(circle at 92% 12%, rgba(251, 146, 60, 0.14), transparent 46%),
+      radial-gradient(circle at 8% 88%, rgba(245, 158, 11, 0.08), transparent 42%),
+      var(--bg-surface);
+  }
+
+  .cozy-titlebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.72rem 1.25rem;
+    background: linear-gradient(90deg, rgba(255, 138, 61, 0.11), rgba(251, 191, 36, 0.08), rgba(74, 121, 184, 0.08));
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  :global(html[data-theme='dark']) .cozy-titlebar {
+    background: linear-gradient(90deg, rgba(251, 146, 60, 0.14), rgba(245, 158, 11, 0.09), rgba(109, 163, 230, 0.1));
+  }
+
+  .cozy-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    display: inline-block;
+  }
+
+  .dot-fox { background-color: #f97316; }
+  .dot-honey { background-color: #f59e0b; }
+  .dot-v { background-color: #4a79b8; }
+
+  .cozy-win-title {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+
+  .vulpi-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.24rem 0.68rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(194, 65, 12, 0.28);
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .vulpi-chip:hover {
+    text-decoration: none;
+    border-color: var(--accent-studio);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(194, 65, 12, 0.14);
+  }
+
+  .vulpi-chip img {
+    width: 18px;
+    height: 18px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .cozy-body {
+    padding: 1.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .cozy-intro-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .cozy-intro-copy {
+    flex: 1 1 360px;
+    min-width: 0;
+  }
+
+  .cozy-intro-copy h2 {
+    margin-bottom: 0.45rem;
+  }
+
+  .cozy-lede {
+    max-width: 64ch;
+    margin-bottom: 0;
+    font-size: 0.98rem;
+  }
+
+  .cozy-mascot-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(194, 65, 12, 0.24);
+    background: var(--accent-studio-soft);
+    text-decoration: none;
+    color: var(--ink-secondary);
+    max-width: 390px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .cozy-mascot-badge:hover {
+    text-decoration: none;
+    border-color: var(--accent-studio);
+    transform: translateY(-2px);
+  }
+
+  .cozy-mascot-badge img {
+    width: 78px;
+    height: 78px;
+    flex-shrink: 0;
+    display: block;
+    transition: transform 0.25s ease;
+  }
+
+  .cozy-mascot-badge:hover img {
+    transform: rotate(-3deg) scale(1.04);
+  }
+
+  .cozy-mascot-kicker {
+    display: block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-studio);
+    font-weight: 600;
+  }
+
+  .cozy-mascot-badge strong {
+    display: block;
+    color: var(--ink-primary);
+    font-size: 0.95rem;
+    margin: 0.1rem 0 0.15rem;
+  }
+
+  .cozy-mascot-badge span:last-child {
+    display: block;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .os-grid {
+    gap: 1rem;
+  }
+
+  .os-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 1.2rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-surface);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .os-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(194, 65, 12, 0.45);
+    box-shadow: 0 10px 24px rgba(194, 65, 12, 0.08);
+  }
+
+  :global(html[data-theme='dark']) .os-card:hover {
+    border-color: rgba(251, 146, 60, 0.55);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .os-card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .os-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-studio-soft);
+    color: var(--accent-studio);
+    flex-shrink: 0;
+  }
+
+  .os-card-head h3 {
+    margin: 0;
+    font-size: 1.12rem;
+  }
+
+  .os-arch {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .os-formats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .fmt-pill {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.16rem 0.52rem;
+    border-radius: 9999px;
+    background: var(--accent-studio-soft);
+    border-color: rgba(194, 65, 12, 0.25);
+    color: var(--accent-studio);
+  }
+
+  .os-note {
+    margin: 0;
+    font-size: 0.87rem;
+    line-height: 1.5;
+  }
+
+  .os-btn {
+    margin-top: auto;
+    width: 100%;
+    border-radius: 8px;
+  }
+
+  .release-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .release-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.7rem;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .release-links a {
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+
+  .release-links a:hover {
+    color: var(--accent-studio);
+  }
+
+  .release-portal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 600px) {
+    .cozy-body {
+      padding: 1.15rem;
+    }
+
+    .cozy-mascot-badge {
+      max-width: 100%;
+    }
+  }
+</style>

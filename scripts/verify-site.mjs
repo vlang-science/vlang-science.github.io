@@ -36,6 +36,9 @@ const REQUIRED_BRAND_ASSETS = [
   'assets/brand/llama-v-logo.png',
   'assets/brand/schrodingers-veasel.svg',
   'assets/brand/schrodingers-veasel.png',
+  'assets/brand/vulpi-logo.svg',
+  'assets/brand/vulpi-icon.svg',
+  'assets/brand/vulpi-mascot.svg',
 ];
 
 const REQUIRED_ROUTES = [
