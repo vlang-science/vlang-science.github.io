@@ -21,12 +21,10 @@ export interface LlamaVCapabilityCard {
 }
 
 export const LLAMAV_META = {
-  creatorHandle: '@james-yusuke',
   creatorName: 'Yuu',
   creatorUrl: 'https://github.com/james-yusuke',
   copyright: 'Copyright (c) 2026 Yuu',
   license: 'MIT License',
-  maintainerTeam: '@vlang-science/inference-maintainers',
   repoUrl: 'https://github.com/vlang-science/llama.v',
   projectUrl: 'https://github.com/orgs/vlang-science/projects/9',
   readmeJaUrl: 'https://github.com/vlang-science/llama.v/blob/main/README-ja.md',
