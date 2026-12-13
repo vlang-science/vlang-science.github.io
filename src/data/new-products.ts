@@ -292,7 +292,78 @@ fn main() {
 }`,
 };
 
+export interface StudioPlatformDownload {
+  id: 'linux' | 'macos' | 'windows';
+  os: string;
+  formats: string[];
+  runtimeNote: string;
+  buttonLabel: string;
+  href: string;
+  badgeText: string;
+}
+
+export interface StudioVulpiPillar {
+  title: string;
+  detail: string;
+}
+
 export const STUDIO_DATA = {
+  latestReleaseUrl: 'https://github.com/vlang-science/studio/releases/latest',
+  v020ReleaseUrl: 'https://github.com/vlang-science/studio/releases/tag/v0.2.0',
+  allReleasesUrl: 'https://github.com/vlang-science/studio/releases',
+  vulpiSiteUrl: 'https://vulpi-apps.github.io/',
+  vulpiRepoUrl: 'https://github.com/vulpi-apps/vulpi',
+  downloads: [
+    {
+      id: 'linux',
+      os: 'Linux',
+      formats: ['.AppImage', '.deb'],
+      runtimeNote: 'Uses system WebKitGTK — zero bundled browser engine.',
+      buttonLabel: 'Download for Linux',
+      href: 'https://github.com/vlang-science/studio/releases/latest',
+      badgeText: 'x86_64 · Native GTK',
+    },
+    {
+      id: 'macos',
+      os: 'macOS',
+      formats: ['.dmg'],
+      runtimeNote: 'Uses native macOS WKWebView with crisp Retina rendering.',
+      buttonLabel: 'Download for macOS',
+      href: 'https://github.com/vlang-science/studio/releases/latest',
+      badgeText: 'Universal · WKWebView',
+    },
+    {
+      id: 'windows',
+      os: 'Windows',
+      formats: ['.exe', '.zip'],
+      runtimeNote: 'Uses built-in Edge WebView2 for instant cold starts.',
+      buttonLabel: 'Download for Windows',
+      href: 'https://github.com/vlang-science/studio/releases/latest',
+      badgeText: 'x64 · WebView2',
+    },
+  ] as StudioPlatformDownload[],
+  vulpiPillars: [
+    {
+      title: 'Native OS Webviews',
+      detail: 'Renders directly inside WebKitGTK (Linux), WKWebView (macOS), and WebView2 (Windows) so Studio feels calm, crisp, and native everywhere.',
+    },
+    {
+      title: 'Tiny Multi-MB Footprint',
+      detail: 'Ships as a compact compiled V binary with embedded frontend assets via $embed_file—lightweight to download and gentle on memory.',
+    },
+    {
+      title: 'Zero Electron Overhead',
+      detail: 'No bundled Chromium or Node.js runtime competing for RAM while you run VSL, VTL, VQL, or VSciML workloads.',
+    },
+    {
+      title: 'Deny-by-Default Capabilities',
+      detail: 'Locks Studio to vulpi://app with strict connect-src \'none\' CSP and explicit PermissionSet allowlists (fs.*, http.*, shell.* denied).',
+    },
+    {
+      title: 'Pure V Backend & Typed IPC',
+      detail: 'Zero-port vulpi.ipc.Router connects the Vite + TypeScript workbench directly to studio.core and studio.viz in pure V.',
+    },
+  ] as StudioVulpiPillar[],
   packages: [
     {
       name: 'studio.core',
@@ -314,6 +385,13 @@ export const STUDIO_DATA = {
       status: 'v0.1.0',
       summary:
         'Loopback-only HTTP server with Host + Origin CSRF checks, plus static .vnb.json & HTML-fragment bundle exporter with zero executable <script> tags for public web portals.',
+    },
+    {
+      name: 'studio.desktop',
+      target: 'Native Vulpi v0.14.0 Desktop Workbench',
+      status: 'Vulpi v0.14.0',
+      summary:
+        'StudioDesktopApp routing studio.* commands over zero-port vulpi.ipc.Router, embedded vulpi://app/ UI, deny-by-default PermissionSet, and persistent .vnb.json storage via vulpi.plugins.storage.',
     },
   ] as ProductPackageRow[],
   benchmarks: [

@@ -3,6 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import EcosystemDiagram from '../components/EcosystemDiagram.astro';
 import InstallTabs from '../components/InstallTabs.astro';
+import StudioDownloadShowcase from '../components/StudioDownloadShowcase.astro';
+import { STUDIO_DATA } from '../data/new-products';
 import {
   ALL_PRODUCTS,
   COMMUNITY_SHOWCASE,
@@ -181,8 +183,44 @@ y.backprop()!`;
                   </a>
                 )
               }
+              {
+                prod.id === 'studio' && (
+                  <a
+                    class="studio-vulpi-strip"
+                    href={STUDIO_DATA.vulpiSiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <img
+                      src="/assets/brand/vulpi-logo.svg"
+                      width="60"
+                      height="60"
+                      alt="Vulpi logo — Veasel in a cozy orange fox costume inside a native window frame"
+                    />
+                    <span>
+                      <strong>Powered by Vulpi</strong> — cozy native OS webviews, tiny multi-MB footprint, zero Electron overhead, and deny-by-default capabilities in pure V.
+                    </span>
+                  </a>
+                )
+              }
               <div class="pillar-links">
-                <a class:list={['btn', `btn-${prod.cssSlug}`]} href={prod.sitePath}>{prod.name} Docs</a>
+                {
+                  prod.id === 'studio' ? (
+                    <>
+                      <a
+                        class="btn btn-studio"
+                        href={STUDIO_DATA.latestReleaseUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Download Studio ↗
+                      </a>
+                      <a class="btn" href={prod.sitePath}>Downloads &amp; Docs</a>
+                    </>
+                  ) : (
+                    <a class:list={['btn', `btn-${prod.cssSlug}`]} href={prod.sitePath}>{prod.name} Docs</a>
+                  )
+                }
                 <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Project {prod.projectNumber}</a>
                 <a class="btn" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
               </div>
@@ -190,6 +228,12 @@ y.backprop()!`;
           ))
         }
       </div>
+    </div>
+  </section>
+
+  <section id="studio-download" class="section-tight" aria-label="Download Vlang Science Studio powered by Vulpi">
+    <div class="container">
+      <StudioDownloadShowcase variant="compact" />
     </div>
   </section>
 
@@ -480,6 +524,24 @@ y.backprop()!`;
   .vql-mascot-strip:hover { text-decoration: none; border-color: var(--accent-vql); }
   .vql-mascot-strip img { width: 60px; height: 60px; flex-shrink: 0; display: block; }
   .vql-mascot-strip strong { color: var(--ink-primary); }
+
+  .studio-vulpi-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(194, 65, 12, 0.24);
+    background: var(--accent-studio-soft);
+    color: var(--ink-secondary);
+    text-decoration: none;
+    font-size: 0.83rem;
+    line-height: 1.45;
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+  .studio-vulpi-strip:hover { text-decoration: none; border-color: var(--accent-studio); transform: translateY(-1px); }
+  .studio-vulpi-strip img { width: 60px; height: 60px; flex-shrink: 0; display: block; }
+  .studio-vulpi-strip strong { color: var(--ink-primary); }
 
   .stack-install-grid { align-items: stretch; }
   .maturity-footer { margin-top: 1.1rem; display: flex; flex-wrap: wrap; gap: 0.65rem; }
