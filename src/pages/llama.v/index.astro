@@ -27,15 +27,14 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'llama.v')!;
           <div>
             <div class="hero-badges">
               <span class="eyebrow eyebrow-llamav">Project #9 · Native LLM &amp; Multimodal Inference · Pure V</span>
-              <span class="badge badge-llamav">Created &amp; Maintained by @james-yusuke</span>
+              <span class="badge badge-llamav">{prod.maturityLabel}</span>
               <span class="badge badge-v">{LLAMAV_META.license}</span>
-              <span class="badge badge-v">{prod.version}</span>
             </div>
             <h1>llama.v — Native GGUF Inference Engine</h1>
           </div>
         </div>
         <p class="hero-lede">
-          Created and led by <a href={LLAMAV_META.creatorUrl} target="_blank" rel="noopener noreferrer"><strong>@james-yusuke</strong></a> ({LLAMAV_META.creatorName}), <code>llama.v</code> is a native V command-line tool and <code>engine</code> module for GGUF v2/v3 text, vision, audio, and embedding inference built atop <a href="/vtl/">VTL</a> and <a href="/vsl/">VSL</a> across CPU, Vulkan, NVIDIA CUDA, Apple Metal, and OpenCL.
+          <code>llama.v</code> is a native V command-line tool and <code>engine</code> module for GGUF v2/v3 text, vision, audio, and embedding inference built atop <a href="/vtl/">VTL</a> and <a href="/vsl/">VSL</a> across CPU, Vulkan, NVIDIA CUDA, Apple Metal, and OpenCL.
         </p>
         <div class="hero-actions">
           <a class="btn btn-llamav" href={LLAMAV_META.repoUrl} target="_blank" rel="noopener noreferrer">
@@ -54,7 +53,6 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'llama.v')!;
           <a class="btn" href="#backends">5 Backends</a>
         </div>
         <div class="hero-meta mono">
-          <span><strong>Creator &amp; Lead Maintainer:</strong> {LLAMAV_META.creatorHandle} ({LLAMAV_META.copyright})</span>
           <span><strong>License:</strong> {LLAMAV_META.license}</span>
           <span><strong>Manifest:</strong> {prod.dependencies}</span>
           <span><strong>Parity Target:</strong> {LLAMAV_META.parityBaseline}</span>
@@ -193,17 +191,16 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'llama.v')!;
       <div class="callout callout-llamav attr-callout">
         <div class="attr-header">
           <div>
-            <span class="eyebrow eyebrow-llamav">Attribution &amp; Maintainership</span>
-            <h2 id="llamav-attr-heading">Created &amp; Maintained by <code>@james-yusuke</code> ({LLAMAV_META.creatorName})</h2>
+            <span class="eyebrow eyebrow-llamav">Project Attribution &amp; License</span>
+            <h2 id="llamav-attr-heading">Vlang Science Inference Engine (<code>{LLAMAV_META.license}</code>)</h2>
           </div>
           <span class="badge badge-llamav">{LLAMAV_META.copyright} · {LLAMAV_META.license}</span>
         </div>
         <p>
-          <code>llama.v</code> was created and is led by <a href={LLAMAV_META.creatorUrl} target="_blank" rel="noopener noreferrer"><strong>@james-yusuke</strong></a> ({LLAMAV_META.creatorName}) under the <a href={LLAMAV_META.licenseUrl} target="_blank" rel="noopener noreferrer">{LLAMAV_META.license}</a> (<code>{LLAMAV_META.copyright}</code>), with ecosystem maintainership alongside <code>{LLAMAV_META.maintainerTeam}</code> under Vlang Science <a href={LLAMAV_META.projectUrl} target="_blank" rel="noopener noreferrer">Project #9</a>. Upstream LangChainV also integrates an opt-in <a href="/langchainv/"><code>langchainv.llms.llamav</code></a> adapter for local GGUF workflows.
+          Originally created by <a href={LLAMAV_META.creatorUrl} target="_blank" rel="noopener noreferrer">@james-yusuke</a> ({LLAMAV_META.creatorName}) under the <a href={LLAMAV_META.licenseUrl} target="_blank" rel="noopener noreferrer">{LLAMAV_META.license}</a> (<code>{LLAMAV_META.copyright}</code>), <code>llama.v</code> is maintained within Vlang Science under <a href={LLAMAV_META.projectUrl} target="_blank" rel="noopener noreferrer">Project #9</a>. Upstream LangChainV also integrates an opt-in <a href="/langchainv/"><code>langchainv.llms.llamav</code></a> adapter for local GGUF workflows.
         </p>
         <div class="attr-links">
           <a class="btn btn-llamav" href={LLAMAV_META.repoUrl} target="_blank" rel="noopener noreferrer">vlang-science/llama.v</a>
-          <a class="btn" href={LLAMAV_META.creatorUrl} target="_blank" rel="noopener noreferrer">@james-yusuke on GitHub</a>
           <a class="btn" href={LLAMAV_META.readmeJaUrl} target="_blank" rel="noopener noreferrer">日本語 (README-ja.md)</a>
           <a class="btn" href={LLAMAV_META.engineParityUrl} target="_blank" rel="noopener noreferrer">Engine Parity Ledger</a>
         </div>
