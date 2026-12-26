@@ -34,12 +34,12 @@ export interface VpqcAcknowledgementItem {
 export const VPQC_SUBPACKAGES: VpqcSubpackage[] = [
   {
     name: 'vpqc.subtle',
-    standard: 'Constant-Time, CT Barrett & dudect Welch t-test',
+    standard: 'crypto.subtle.secure_zero, CT Barrett, vlib/quick & dudect',
     buildMode: 'Pure V (default)',
     status: 'Pre-Audit Utility',
     defaultEnabled: true,
     summary:
-      'Wraps V stdlib crypto.subtle, volatile zeroize(mut buf []u8) via wipe.h barrier, constant-time Barrett reduction, and dudect Welch t-test timing-leakage checks.',
+      'Wraps V 0.5.3 crypto.subtle.secure_zero for secret buffer wiping, constant-time Barrett reduction, vlib/quick randomized property tests, and dudect Welch t-test timing-leakage checks.',
   },
   {
     name: 'vpqc.mlkem',
@@ -52,12 +52,12 @@ export const VPQC_SUBPACKAGES: VpqcSubpackage[] = [
   },
   {
     name: 'vpqc.mldsa',
-    standard: 'NIST FIPS 204 (ML-DSA-44 / 65 / 87)',
+    standard: 'NIST FIPS 204 (ML-DSA-44 / 65 / 87) + ACVP Cross-Verification',
     buildMode: 'Pure V (default)',
     status: 'Pre-Audit Standardized',
     defaultEnabled: true,
     summary:
-      'Validation wrapper over V stdlib x.crypto.mldsa enforcing key/signature lengths, context bounds (<= 255 bytes), and OpenSSL 4.1.1 KATs. Note: inner x.crypto.mldsa heap slices (s1/s2/t0) are logged as a Gate B v1.0.0 blocker.',
+      'Validation wrapper over V stdlib x.crypto.mldsa enforcing key/signature lengths, context bounds (<= 255 bytes), NIST ACVP cross-verification, and OpenSSL 4.1.1 KATs. Inner x.crypto.mldsa heap slices (s1/s2/t0) remain logged as a Gate B v1.0.0 blocker.',
   },
   {
     name: 'vpqc.slhdsa',
@@ -70,12 +70,12 @@ export const VPQC_SUBPACKAGES: VpqcSubpackage[] = [
   },
   {
     name: 'vpqc.hpke (default)',
-    standard: 'RFC 9180 Sec 4.1 DHKEM(X25519, HKDF-SHA256) (0x0020)',
+    standard: 'RFC 9180 Sec 4.1 DHKEM(X25519, HKDF-SHA256) via crypto.x25519 (0x0020)',
     buildMode: 'Pure V (default)',
     status: 'Pre-Audit Standardized',
     defaultEnabled: true,
     summary:
-      'Default CipherSuite.kem is standardized classical RFC 9180 DHKEM(X25519, HKDF-SHA256) Base-mode HPKE verified byte-for-byte against RFC 9180 Appendix A.1.1.',
+      'Default CipherSuite.kem is standardized classical RFC 9180 DHKEM(X25519, HKDF-SHA256) Base-mode HPKE backed by V 0.5.3 crypto.x25519 and verified byte-for-byte against RFC 9180 Appendix A.1.1.',
   },
   {
     name: 'vpqc.hpke (PQ suites)',

@@ -57,10 +57,10 @@ y.backprop()!`;
             <a class="btn" href="/architecture/">Architecture &amp; DAG</a>
           </div>
           <div class="hero-meta mono" aria-label="Ecosystem metadata">
-            <span>MIT Licensed · V 0.5.3</span>
+            <span>MIT Licensed · V 0.5.3 (d339825c96)</span>
             <span>VSL &amp; VTL {PROJECTS.vsl.version}</span>
             <span>VQL {STAGED_PROJECTS.vql.version} · VPQC {STAGED_PROJECTS.vpqc.version} (Pre-Audit)</span>
-            <span>LangChainV v0.2.0 · VDL / VSciML / Studio / MCP / VSim / llama.v v0.1.0</span>
+            <span>Studio v0.3.0 (Vulpi v0.25.0+) · Science MCP v0.2.0 · LangChainV v0.2.0</span>
           </div>
         </div>
       </div>
@@ -197,7 +197,7 @@ y.backprop()!`;
                       alt="Vulpi logo — Veasel in a cozy orange fox costume inside a native window frame"
                     />
                     <span>
-                      <strong>Powered by Vulpi</strong> — cozy native OS webviews, tiny multi-MB footprint, zero Electron overhead, and deny-by-default capabilities in pure V.
+                      <strong>Powered by Vulpi v0.25.0+</strong>: 6-tab WCAG 2.2 AA workbench, Visual Node-Flow Canvas (10 templates), 36 bounded kernels, native Witty terminal, SQLite run tracker, and in-process science-mcp v0.2.0.
                     </span>
                   </a>
                 )
@@ -255,7 +255,7 @@ y.backprop()!`;
         <span class="eyebrow">ADR-002 · Compute Acceleration Maturity</span>
         <h2 id="maturity-heading">Verified CPU Defaults &amp; Honest Accelerator Status</h2>
         <p>
-          Pure V and x86_64 AVX2+FMA are verified CPU defaults; CUDA, Vulkan, and OpenCL remain <code>experimental</code> and <code>hardware-unverified</code> locally, with explicit errors instead of silent CPU fallback.
+          Pure V, portable <code>vlib/simd</code> (x86-64 SSE/AVX + ARM64 NEON), and <code>sync.parallel_for</code> are verified CPU defaults on V <code>0.5.3</code> (<code>d339825c96</code>); CUDA, Vulkan, and OpenCL remain <code>experimental</code> and <code>hardware-unverified</code> locally, with explicit errors instead of silent CPU fallback.
         </p>
       </div>
 
