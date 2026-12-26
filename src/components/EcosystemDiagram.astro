@@ -14,8 +14,8 @@ const byId = Object.fromEntries(ALL_PRODUCTS.map((p) => [p.id, p]));
   </div>
 
   <div class="dag-root mono">
-    <span>V 0.5.3 Stdlib (vlib)</span>
-    <small>mcp · x.dataframe · compress.* · crypto.* · x.crypto.* · sync · math.*</small>
+    <span>V 0.5.3 (d339825c96) Stdlib (vlib)</span>
+    <small>simd · sync.parallel_for · mcp · x.verify · x.secret · x.lsh · x.httpreplay · x.sketches · intern · quick · crypto.x25519</small>
   </div>
 
   <div class="dag-tier">
@@ -100,14 +100,14 @@ const byId = Object.fromEntries(ALL_PRODUCTS.map((p) => [p.id, p]));
         <img src={byId.studio.logo} width="26" height="26" alt={byId.studio.logoAlt} />
         <div>
           <strong>Studio <small>{byId.studio.version}</small></strong>
-          <span>Sandboxed DAG · WCAG SVG</span>
+          <span>Vulpi v0.25.0+ · 36 Kernels · Witty</span>
         </div>
       </a>
       <a href={byId['science-mcp'].sitePath} class="node-card node-mcp">
         <img src={byId['science-mcp'].logo} width="26" height="26" alt={byId['science-mcp'].logoAlt} />
         <div>
           <strong>Science MCP <small>{byId['science-mcp'].version}</small></strong>
-          <span>vlib/mcp · Zero Arbitrary Exec</span>
+          <span>32 Tools · 10 MCP Apps · 8 Skills</span>
         </div>
       </a>
     </div>
@@ -120,7 +120,7 @@ const byId = Object.fromEntries(ALL_PRODUCTS.map((p) => [p.id, p]));
     </div>
     <div class="backends-grid" aria-label="Compute backend maturity tiers">
       <span class="backend-pill backend-stable mono">Pure V · stable</span>
-      <span class="backend-pill backend-stable mono">AVX2+FMA · stable</span>
+      <span class="backend-pill backend-stable mono">vlib/simd (SSE/AVX + NEON) · stable</span>
       <span class="backend-pill backend-beta mono">CBLAS / LAPACKE · beta</span>
       <span class="backend-pill backend-exp mono">CUDA / Vulkan / OpenCL · HW-unverified</span>
       <span class="backend-pill backend-plan mono">ROCm / Metal / WebGPU · planned</span>

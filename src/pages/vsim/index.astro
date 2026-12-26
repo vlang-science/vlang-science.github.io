@@ -43,10 +43,10 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'vsim')!;
   <section id="safety" class="section-tight" aria-labelledby="vsim-safety-heading">
     <div class="container">
       <div class="callout callout-vsim safety-callout">
-        <h2 id="vsim-safety-heading">Mandatory Simulation-Only Default &amp; <code>SafetyInterlock</code> (<code>ADR-008</code>)</h2>
+        <h2 id="vsim-safety-heading">Mandatory Simulation-Only Default, <code>vlib/x/verify</code> Proofs &amp; <code>SafetyInterlock</code> (<code>ADR-008</code>)</h2>
         <p>
           <strong>VSim never auto-deploys unverified controllers to real robot hardware.</strong>
-          Without explicit compile flag <code>-d vsim_allow_hardware_actuation</code>, <code>SafetyInterlock</code> unconditionally rejects every <code>HardwareSink</code> actuation call—even if a certificate is supplied. Enabling physical mode requires <strong>both</strong> the opt-in build flag <strong>and</strong> a verified SHA-256 <code>ValidationCertificate</code> produced by simulation envelope tests (<code>verify_cartpole_envelope</code>), while checking finite, position, velocity, and torque bounds at every step.
+          <code>vlib/x/verify</code> exhaustively verifies the safety-gate finite state machine. Without explicit compile flag <code>-d vsim_allow_hardware_actuation</code>, <code>SafetyInterlock</code> unconditionally rejects every <code>HardwareSink</code> actuation call, even if a certificate is supplied. Enabling physical mode requires <strong>both</strong> the opt-in build flag <strong>and</strong> a verified SHA-256 <code>ValidationCertificate</code> produced by simulation envelope tests (<code>verify_cartpole_envelope</code>), while checking finite, position, velocity, and torque bounds at every step.
         </p>
       </div>
     </div>

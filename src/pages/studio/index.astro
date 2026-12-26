@@ -36,8 +36,8 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'studio')!;
           </div>
           <div class="hero-meta mono">
             <span><strong>Manifest:</strong> {prod.dependencies}</span>
-            <span><strong>Desktop Shell:</strong> Vulpi v0.14.0 (vulpi://app)</span>
-            <span><strong>VPQC Boundary:</strong> Read-Only JSON Schema Only</span>
+            <span><strong>Desktop Shell:</strong> Vulpi v0.25.0+ (6-Tab Workbench · vulpi://app)</span>
+            <span><strong>Embedded Stack:</strong> 36 Kernels · Witty Terminal · SQLite · science-mcp v0.2.0</span>
           </div>
         </div>
 
@@ -56,7 +56,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'studio')!;
           </div>
           <figcaption class="vulpi-mascot-caption">
             <p class="vulpi-mascot-note">
-              <strong>Cozy by design, native to the core.</strong> Studio wraps its reactive DAG &amp; WCAG 2.2 AA visualizers in a tiny <strong>Vulpi</strong> desktop shell—no bundled Chromium, just pure V warmth.
+              <strong>Native desktop workbench, zero Electron overhead.</strong> Studio v0.3.0 runs 6 WCAG 2.2 AA tabs, a Visual Node-Flow Pipeline Canvas, Witty terminal, SQLite run tracker, and in-process <code>science-mcp</code> v0.2.0 inside <strong>Vulpi v0.25.0+</strong>.
             </p>
             <div class="vulpi-mascot-links mono">
               <a href={STUDIO_DATA.vulpiSiteUrl} target="_blank" rel="noopener noreferrer">vulpi-apps.github.io ↗</a>
@@ -96,7 +96,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'studio')!;
           <span class="eyebrow eyebrow-studio">Native Desktop Architecture · Powered by Vulpi</span>
           <h2 id="studio-vulpi-heading">Why Vlang Science Studio Runs on Vulpi</h2>
           <p class="vulpi-lede">
-            Scientific computing deserves a desktop workspace that feels cozy, responsive, and respectful of your machine. Instead of shipping a 150+ MB Electron shell, Studio is built with <a href={STUDIO_DATA.vulpiSiteUrl} target="_blank" rel="noopener noreferrer"><strong>Vulpi</strong></a>—the V-native desktop framework whose mascot is Veasel dressed in a warm fox hoodie.
+            Instead of shipping a 150+ MB Electron shell, Studio v0.3.0 runs on <a href={STUDIO_DATA.vulpiSiteUrl} target="_blank" rel="noopener noreferrer"><strong>Vulpi v0.25.0+</strong></a>, combining native OS webviews, multi-window capability isolation, <code>@vulpi-apps/plugin-terminal</code> (Witty terminal), <code>plugin-sql</code> (SQLite Experiment &amp; Run Tracker), and in-process <code>science-mcp</code> v0.2.0.
           </p>
 
           <div class="vulpi-pillars-grid">
@@ -158,10 +158,10 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'studio')!;
   <section class="section-tight" aria-labelledby="studio-packages-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-studio">Packages &amp; WCAG 2.2 AA Visualization</span>
-        <h2 id="studio-packages-heading">Core DAG, Accessible SVGs, Localhost Server &amp; Vulpi Desktop</h2>
+        <span class="eyebrow eyebrow-studio">Studio v0.3.0 Architecture · 6-Tab WCAG 2.2 AA Workbench</span>
+        <h2 id="studio-packages-heading">Parallel DAG, Visual Pipeline Canvas, CRDT, .ipynb, Witty Terminal &amp; In-Process MCP</h2>
         <p>
-          <code>studio.viz</code> emits semantic SVGs (<code>role="img"</code>, <code>&lt;title&gt;</code>, <code>&lt;desc&gt;</code>, light/dark CSS tokens, verified <code>&gt;= 4.5:1</code> text contrast) and never touches <code>vpqc</code> secret keys.
+          Runs 36 bounded kernels across all 10 Vlang Science domains with 10 curated 1-click pipeline templates, <code>sync.with_task_group</code> parallel DAG scheduling, <code>datatypes.crdt.TextCRDT</code> buffers, bidirectional <code>.ipynb</code> import/export, <code>@vulpi-apps/plugin-terminal</code>, <code>plugin-sql</code>, and in-process <code>science-mcp</code> v0.2.0.
         </p>
       </div>
 

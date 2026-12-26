@@ -31,7 +31,7 @@ export const LLAMAV_META = {
   engineParityUrl: 'https://github.com/vlang-science/llama.v/blob/main/docs/engine-parity.md',
   licenseUrl: 'https://github.com/vlang-science/llama.v/blob/main/LICENSE',
   parityBaseline: 'llama.cpp v1.1.1 (1579b0254)',
-  vVersion: 'V 0.5.3 (ed03b9e)',
+  vVersion: 'V 0.5.3 (d339825c96)',
 } as const;
 
 export const LLAMAV_QUICKSTART_CLI = `git clone https://github.com/vlang-science/llama.v.git
@@ -108,7 +108,7 @@ export const LLAMAV_BACKENDS: LlamaVBackendRow[] = [
     backend: 'CPU (Default)',
     buildFlag: 'Default (no flags)',
     runtimeFlag: '--backend cpu',
-    engineStack: 'vtl + vsl.blas (sgemv) + vsl.float.float32 + Pure-V packed GGUF integer inner products',
+    engineStack: 'vtl + vsl.blas (sgemv) + portable vlib/simd (x86-64 SSE/AVX + ARM64 NEON) + sync.parallel_for + packed GGUF integer inner products',
     verificationStatus: 'Linux, macOS & Windows CI (stories260K + extended Apple Silicon & reference parity fixtures)',
   },
   {

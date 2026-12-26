@@ -27,13 +27,13 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'science-mcp')!;
           <a class="btn btn-mcp" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #8)</a>
           <a class="btn" href="#safety">Safety Contract</a>
-          <a class="btn" href="#tools">7 Bounded Tools</a>
+          <a class="btn" href="#tools">32 Tools &amp; 10 MCP Apps</a>
           <a class="btn" href="/architecture/#security-audit">Security Audit</a>
         </div>
         <div class="hero-meta mono">
-          <span><strong>v.mod name:</strong> science_mcp</span>
-          <span><strong>Protocols:</strong> MCP 2025-11-25 &amp; 2026-07-28</span>
-          <span><strong>Transports:</strong> stdio · Streamable HTTP + Origin Check</span>
+          <span><strong>v.mod name:</strong> science_mcp (v0.2.0)</span>
+          <span><strong>Protocols:</strong> MCP 2025-11-25 &amp; 2026-07-28 · Tasks · Server Card</span>
+          <span><strong>CLI &amp; Transports:</strong> cmd/science-mcp · stdio · Streamable HTTP + Origin Check</span>
         </div>
       </div>
     </div>
@@ -61,9 +61,9 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'science-mcp')!;
             Because V module identifiers disallow hyphens (<code>-</code>), <code>v.mod</code> declares <code>name: 'science_mcp'</code> while the GitHub repository is <code>vlang-science/science-mcp</code>. When cloning manually under <code>science-mcp</code>, create the symlink so <code>import science_mcp.*</code> resolves cleanly.
           </p>
           <CodeBlock
-            title="Install Science MCP & create symlink"
+            title="Install Science MCP, create symlink & run standalone CLI"
             lang="sh"
-            code={`${prod.installCmd}\nln -sfn ~/.vmodules/science-mcp ~/.vmodules/science_mcp`}
+            code={`${prod.installCmd}\nln -sfn ~/.vmodules/science-mcp ~/.vmodules/science_mcp\nv -prod -o science-mcp ~/.vmodules/science_mcp/cmd/science-mcp`}
           />
         </div>
         <CodeBlock title="science_mcp_in_process.v" lang="v" code={SCIENCE_MCP_DATA.snippet} />
@@ -74,10 +74,10 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'science-mcp')!;
   <section id="tools" class="section-tight" aria-labelledby="mcp-tools-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-mcp">Tool &amp; Resource Catalog</span>
-        <h2 id="mcp-tools-heading">7 Bounded Typed Tools, 3 Resources &amp; 4 Agent Skills</h2>
+        <span class="eyebrow eyebrow-mcp">v0.2.0 Tool, MCP Apps &amp; Skills Catalog</span>
+        <h2 id="mcp-tools-heading">32 Bounded Typed Tools, 10 MCP Apps &amp; 8 Agent Skills</h2>
         <p>
-          Also exports LangChainV-compatible bounded tool descriptors via <code>science_mcp.tools.to_langchain_tools</code>.
+          Covers all 10 Vlang Science domains plus Studio, embeds 10 zero-CDN WCAG 2.2 AA MCP Apps (<code>ui://vlang-science/*</code>), supports <code>vlib/mcp</code> Tasks and Server Card discovery, runs standalone via <code>cmd/science-mcp</code>, and mounts in-process inside Vlang Science Studio.
         </p>
       </div>
 

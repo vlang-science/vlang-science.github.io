@@ -34,7 +34,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'vdl')!;
         <div class="hero-meta mono">
           <span><strong>Manifest:</strong> {prod.dependencies}</span>
           <span><strong>Interchange:</strong> Arrow IPC · Parquet · CSV · JSONL</span>
-          <span><strong>Stdlib Reuse:</strong> vlib/x/dataframe · compress.*</span>
+          <span><strong>Stdlib Reuse:</strong> vlib/x/dataframe · vlib/x/sketches · vlib/intern · vlib/simd · compress.*</span>
         </div>
       </div>
     </div>
@@ -47,7 +47,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'vdl')!;
           <span class="eyebrow eyebrow-vdl">Quick Start (v0.1.0 Vertical Slice)</span>
           <h2 id="vdl-quick-heading">Typed Series, Lazy Pushdown &amp; Parquet</h2>
           <p>
-            Unlike V stdlib's string-celled <code>vlib/x/dataframe</code>, VDL stores contiguous typed <code>f64</code>, <code>i64</code>, <code>string</code>, and <code>bool</code> columns with LSB-first Arrow/Parquet null bitmaps, while reusing <code>vlib/encoding/csv</code>, <code>vlib/x/json2</code>, and <code>vlib/compress/{'{snappy,zstd}'}</code>.
+            Unlike V stdlib's string-celled <code>vlib/x/dataframe</code>, VDL stores contiguous typed <code>f64</code>, <code>i64</code>, <code>string</code> (with <code>vlib/intern</code>), and <code>bool</code> columns with LSB-first Arrow/Parquet null bitmaps, <code>vlib/x/sketches</code> summaries, portable <code>vlib/simd</code> + <code>sync.parallel_for</code>, and bounded Parquet decompression via <code>vlib/compress/{'{snappy,zstd}'}</code>.
           </p>
           <CodeBlock
             title="Install VDL & VSL"

@@ -33,10 +33,10 @@ export const LANGCHAINV_DATA = {
   packages: [
     {
       name: 'langchainv.llms & llms.llamav',
-      target: '16+ Providers, SSE/NDJSON Streaming & llama.v Adapter',
+      target: '16+ Providers, SSE/NDJSON Streaming, vlib/x/httpreplay & llama.v Adapter',
       status: 'v0.2.0',
       summary:
-        'OpenAI, Anthropic, Bedrock, Gemini, Vertex, Ollama, Cohere, Mistral, HF, llamafile, injectable offline test transports, SSE/NDJSON backpressure streaming, and capability-gated llama.v GGUF adapter.',
+        'OpenAI, Anthropic, Bedrock, Gemini, Vertex, Ollama, Cohere, Mistral, HF, llamafile, deterministic offline HTTP replay via vlib/x/httpreplay, SSE/NDJSON backpressure streaming, and capability-gated llama.v GGUF adapter.',
     },
     {
       name: 'langchainv.structured & jsonschema',
@@ -54,24 +54,24 @@ export const LANGCHAINV_DATA = {
     },
     {
       name: 'langchainv.retrievers & vectorstores',
-      target: 'Hybrid BM25 + Dense RRF RAG & 13 Vector Stores',
+      target: 'Hybrid BM25 + Dense RRF RAG, vlib/x/lsh & 13 Vector Stores',
       status: 'v0.2.0',
       summary:
-        'Reciprocal Rank Fusion (RRF) combining BM25 lexical and dense cosine scores with metadata filter predicates and chunk provenance across 13 vector stores.',
+        'Reciprocal Rank Fusion (RRF) combining BM25 lexical and dense cosine scores with vlib/x/lsh MinHash/SimHash deduplication, metadata filter predicates, and chunk provenance across 13 vector stores.',
     },
     {
       name: 'langchainv.mcp, a2a & telemetry',
       target: 'vlib/mcp Bridge, Agent-to-Agent & OTel Export',
       status: 'v0.2.0',
       summary:
-        'Native vlib/mcp client/server bridge, signed A2A task cards/envelopes, and OTel-compatible span/trace JSON exporter with automatic secret redaction.',
+        'Native vlib/mcp client/server bridge, signed A2A task cards/envelopes, and OTel-compatible span/trace JSON exporter with vlib/x/secret redaction.',
     },
     {
       name: 'langchainv.evals & security',
-      target: 'Deterministic Evals, Prompt-Guard & Tool Sanitizer',
+      target: 'Deterministic Evals, Prompt-Guard & vlib/x/secret Redaction',
       status: 'v0.2.0',
       summary:
-        'Trajectory, exact-match, JSON-Schema, and budget graders plus nonce-tagged untrusted-content delimiters, indirect prompt-injection detection, path-traversal guards, and Bearer/API-key redaction.',
+        'Trajectory, exact-match, JSON-Schema, and budget graders plus nonce-tagged untrusted-content delimiters, indirect prompt-injection detection, path-traversal guards, and vlib/x/secret API-key redaction.',
     },
   ] as ProductPackageRow[],
   benchmarks: [
@@ -115,24 +115,24 @@ export const VDL_DATA = {
   packages: [
     {
       name: 'vdl.series',
-      target: 'Typed Columnar Series[T] + LSB-First Null Bitmaps',
+      target: 'Typed Columnar Series[T], LSB Null Bitmaps, vlib/intern & vlib/x/sketches',
       status: 'v0.1.0',
       summary:
-        'Contiguous f64, i64, string, and bool columns with Arrow/Parquet LSB-first ValidityBitmap, cast, take, slice, sort_indices, and vsl.la / vsl.stats reductions.',
+        'Contiguous f64, i64, string (with vlib/intern string interning), and bool columns with Arrow/Parquet LSB-first ValidityBitmap, vlib/x/sketches cardinality/frequency summaries, portable vlib/simd, and vsl.la / vsl.stats reductions.',
     },
     {
       name: 'vdl.frame',
       target: 'Schema-Validated DataFrame, GroupBy & Joins',
       status: 'v0.1.0',
       summary:
-        'select, drop, with_column, zero-alloc RowView filter, sort, group_by (sum/mean/min/max/count), and hash inner/left join.',
+        'select, drop, with_column, zero-alloc RowView filter, sort, group_by (sum/mean/min/max/count), sync.parallel_for aggregations, and hash inner/left join.',
     },
     {
       name: 'vdl.io',
-      target: 'CSV, JSONL, Arrow IPC & Parquet Subset',
+      target: 'CSV, JSONL, Arrow IPC & Bounded Parquet Subset',
       status: 'v0.1.0',
       summary:
-        'Bounded CSV (vlib/encoding/csv) & JSONL (vlib/x/json2), Apache Arrow IPC Stream/File (ARROW1 + FlatBuffers), and Parquet subset (PAR1 + Thrift Compact + PLAIN/RLE_DICTIONARY + UNCOMPRESSED/SNAPPY/ZSTD); vdl.io.codecs kept as compat alias.',
+        'Bounded CSV (vlib/encoding/csv) & JSONL (vlib/x/json2), Apache Arrow IPC Stream/File (ARROW1 + FlatBuffers), and bounded Parquet decompression (PAR1 + Thrift Compact + PLAIN/RLE_DICTIONARY + UNCOMPRESSED/SNAPPY/ZSTD); vdl.io.codecs kept as compat alias.',
     },
     {
       name: 'vdl.lazy',
@@ -318,7 +318,7 @@ export const STUDIO_DATA = {
       id: 'linux',
       os: 'Linux',
       formats: ['.AppImage', '.deb'],
-      runtimeNote: 'Uses system WebKitGTK — zero bundled browser engine.',
+      runtimeNote: 'Uses system WebKitGTK with zero bundled browser engine.',
       buttonLabel: 'Download for Linux',
       href: 'https://github.com/vlang-science/studio/releases/latest',
       badgeText: 'x86_64 · Native GTK',
@@ -349,49 +349,49 @@ export const STUDIO_DATA = {
     },
     {
       title: 'Tiny Multi-MB Footprint',
-      detail: 'Ships as a compact compiled V binary with embedded frontend assets via $embed_file—lightweight to download and gentle on memory.',
+      detail: 'Ships as a compact compiled V binary with embedded frontend assets via $embed_file so installs stay small and memory stays free for compute.',
     },
     {
       title: 'Zero Electron Overhead',
       detail: 'No bundled Chromium or Node.js runtime competing for RAM while you run VSL, VTL, VQL, or VSciML workloads.',
     },
     {
-      title: 'Deny-by-Default Capabilities',
-      detail: 'Locks Studio to vulpi://app with strict connect-src \'none\' CSP and explicit PermissionSet allowlists (fs.*, http.*, shell.* denied).',
+      title: 'Multi-Window Deny-by-Default Isolation',
+      detail: 'Vulpi v0.25.0+ isolates main, inspector, and mcp-app windows with require_sandbox, freeze_prototype, and explicit PermissionSet allowlists.',
     },
     {
-      title: 'Pure V Backend & Typed IPC',
-      detail: 'Zero-port vulpi.ipc.Router connects the Vite + TypeScript workbench directly to studio.core and studio.viz in pure V.',
+      title: 'First-Party Plugins & In-Process MCP',
+      detail: 'Combines @vulpi-apps/plugin-terminal (native Witty terminal), plugin-sql (SQLite Experiment & Run Tracker), and in-process science-mcp v0.2.0.',
     },
   ] as StudioVulpiPillar[],
   packages: [
     {
       name: 'studio.core',
-      target: 'Reactive Notebook DAG & Hard SandboxPolicy',
-      status: 'v0.1.0',
+      target: 'Parallel DAG (sync.with_task_group), CRDT Buffers & 36 Bounded Kernels',
+      status: 'v0.3.0',
       summary:
-        'Kahn topological sort, cycle rejection, transitive dirty invalidation, deterministic .vnb.json schema, SHA-256 output digests, and typed kernel dispatch (allow_shell=false, allow_network=false, allow_arbitrary_codegen=false).',
+        'Parallel reactive DAG scheduler via sync.with_task_group, collaborative CRDT buffers via datatypes.crdt.TextCRDT, bidirectional .ipynb codec, 36 bounded kernels across all 10 domains, and SandboxPolicy (allow_shell=false, allow_network=false, allow_arbitrary_codegen=false).',
     },
     {
-      name: 'studio.viz',
-      target: 'Pure-V WCAG 2.2 AA SVG & JSON Visualizers',
-      status: 'v0.1.0',
+      name: 'studio.viz & pipeline',
+      target: 'Visual Node-Flow Pipeline Canvas & WCAG 2.2 AA SVGs',
+      status: 'v0.3.0',
       summary:
-        'Accessible SVGs (role="img", <title>, <desc>, light/dark CSS vars, >=4.5:1 text & >=3:1 graphics contrast) for plots, VTL tensors, VQL Bloch/QEC syndromes, read-only PQC risk reports, and AI traces.',
+        'Visual Node-Flow Pipeline Canvas with 10 curated 1-click domain templates plus accessible SVGs (role="img", <title>, <desc>, light/dark CSS tokens, >=4.5:1 contrast) for plots, tensors, Bloch/QEC syndromes, read-only PQC reports, and AI traces.',
     },
     {
       name: 'studio.server',
-      target: '127.0.0.1 CSRF Studio Server & Static Portal Exporter',
-      status: 'v0.1.0',
+      target: '127.0.0.1 CSRF Server, In-Process science-mcp v0.2.0 & Static Export',
+      status: 'v0.3.0',
       summary:
-        'Loopback-only HTTP server with Host + Origin CSRF checks, plus static .vnb.json & HTML-fragment bundle exporter with zero executable <script> tags for public web portals.',
+        'Loopback-only HTTP server with Host + Origin CSRF checks, mounted in-process science-mcp v0.2.0 (/mcp and Server Card), plus zero-script static HTML/SVG and .ipynb export.',
     },
     {
       name: 'studio.desktop',
-      target: 'Native Vulpi v0.14.0 Desktop Workbench',
-      status: 'Vulpi v0.14.0',
+      target: '6-Tab Vulpi v0.25.0+ Desktop App, Witty Terminal & SQLite Tracker',
+      status: 'Vulpi v0.25.0+',
       summary:
-        'StudioDesktopApp routing studio.* commands over zero-port vulpi.ipc.Router, embedded vulpi://app/ UI, deny-by-default PermissionSet, and persistent .vnb.json storage via vulpi.plugins.storage.',
+        '6-tab WCAG 2.2 AA workbench routing studio.* commands over vulpi.ipc.Router, embedded native Witty terminal (@vulpi-apps/plugin-terminal), SQLite Experiment & Run Tracker (plugin-sql), and multi-window capability isolation.',
     },
   ] as ProductPackageRow[],
   benchmarks: [
@@ -442,68 +442,68 @@ fn main() {
 export const SCIENCE_MCP_DATA = {
   tools: [
     {
-      name: 'vsl_solve_linear',
-      target: 'Dense Ax = b via vsl.la.den_solve',
-      status: '1 <= N <= 256',
-      summary: 'Validates finite inputs, solves linear system, and checks residual norm.',
+      name: 'VSL & VTL Numerics (vsl_*, vtl_*)',
+      target: 'Dense Linear Algebra, ODE RK45, FFT, Stats, SVD & Autograd',
+      status: 'Bounded Caps',
+      summary:
+        'Bounded dense Ax = b solvers (N <= 256), Dormand-Prince RK45 (<= 5,000 steps), FFT, descriptive stats, root finding, classical ML, VTL SVD/covariance, autograd, and layer FLOP estimators.',
     },
     {
-      name: 'vsl_ode_rk45',
-      target: 'Dormand-Prince Adaptive RK45',
-      status: 'max_steps <= 5000',
-      summary: 'Supports harmonic, damped, and exponential ODE systems with bounded steps.',
-    },
-    {
-      name: 'vdl_query_summary',
-      target: 'Read-Only CSV / JSONL Schema & Summary',
+      name: 'VDL Columnar & Sketches (vdl_*)',
+      target: 'Workspace CSV / JSONL / Parquet Queries & vlib/x/sketches',
       status: '<= 1 MiB · No Traversal',
-      summary: 'Inspects files strictly inside workspace_root; rejects path-traversal and symlink escapes.',
+      summary:
+        'Inspects CSV, JSONL, and Parquet schemas strictly inside workspace_root with path-traversal and symlink-escape rejection, lazy aggregations, and vlib/x/sketches summaries.',
     },
     {
-      name: 'vql_simulate_circuit',
-      target: 'OOM-Guarded Quantum Simulation (vql.sim)',
+      name: 'VQL Quantum & QEC (vql_*)',
+      target: 'StateVector, DensityMatrix, Stabilizer, OpenQASM 3.0, QEC & VQE',
       status: 'SV <= 14q · Clifford <= 100q',
-      summary: 'Executes bounded Bell, GHZ, QFT, and Clifford presets with strict qubit caps.',
+      summary:
+        'OOM-guarded Bell, GHZ, QFT, QASM 3.0, Pauli-frame QEC, and VQE tools with strict qubit and memory caps.',
     },
     {
-      name: 'vsciml_pinn_1d',
-      target: 'Bounded 1D Poisson PINN (vsciml.pinn)',
-      status: 'epochs <= 500 · pts <= 64',
-      summary: 'Trains a small 1D PINN against analytical Poisson boundary conditions.',
+      name: 'VPQC & llama.v (vpqc_*, llamav_*)',
+      target: 'Zero-Secret FIPS 203/204/205 Audits & Pure-V GGUF Inspection',
+      status: 'Zero Private-Key Export',
+      summary:
+        'Runs NIST IR 8547 PQC migration audits and ephemeral self-tests (zeroized via crypto.subtle.secure_zero and redacted via vlib/x/secret), plus pure-V GGUF header and KV-cache budget estimators.',
     },
     {
-      name: 'vsim_step_sim',
-      target: 'Simulation-Only CartPole + PID (vsim)',
-      status: 'steps <= 2000 · Sim-Only',
-      summary: 'Runs closed-loop CartPole rollout strictly under SafetyInterlock simulation_only mode.',
+      name: 'LangChainV, VSciML & VSim (langchainv_*, vsciml_*, vsim_*)',
+      target: 'Prompt-Guard, LSH, PINNs, Neural ODEs, SINDy & Sim-Only Robotics',
+      status: 'Sim-Only · Redacted',
+      summary:
+        'Prompt-guard, vlib/x/lsh dedup, evals, 1D Poisson/Heat PINNs (epochs <= 500), Neural ODEs, SINDy, Laplace UQ, and simulation-only CartPole, DoublePendulum, PlanarArm, MPC, and RL rollouts.',
     },
     {
-      name: 'ecosystem_version_check',
-      target: 'Ecosystem Versions & Maturity Audit',
-      status: 'Read-Only',
-      summary: 'Reports installed v.mod versions, ADR-002 backend maturity, and VPQC expert-review gate status.',
+      name: 'Studio & Ecosystem (studio_*, ecosystem_version_check)',
+      target: '.vnb.json / .ipynb Validator, DAG Compiler & Maturity Audit',
+      status: '32 Tools Total',
+      summary:
+        'Validates Studio notebooks and visual pipelines against SandboxPolicy, inspects kernel catalogs, and audits installed v.mod versions and ADR-002 compute maturity.',
     },
   ] as ProductPackageRow[],
   resourcesAndSkills: [
     {
-      uri: 'vlang-science://ecosystem/matrix',
-      kind: 'MCP Resource',
-      detail: 'Read-only live ecosystem DAG, dependencies, and package catalog across all 11 repos.',
+      uri: 'ui://vlang-science/* (10 MCP Apps)',
+      kind: 'WCAG 2.2 AA Apps',
+      detail: 'Ten embedded zero-CDN WCAG 2.2 AA interactive MCP App UIs covering all 10 Vlang Science domains, mountable in MCP hosts and Vlang Science Studio.',
     },
     {
-      uri: 'vlang-science://adrs/index',
-      kind: 'MCP Resource',
-      detail: 'Read-only index of ADR-001 through ADR-009 architectural & security contracts.',
+      uri: 'vlib/mcp Tasks + /.well-known/mcp/server-card.json',
+      kind: 'MCP v0.2.0',
+      detail: 'Async MCP Tasks (tasks/get, tasks/cancel), Server Card discovery, completion/complete autocompletion, rate limiting, and Prometheus metrics.',
     },
     {
-      uri: 'vlang-science://backends/maturity',
-      kind: 'MCP Resource',
-      detail: 'Honest CPU vs hardware-unverified GPU maturity tiers and VPQC gate disclosure.',
+      uri: 'vlang-science://ecosystem/matrix & adrs/index & backends/maturity',
+      kind: 'MCP Resources',
+      detail: 'Read-only live ecosystem DAG, ADR-001 through ADR-009 contracts, and honest CPU vs hardware-unverified GPU maturity disclosures.',
     },
     {
-      uri: 'skills/*.md (4 Agent Skills)',
-      kind: 'MCP Skills',
-      detail: 'Version-aware reusable coding-agent workflows exposed via skills/list & skills/get.',
+      uri: 'skills/*.md (8 Agent Skills) + cmd/science-mcp',
+      kind: 'Skills & CLI',
+      detail: 'Eight version-aware coding-agent workflows exposed via skills/list & skills/get alongside the standalone cmd/science-mcp stdio/HTTP CLI.',
     },
   ],
   snippet: `import mcp
@@ -512,11 +512,11 @@ import science_mcp.server
 
 fn main() {
 	mut srv := server.new_science_mcp_server(workspace_root: os.getwd())!
-	mut client := srv.connect_in_process('quickstart-client', '0.1.0')
+	mut client := srv.connect_in_process('quickstart-client', '0.2.0')
 	defer { client.close() }
 	client.initialize()!
 
-	// Bounded typed tool call (zero run_shell / eval_v_code tools registered)
+	// 32 bounded typed tools + 10 ui://vlang-science/* MCP Apps (zero run_shell / eval_v_code)
 	res := client.send_request(mcp.Request{
 		id:     '1'
 		method: 'tools/call'
@@ -551,10 +551,10 @@ export const VSIM_DATA = {
     },
     {
       name: 'vsim.safety',
-      target: 'Hard Simulation-Only SafetyInterlock & Certificates',
+      target: 'vlib/x/verify Formal Safety-Gate Proofs & SafetyInterlock',
       status: 'v0.1.0',
       summary:
-        'Defaults to DeploymentMode.simulation_only. Blocks HardwareSink actuation unless BOTH -d vsim_allow_hardware_actuation AND a verified SHA-256 ValidationCertificate are provided.',
+        'Defaults to DeploymentMode.simulation_only with vlib/x/verify exhaustive finite model proofs over the safety interlock. Blocks HardwareSink actuation unless BOTH -d vsim_allow_hardware_actuation AND a verified SHA-256 ValidationCertificate are provided.',
     },
   ] as ProductPackageRow[],
   benchmarks: [
