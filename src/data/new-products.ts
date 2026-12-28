@@ -307,12 +307,187 @@ export interface StudioVulpiPillar {
   detail: string;
 }
 
+export interface StudioScreenshotItem {
+  id: string;
+  tabLabel: string;
+  title: string;
+  caption: string;
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  badge: string;
+  highlights: string[];
+}
+
+export interface StudioComparisonRow {
+  capability: string;
+  studio: string;
+  anaconda: string;
+  orange: string;
+  rapidminer: string;
+  jupyterlab: string;
+}
+
 export const STUDIO_DATA = {
   latestReleaseUrl: 'https://github.com/vlang-science/studio/releases/latest',
   v020ReleaseUrl: 'https://github.com/vlang-science/studio/releases/tag/v0.2.0',
   allReleasesUrl: 'https://github.com/vlang-science/studio/releases',
   vulpiSiteUrl: 'https://vulpi-apps.github.io/',
   vulpiRepoUrl: 'https://github.com/vulpi-apps/vulpi',
+  screenshots: [
+    {
+      id: 'ecosystem-hub',
+      tabLabel: 'Ecosystem Hub',
+      title: '10-Domain Ecosystem Hub and 1-Click Starter Gallery',
+      caption:
+        'Live status tiles for 36 bounded kernels, 32 Science-MCP tools, 10 WCAG MCP Apps, 10 starter workflows, and 10 Vulpi v0.25 plugins across every Vlang Science domain.',
+      src: '/images/studio/01-ecosystem-hub-dark.webp',
+      width: 1920,
+      height: 1200,
+      alt: 'Vlang Science Studio v0.3.0 Ecosystem Hub in dark theme displaying summary counters for 36 bounded kernels, 32 Science-MCP tools, 10 WCAG MCP Apps, 10 domain starters, and 10 Vulpi v0.25 plugins above cards for VSL, VTL, VDL, VQL, VPQC, llama.v, LangChainV, VSciML, VSim, and Science-MCP',
+      badge: 'Dark Theme · 10 Domains',
+      highlights: [
+        '36 deterministic typed kernels across VSL, VTL, VDL, VQL, VPQC, llama.v, LangChainV, VSciML, VSim, and Science-MCP',
+        '10 1-click starter workflows convert directly between Visual Pipelines and Reactive Notebooks',
+        'Single top bar with Run Dirty, Ctrl+K Command Palette, Witty Terminal toggle, and Auto/Light/Dark/High-Contrast themes',
+      ],
+    },
+    {
+      id: 'visual-pipeline',
+      tabLabel: 'Visual Pipeline',
+      title: 'Visual Node-Flow Pipeline Canvas with Parallel DAG Execution',
+      caption:
+        'Compose typed multi-domain nodes on a visual canvas, run independent waves concurrently with sync.with_task_group, and convert pipelines to reactive notebooks in one click.',
+      src: '/images/studio/02-visual-pipeline-dark.webp',
+      width: 1920,
+      height: 1200,
+      alt: 'Vlang Science Studio v0.3.0 Visual Pipeline tab in dark theme showing an Add Pipeline Node sidebar and four executed multi-domain DAG nodes: VSL RK45 damped harmonic oscillator with SVG curve, VSL trajectory summary stats, VQL single-qubit Bloch sphere SVG, and Steane 7-1-3 QEC syndrome decoder SVG',
+      badge: 'Node-Flow DAG · Parallel Waves',
+      highlights: [
+        'Live inline SVG outputs rendered directly on executed pipeline nodes (RK45 ODE, Bloch sphere, Steane QEC)',
+        'Explicit DAG edges propagate upstream results without hidden notebook cell-order state',
+        'Bidirectional conversion between visual node-flow pipelines and reactive .vnb.json notebooks',
+      ],
+    },
+    {
+      id: 'reactive-notebook',
+      tabLabel: 'Reactive Notebook',
+      title: 'Reactive Notebook and Live WCAG 2.2 AA Domain Visualizers',
+      caption:
+        'Executed cells render deterministic pure-V SVGs, structured JSON payloads, and sub-millisecond timing badges alongside .ipynb, static HTML bundle, and PDF exports.',
+      src: '/images/studio/03-reactive-notebook-dark.webp',
+      width: 1920,
+      height: 1200,
+      alt: 'Vlang Science Studio v0.3.0 Reactive Notebook tab in dark theme showing the Add Reactive Cell and Export sidebar next to an executed VSL RK45 Damped Harmonic Oscillator cell with an inline accessible SVG line chart completed in 0.39 ms',
+      badge: 'Reactive DAG · .ipynb Interop',
+      highlights: [
+        'VSL RK45 harmonic oscillator solved 36 points in 0.39 ms with accessible inline SVG output',
+        'Re-evaluates only dirty downstream cells on edits, eliminating stale out-of-order notebook state',
+        'Exports Jupyter .ipynb (nbformat v4.5), zero-script static portal bundles, and print-ready PDF reports',
+      ],
+    },
+    {
+      id: 'mcp-terminal',
+      tabLabel: 'Science-MCP & Terminal',
+      title: 'Embedded Science-MCP (ui://) Apps and Confined Witty Terminal',
+      caption:
+        'Invoke 32 bounded Science-MCP v0.2.0 tools in-process, inspect results inside zero-network sandboxed ui:// MCP Apps, and run commands from the Witty Terminal drawer.',
+      src: '/images/studio/04-mcp-terminal-dark.webp',
+      width: 1920,
+      height: 1200,
+      alt: 'Vlang Science Studio v0.3.0 AI and MCP Apps tab in dark theme showing the 32-tool Science-MCP runner executing vsl_fft_spectrum, a live sandboxed ui://vlang-science/vsl spectral bar chart rendered inside an isolated frame, and the Witty Terminal Drawer open at the bottom',
+      badge: '32 MCP Tools · 10 ui:// Apps',
+      highlights: [
+        'Embedded science-mcp v0.2.0 runs in-process with zero external network calls or CDN fetches',
+        'Live VSL Numerical and Spectral View MCP App renders PocketFFT magnitudes via postMessage',
+        'Bottom Witty Terminal Drawer powered by @vulpi-apps/plugin-terminal stays confined by Vulpi policy',
+      ],
+    },
+    {
+      id: 'light-theme',
+      tabLabel: 'Light Theme (WCAG AA)',
+      title: 'First-Class Light, Dark, and High-Contrast WCAG 2.2 AA Themes',
+      caption:
+        'Every workbench view and pure-V SVG plot adapts cleanly across Light, Dark, Auto, and High-Contrast modes with at least 4.5:1 text contrast and full keyboard navigation.',
+      src: '/images/studio/05-light-theme-notebook.webp',
+      width: 1920,
+      height: 1200,
+      alt: 'Vlang Science Studio v0.3.0 Reactive Notebook tab in WCAG 2.2 AA light theme displaying crisp dark ink on white surfaces, the VSL RK45 harmonic oscillator chart in light palette, and export controls',
+      badge: 'Light / Dark / High-Contrast',
+      highlights: [
+        'Pure-V studio.viz SVGs ship dual light and dark CSS tokens with role="img", title, and desc',
+        'Dedicated High-Contrast theme mode and visible 3px focus rings across every tab, form, and button',
+        'Keyboard-first Ctrl+K command palette switches tabs, themes, templates, and DAG runs without a mouse',
+      ],
+    },
+  ] as StudioScreenshotItem[],
+  comparisonRows: [
+    {
+      capability: 'Runtime & Packaging',
+      studio: 'Single compiled V + Vulpi binary using OS webview (multi-MB, zero Electron or Conda)',
+      anaconda: 'Multi-GB Conda distribution + Qt desktop launcher managing Python environments',
+      orange: 'Python + PyQt desktop app installed via Conda or pip (~500 MB+ environment)',
+      rapidminer: 'JVM-based desktop studio (~1 GB+ footprint, Java heap tuning required)',
+      jupyterlab: 'Python Tornado server + Node/browser frontend (browser tab or Electron wrapper)',
+    },
+    {
+      capability: 'Cold Startup',
+      studio: 'Milliseconds (native V binary + OS WebKitGTK / WKWebView / WebView2)',
+      anaconda: 'Several seconds while indexing Conda environments and channels',
+      orange: 'Multi-second Python and Qt widget initialization',
+      rapidminer: '10+ seconds for JVM boot and extension loading',
+      jupyterlab: 'Seconds for Python server boot plus kernel spawn per notebook',
+    },
+    {
+      capability: 'Built-In Scientific Domains',
+      studio: '10 first-party V domains (VSL, VTL, VDL, VQL, VPQC, llama.v, LangChainV, VSciML, VSim, MCP), 36 bounded kernels',
+      anaconda: 'Curated Python packages via Conda channels (requires env installs per domain)',
+      orange: 'Visual ML, data mining, and add-on widgets for bioinformatics/text',
+      rapidminer: 'Tabular ETL, classical ML, AutoML, and enterprise connectors',
+      jupyterlab: 'Language-agnostic kernels; every scientific library installed separately',
+    },
+    {
+      capability: 'Visual Flows + Reactive Notebooks',
+      studio: 'Both in one workbench: Visual Node-Flow Canvas + parallel reactive DAG + .ipynb import/export',
+      anaconda: 'Launches separate apps (Spyder, Jupyter, VS Code); no built-in canvas',
+      orange: 'Visual node-flow canvas only; no reactive notebook or .ipynb runtime',
+      rapidminer: 'Visual operator graph only; no reactive notebook workflow',
+      jupyterlab: 'Linear imperative notebooks by default (manual cell execution order)',
+    },
+    {
+      capability: 'Terminal & Experiment Tracker',
+      studio: 'Embedded Witty VT terminal (@vulpi-apps/plugin-terminal) + SQLite tracker (plugin-sql)',
+      anaconda: 'Opens external OS terminal; no built-in experiment tracker',
+      orange: 'No embedded terminal or SQLite run history tracker',
+      rapidminer: 'Proprietary repository and execution history; no VT terminal',
+      jupyterlab: 'Web terminal available; experiment tracking needs external tools (MLflow/W&B)',
+    },
+    {
+      capability: 'Embedded AI / MCP Apps',
+      studio: 'In-process science-mcp v0.2.0: 32 bounded typed tools + 10 zero-CDN ui:// MCP Apps',
+      anaconda: 'Separate cloud/assistant plugins; no embedded MCP Apps runtime',
+      orange: 'No built-in MCP server or sandboxed MCP App host',
+      rapidminer: 'Vendor AI extensions tied to platform licensing',
+      jupyterlab: 'Requires third-party Jupyter AI or MCP server extensions',
+    },
+    {
+      capability: 'Default Execution Sandbox',
+      studio: 'Deny-by-default Vulpi capability isolation + SandboxPolicy (no shell, no network, no arbitrary codegen)',
+      anaconda: 'Unrestricted local Python and shell execution',
+      orange: 'Unrestricted local Python script widget execution',
+      rapidminer: 'Local JVM process with optional script operators',
+      jupyterlab: 'Unrestricted local kernel shell and filesystem access by default',
+    },
+    {
+      capability: 'License & Maturity Honesty',
+      studio: 'MIT open source (v0.3.0 alpha; focused 36-kernel typed surface, growing catalog)',
+      anaconda: 'Mixed OSS packages; commercial ToS applies to larger organizations',
+      orange: 'GPL-3.0 open source; mature educational and data-mining widget ecosystem',
+      rapidminer: 'Commercial / Altair platform with tiered feature licensing',
+      jupyterlab: 'BSD-3-Clause open source; mature universal Python/R/Julia ecosystem',
+    },
+  ] as StudioComparisonRow[],
   downloads: [
     {
       id: 'linux',

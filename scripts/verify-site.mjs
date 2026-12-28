@@ -39,6 +39,11 @@ const REQUIRED_BRAND_ASSETS = [
   'assets/brand/vulpi-logo.svg',
   'assets/brand/vulpi-icon.svg',
   'assets/brand/vulpi-mascot.svg',
+  'images/studio/01-ecosystem-hub-dark.webp',
+  'images/studio/02-visual-pipeline-dark.webp',
+  'images/studio/03-reactive-notebook-dark.webp',
+  'images/studio/04-mcp-terminal-dark.webp',
+  'images/studio/05-light-theme-notebook.webp',
 ];
 
 const REQUIRED_ROUTES = [

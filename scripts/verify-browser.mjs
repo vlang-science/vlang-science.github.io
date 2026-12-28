@@ -152,10 +152,19 @@ async function main() {
 
   let browser;
   try {
+    const launchArgs = ['--no-sandbox', '--disable-dev-shm-usage'];
+    if (process.env.PLAYWRIGHT_LOW_THREADS === '1') {
+      launchArgs.push(
+        '--disable-gpu',
+        '--num-raster-threads=1',
+        '--renderer-process-limit=1',
+        '--js-flags=--single-threaded',
+      );
+    }
     browser = await chromium.launch({
       executablePath,
       headless: true,
-      args: ['--no-sandbox', '--disable-dev-shm-usage'],
+      args: launchArgs,
     });
 
     for (const theme of THEMES) {
@@ -258,6 +267,23 @@ async function main() {
             },
             { routePath: route.path, expectedTheme: theme },
           );
+
+          // Test interactive Studio screenshot gallery tabs on /studio/ once on desktop light
+          if (route.path === '/studio/' && vp.name === 'desktop' && theme === 'light') {
+            const pipeTab = page.locator('[data-gallery-tab="visual-pipeline"]');
+            if ((await pipeTab.count()) > 0) {
+              await pipeTab.click();
+              const selected = await pipeTab.getAttribute('aria-selected');
+              const panelHidden = await page.locator('[data-gallery-panel="visual-pipeline"]').evaluate((el) => el.hidden);
+              if (selected !== 'true' || panelHidden) {
+                failures.push('/studio/ interactive screenshot gallery tab "visual-pipeline" did not activate cleanly');
+              }
+              await page.locator('[data-gallery-tab="ecosystem-hub"]').click();
+              await page.evaluate(() => window.scrollTo(0, 0));
+            } else {
+              failures.push('/studio/ missing interactive Studio screenshot gallery tabs');
+            }
+          }
 
           // Test interactive benchmark filter on /architecture/ once on desktop light
           if (route.path === '/architecture/' && vp.name === 'desktop' && theme === 'light') {

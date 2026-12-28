@@ -267,6 +267,69 @@ y.backprop()!`;
     </div>
   </section>
 
+  <section id="studio-preview" class="section-tight" aria-labelledby="home-studio-preview-heading">
+    <div class="container">
+      <div class="card home-studio-preview">
+        <div class="home-studio-copy">
+          <div class="home-studio-badges">
+            <span class="eyebrow eyebrow-studio">Native Desktop Workbench · Studio v0.3.0</span>
+            <span class="badge badge-studio">Powered by Vulpi v0.25.0+</span>
+          </div>
+          <h2 id="home-studio-preview-heading">Visual Pipelines, Reactive Notebooks, and Embedded Science-MCP in One Binary</h2>
+          <p class="home-studio-lede">
+            Run 36 bounded kernels across all 10 Vlang Science domains without Conda environments or Electron overhead. Build parallel visual node-flow DAGs, inspect pure-V WCAG 2.2 AA plots, track runs in SQLite, and invoke 32 in-process <code>science-mcp</code> tools with 10 sandboxed <code>ui://</code> apps.
+          </p>
+          <div class="home-studio-minis">
+            {
+              [STUDIO_DATA.screenshots[0], STUDIO_DATA.screenshots[2], STUDIO_DATA.screenshots[3]].map((shot) => (
+                <a class="home-studio-mini" href="/studio/#live-gallery">
+                  <img
+                    src={shot.src}
+                    width={shot.width}
+                    height={shot.height}
+                    alt={shot.alt}
+                    loading="eager"
+                    decoding="async"
+                  />
+                  <span>{shot.tabLabel}</span>
+                </a>
+              ))
+            }
+          </div>
+          <div class="home-studio-actions">
+            <a class="btn btn-studio" href="/studio/#live-gallery">Explore Live Studio Gallery →</a>
+            <a class="btn" href="/studio/#compare">Compare vs Anaconda &amp; JupyterLab</a>
+            <a class="btn" href="/studio/#downloads">Download Installers</a>
+          </div>
+        </div>
+
+        <a
+          class="home-studio-stage"
+          href="/studio/#live-gallery"
+          aria-label="Open interactive Vlang Science Studio v0.3.0 screenshot gallery"
+        >
+          <div class="home-studio-bar" aria-hidden="true">
+            <span class="hs-dot hs-dot-fox"></span>
+            <span class="hs-dot hs-dot-amber"></span>
+            <span class="hs-dot hs-dot-blue"></span>
+            <span class="mono hs-bar-label">Vlang Science Studio v0.3.0 · Visual Pipeline Canvas</span>
+          </div>
+          <picture>
+            <source srcset={STUDIO_DATA.screenshots[1].src} type="image/webp" />
+            <img
+              src={STUDIO_DATA.screenshots[1].src}
+              width={STUDIO_DATA.screenshots[1].width}
+              height={STUDIO_DATA.screenshots[1].height}
+              alt={STUDIO_DATA.screenshots[1].alt}
+              loading="eager"
+              decoding="async"
+            />
+          </picture>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <section id="studio-download" class="section-tight" aria-label="Download Vlang Science Studio powered by Vulpi">
     <div class="container">
       <StudioDownloadShowcase variant="compact" />
@@ -591,6 +654,164 @@ y.backprop()!`;
   .studio-vulpi-strip:hover { text-decoration: none; border-color: var(--accent-studio); transform: translateY(-1px); }
   .studio-vulpi-strip img { width: 60px; height: 60px; flex-shrink: 0; display: block; }
   .studio-vulpi-strip strong { color: var(--ink-primary); }
+
+  .home-studio-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1.65rem;
+    border-radius: var(--radius-lg);
+    border-top: 3px solid var(--accent-studio);
+    background:
+      radial-gradient(circle at 8% 15%, rgba(255, 138, 61, 0.09), transparent 46%),
+      radial-gradient(circle at 92% 85%, rgba(56, 189, 248, 0.08), transparent 45%),
+      var(--bg-surface);
+  }
+
+  :global(html[data-theme='dark']) .home-studio-preview {
+    background:
+      radial-gradient(circle at 8% 15%, rgba(251, 146, 60, 0.13), transparent 46%),
+      radial-gradient(circle at 92% 85%, rgba(56, 189, 248, 0.1), transparent 45%),
+      var(--bg-surface);
+  }
+
+  .home-studio-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .home-studio-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .home-studio-badges .eyebrow {
+    margin-bottom: 0;
+  }
+
+  .home-studio-copy h2 {
+    margin-bottom: 0;
+  }
+
+  .home-studio-lede {
+    margin-bottom: 0;
+    font-size: 0.95rem;
+  }
+
+  .home-studio-minis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .home-studio-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.3rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-surface);
+    color: var(--ink-secondary);
+    text-decoration: none;
+    font-size: 0.74rem;
+    font-weight: 600;
+    transition: border-color 0.15s ease, transform 0.15s ease, color 0.15s ease;
+  }
+
+  .home-studio-mini:hover {
+    text-decoration: none;
+    border-color: var(--accent-studio);
+    color: var(--accent-studio);
+    transform: translateY(-1px);
+  }
+
+  .home-studio-mini img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .home-studio-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .home-studio-stage {
+    display: block;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    overflow: hidden;
+    background-color: #0b1120;
+    text-decoration: none;
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.18s ease, transform 0.18s ease;
+  }
+
+  .home-studio-stage:hover {
+    text-decoration: none;
+    border-color: var(--accent-studio);
+    transform: translateY(-2px);
+  }
+
+  .home-studio-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.52rem 0.85rem;
+    background-color: var(--bg-muted);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .hs-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 9999px;
+    display: inline-block;
+  }
+
+  .hs-dot-fox { background-color: #f97316; }
+  .hs-dot-amber { background-color: #f59e0b; }
+  .hs-dot-blue { background-color: #38bdf8; }
+
+  .hs-bar-label {
+    margin-left: 0.4rem;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .home-studio-stage img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  @media (max-width: 960px) {
+    .home-studio-preview {
+      grid-template-columns: 1fr;
+      padding: 1.25rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .home-studio-minis {
+      grid-template-columns: 1fr;
+    }
+  }
 
   .stack-install-grid { align-items: stretch; }
   .maturity-footer { margin-top: 1.1rem; display: flex; flex-wrap: wrap; gap: 0.65rem; }
