@@ -180,6 +180,22 @@ async function main() {
           } catch {}
         }, theme);
 
+        // Stub third-party images (e.g. shields.io badges in v doc READMEs) to prevent external 408/503 flakes
+        await context.route('**/*', (reqRoute) => {
+          const url = reqRoute.request().url();
+          if (url.startsWith(baseUrl) || url.startsWith('data:') || url.startsWith('blob:')) {
+            return reqRoute.continue();
+          }
+          if (reqRoute.request().resourceType() === 'image') {
+            return reqRoute.fulfill({
+              status: 200,
+              contentType: 'image/svg+xml',
+              body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+            });
+          }
+          return reqRoute.continue();
+        });
+
         const page = await context.newPage();
 
         for (const route of routes) {
