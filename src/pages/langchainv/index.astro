@@ -7,7 +7,7 @@ import { LANGCHAINV_DATA } from '../../data/new-products';
 const prod = ALL_PRODUCTS.find((p) => p.id === 'langchainv')!;
 ---
 
-<BaseLayout title="LangChainV — AI Engineering Framework in V" description={prod.tagline}>
+<BaseLayout title="LangChainV: AI Engineering Framework in V" description={prod.tagline}>
   <section class="section prod-hero">
     <div class="container">
       <div class="card hero-card-lcv">
@@ -25,6 +25,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'langchainv')!;
         <p class="hero-lede">{prod.summary}</p>
         <div class="hero-actions">
           <a class="btn btn-lcv" href="/langchainv/api/">API Reference</a>
+          <a class="btn" href={prod.releasesUrl} target="_blank" rel="noopener noreferrer">Release {prod.version}</a>
           <a class="btn" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #6)</a>
           <a class="btn" href="#migration">Migration Guide (v0.2.0)</a>
@@ -94,7 +95,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'langchainv')!;
   <section id="security" class="section-tight" aria-labelledby="lcv-packages-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-lcv">AI Engineering Vertical Slice (v0.2.0)</span>
+        <span class="eyebrow eyebrow-lcv">AI Engineering Suite ({prod.version})</span>
         <h2 id="lcv-packages-heading">Streaming, Structured Outputs, Stateful Agents, RAG, MCP &amp; Prompt-Guard</h2>
         <p>
           Covers 16+ model adapters, 13 vector stores, SSE/NDJSON streaming, JSON-Schema retry/repair, SQLite/in-memory checkpointed agents, hybrid BM25+dense RRF retrieval with <code>vlib/x/lsh</code>, <code>vlib/mcp</code> + A2A + OTel, offline replay testing via <code>vlib/x/httpreplay</code>, evals, <code>vlib/x/secret</code> redaction, and prompt-injection defenses.

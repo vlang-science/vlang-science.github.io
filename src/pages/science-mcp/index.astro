@@ -1,13 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
+import MultiPlatformInstall from '../../components/MultiPlatformInstall.astro';
 import { ALL_PRODUCTS } from '../../data/ecosystem';
 import { SCIENCE_MCP_DATA } from '../../data/new-products';
 
 const prod = ALL_PRODUCTS.find((p) => p.id === 'science-mcp')!;
 ---
 
-<BaseLayout title="Science MCP — Bounded Scientific MCP Server & Skills in V" description={prod.tagline}>
+<BaseLayout title="Science MCP v0.2.0: Bounded Scientific MCP Server & Skills in V" description={prod.tagline}>
   <section class="section prod-hero">
     <div class="container">
       <div class="card hero-card-mcp">
@@ -24,8 +25,9 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'science-mcp')!;
         </div>
         <p class="hero-lede">{prod.summary}</p>
         <div class="hero-actions">
-          <a class="btn btn-mcp" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-          <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #8)</a>
+          <a class="btn btn-mcp" href="#install">Install v0.2.0</a>
+          <a class="btn" href={prod.releasesUrl} target="_blank" rel="noopener noreferrer">Release v0.2.0 ↗</a>
+          <a class="btn" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           <a class="btn" href="#safety">Safety Contract</a>
           <a class="btn" href="#tools">32 Tools &amp; 10 MCP Apps</a>
           <a class="btn" href="/architecture/#security-audit">Security Audit</a>
@@ -51,19 +53,26 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'science-mcp')!;
     </div>
   </section>
 
+  <section id="install" class="section-tight" aria-labelledby="mcp-install-heading">
+    <div class="container">
+      <h2 id="mcp-install-heading" class="sr-only">Multi-Platform Installation for Science MCP v0.2.0</h2>
+      <MultiPlatformInstall product="science-mcp" accent="mcp" />
+    </div>
+  </section>
+
   <section class="section-tight" aria-labelledby="mcp-quick-heading">
     <div class="container">
       <div class="grid-2 quick-grid">
         <div class="card install-card">
-          <span class="eyebrow eyebrow-mcp">Installation &amp; VPM Symlink Contract</span>
+          <span class="eyebrow eyebrow-mcp">Source Build &amp; VPM Symlink Contract</span>
           <h2 id="mcp-quick-heading">Built Directly on <code>vlib/mcp</code></h2>
           <p>
-            Because V module identifiers disallow hyphens (<code>-</code>), <code>v.mod</code> declares <code>name: 'science_mcp'</code> while the GitHub repository is <code>vlang-science/science-mcp</code>. When cloning manually under <code>science-mcp</code>, create the symlink so <code>import science_mcp.*</code> resolves cleanly.
+            Because V module identifiers disallow hyphens (<code>-</code>), <code>v.mod</code> declares <code>name: 'science_mcp'</code> while the GitHub repository is <code>vlang-science/science-mcp</code>. When installing from Git source under <code>science-mcp</code>, create the symlink so <code>import science_mcp.*</code> resolves cleanly.
           </p>
           <CodeBlock
-            title="Install Science MCP, create symlink & run standalone CLI"
+            title="Install Science MCP from Git, create symlink & run standalone CLI"
             lang="sh"
-            code={`${prod.installCmd}\nln -sfn ~/.vmodules/science-mcp ~/.vmodules/science_mcp\nv -prod -o science-mcp ~/.vmodules/science_mcp/cmd/science-mcp`}
+            code={`v install --git https://github.com/vlang-science/science-mcp\nln -sfn ~/.vmodules/science-mcp ~/.vmodules/science_mcp\nv -prod -o science-mcp ~/.vmodules/science_mcp/cmd/science-mcp`}
           />
         </div>
         <CodeBlock title="science_mcp_in_process.v" lang="v" code={SCIENCE_MCP_DATA.snippet} />

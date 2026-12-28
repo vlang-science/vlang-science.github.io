@@ -15,7 +15,7 @@ const vpqc = STAGED_PROJECTS.vpqc;
 ---
 
 <BaseLayout
-  title="VPQC — The V Post-Quantum Cryptography Library"
+  title="VPQC: The V Post-Quantum Cryptography Library"
   description={vpqc.tagline}
 >
   <section class="section vpqc-hero">
@@ -57,8 +57,8 @@ const vpqc = STAGED_PROJECTS.vpqc;
       <div class="callout callout-gate gate-callout">
         <h2 id="vpqc-gate-heading">Mandatory Independent Expert Review Gate (<code>v1.0.0</code> Blocker)</h2>
         <p>
-          <strong><code>vpqc v0.4.0</code> has NOT yet completed an independent third-party cryptographic and constant-time side-channel audit.</strong>
-          NIST FIPS 203/204/205 KATs, OpenSSL <code>4.1.1</code> differential checks, RFC 9180 Appendix A.1.1 HPKE vectors, and CI <code>dudect</code> Welch t-tests are necessary regression controls, not a certification substitute. Per <code>docs/EXPERT_REVIEW_GATE.md</code>, <strong><code>v1.0.0</code> production certification is explicitly blocked</strong> until independent reviewers sign off on Gates A–D (including full-primitive <code>ctgrind</code>/assembly checks and <code>x.crypto.mldsa</code> inner heap slice zeroization).
+          <strong><code>vpqc {vpqc.version}</code> has NOT yet completed an independent third-party cryptographic and constant-time side-channel audit.</strong>
+          NIST FIPS 203/204/205 KATs, OpenSSL <code>4.1.1</code> differential checks, RFC 9180 Appendix A.1.1 HPKE vectors, and CI <code>dudect</code> Welch t-tests are necessary regression controls, not a certification substitute. Per <code>docs/EXPERT_REVIEW_GATE.md</code>, <strong><code>v1.0.0</code> production certification is explicitly blocked</strong> until independent reviewers sign off on Gates A-D (including full-primitive <code>ctgrind</code>/assembly checks and <code>x.crypto.mldsa</code> inner heap slice zeroization).
         </p>
       </div>
     </div>

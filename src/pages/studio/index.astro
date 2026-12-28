@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
+import MultiPlatformInstall from '../../components/MultiPlatformInstall.astro';
 import StudioDownloadShowcase from '../../components/StudioDownloadShowcase.astro';
 import StudioScreenshotGallery from '../../components/StudioScreenshotGallery.astro';
 import { ALL_PRODUCTS } from '../../data/ecosystem';
@@ -95,8 +96,9 @@ const heroShot = STUDIO_DATA.screenshots[1];
   </section>
 
   <section id="downloads" class="section-tight" aria-label="Download Vlang Science Studio">
-    <div class="container">
+    <div class="container studio-download-stack">
       <StudioDownloadShowcase variant="full" />
+      <MultiPlatformInstall product="studio" accent="studio" />
     </div>
   </section>
 
@@ -214,7 +216,7 @@ const heroShot = STUDIO_DATA.screenshots[1];
           <CodeBlock
             title="Install Studio & Vulpi from GitHub"
             lang="sh"
-            code={`${prod.installCmd}\nv install --git https://github.com/vulpi-apps/vulpi\n# Requires sibling vsl, vtl, vql, vdl, vsciml, vsim in ~/.vmodules/`}
+            code={`v install --git https://github.com/vlang-science/studio\nv install --git https://github.com/vulpi-apps/vulpi\n# Requires sibling vsl, vtl, vql, vdl, vsciml, vsim in ~/.vmodules/`}
           />
         </div>
         <CodeBlock title="studio_sandboxed_dag.v" lang="v" code={STUDIO_DATA.snippet} />
@@ -422,6 +424,12 @@ const heroShot = STUDIO_DATA.screenshots[1];
   .live-hero-links a {
     color: var(--accent-studio);
     font-weight: 600;
+  }
+
+  .studio-download-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
   }
 
   .studio-compare-table th.col-studio {

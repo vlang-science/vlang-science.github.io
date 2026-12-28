@@ -1,0 +1,567 @@
+---
+import CodeBlock from './CodeBlock.astro';
+import { DISTRIBUTION_REPOS } from '../data/ecosystem';
+
+interface Props {
+  product?: 'all' | 'studio' | 'llama.v' | 'science-mcp';
+  accent?: 'v' | 'studio' | 'llamav' | 'mcp';
+  eyebrow?: string;
+  heading?: string;
+  subtitle?: string;
+  idPrefix?: string;
+}
+
+const {
+  product = 'all',
+  accent = 'v',
+  eyebrow,
+  heading,
+  subtitle,
+  idPrefix = `mp-install-${product.replace('.', '-')}`,
+} = Astro.props;
+
+interface TabDef {
+  id: string;
+  label: string;
+  title: string;
+  code: string;
+  note: string;
+  links: { label: string; href: string }[];
+}
+
+const configByProduct: Record<
+  'all' | 'studio' | 'llama.v' | 'science-mcp',
+  {
+    eyebrow: string;
+    heading: string;
+    subtitle: string;
+    tabs: TabDef[];
+  }
+> = {
+  all: {
+    eyebrow: 'Multi-Platform Distribution · Homebrew, AUR, Prebuilt Installers & Source',
+    heading: 'Install Vlang Science Tools on macOS, Linux & Windows',
+    subtitle:
+      'Install Vlang Science Studio v0.3.0, llama.v v0.2.0, and Science MCP v0.2.0 via our official Homebrew Tap, Arch Linux AUR packages, signed release installers/tarballs, or build from source with V 0.5.3.',
+    tabs: [
+      {
+        id: 'homebrew',
+        label: 'Homebrew (macOS & Linux)',
+        title: 'Install via vlang-science/homebrew-tap',
+        code: `# Vlang Science Studio v0.3.0 (macOS Cask / Linux Formula)
+brew install --cask vlang-science/tap/vlang-science-studio   # macOS
+brew install vlang-science/tap/vlang-science-studio          # Linux
+
+# llama.v v0.2.0 (macOS & Linux)
+brew install vlang-science/tap/llama-v
+
+# Science MCP v0.2.0 (macOS & Linux)
+brew install vlang-science/tap/science-mcp`,
+        note: 'Backed by vlang-science/homebrew-tap with SHA256-verified release archives for Apple Silicon macOS and Linux x86_64.',
+        links: [
+          { label: 'vlang-science/homebrew-tap', href: DISTRIBUTION_REPOS.homebrewTapUrl },
+          { label: 'Studio v0.3.0', href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0' },
+          { label: 'llama.v v0.2.0', href: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.0' },
+          { label: 'Science MCP v0.2.0', href: 'https://github.com/vlang-science/science-mcp/releases/tag/v0.2.0' },
+        ],
+      },
+      {
+        id: 'aur',
+        label: 'Arch Linux (AUR)',
+        title: 'Install prebuilt binary packages from AUR',
+        code: `# Vlang Science Studio v0.3.0
+yay -S vlang-science-studio-bin
+
+# llama.v v0.2.0
+yay -S llama-v-bin
+
+# Science MCP v0.2.0
+yay -S science-mcp-bin`,
+        note: 'Works with yay, paru, or manual makepkg -si from our AUR packaging repository.',
+        links: [
+          { label: 'vlang-science/aur-package', href: DISTRIBUTION_REPOS.aurRepoUrl },
+          { label: 'vlang-science-studio-bin', href: DISTRIBUTION_REPOS.aurStudioUrl },
+          { label: 'llama-v-bin', href: DISTRIBUTION_REPOS.aurLlamaVUrl },
+          { label: 'science-mcp-bin', href: DISTRIBUTION_REPOS.aurScienceMcpUrl },
+        ],
+      },
+      {
+        id: 'installers',
+        label: 'Prebuilt Installers & Tarballs',
+        title: 'Verify SHA256SUMS after downloading release archives',
+        code: `# Studio v0.3.0: macOS Apple Silicon .dmg, Linux .deb/.AppImage/.tar.gz, Windows setup.exe/.zip (+ SHA256SUMS + CycloneDX SBOM)
+# llama.v v0.2.0: 7 native targets (Linux CPU/Vulkan/OpenCL, macOS ARM64 Metal/Vulkan/CPU, Windows CUDA + SHA256SUMS)
+# Science MCP v0.2.0: linux-x86_64 and macos-arm64 tarballs (+ SHA256SUMS)
+
+sha256sum -c SHA256SUMS --ignore-missing`,
+        note: 'Every GitHub release publishes verifiable SHA256SUMS checksums, and Studio v0.3.0 also ships a CycloneDX SBOM.',
+        links: [
+          { label: 'Studio v0.3.0 Assets', href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0' },
+          { label: 'llama.v v0.2.0 Assets (7 targets)', href: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.0' },
+          { label: 'Science MCP v0.2.0 Assets', href: 'https://github.com/vlang-science/science-mcp/releases/tag/v0.2.0' },
+        ],
+      },
+      {
+        id: 'source',
+        label: 'Build from Source',
+        title: 'Build with V 0.5.3 from GitHub',
+        code: `# Install core scientific & tensor V modules
+v install --git https://github.com/vlang-science/vsl
+v install --git https://github.com/vlang-science/vtl
+
+# Build llama.v CLI + server + llama-bench
+git clone https://github.com/vlang-science/llama.v && cd llama.v
+v install --locked && v -prod -o llama-v .
+
+# Install Science MCP & build standalone CLI
+v install --git https://github.com/vlang-science/science-mcp
+ln -sfn ~/.vmodules/science-mcp ~/.vmodules/science_mcp
+v -prod -o science-mcp ~/.vmodules/science_mcp/cmd/science-mcp`,
+        note: 'All 11 Vlang Science repositories compile cleanly with V 0.5.3 (d339825c96) on Linux, macOS, and Windows.',
+        links: [
+          { label: 'All 11 Repositories', href: 'https://github.com/vlang-science' },
+          { label: 'Studio Source', href: 'https://github.com/vlang-science/studio' },
+          { label: 'llama.v Source', href: 'https://github.com/vlang-science/llama.v' },
+        ],
+      },
+    ],
+  },
+  studio: {
+    eyebrow: 'Multi-Platform Install · Studio v0.3.0',
+    heading: 'Install via Homebrew, Arch AUR, Native Installers, or Source',
+    subtitle:
+      'Choose a package manager or download verified native installers (macOS Apple Silicon .dmg, Linux .deb/.AppImage/.tar.gz, Windows setup.exe/.zip) with SHA256SUMS and CycloneDX SBOM.',
+    tabs: [
+      {
+        id: 'homebrew',
+        label: 'Homebrew',
+        title: 'Install Vlang Science Studio v0.3.0 with Homebrew',
+        code: `# macOS (Apple Silicon Cask)
+brew install --cask vlang-science/tap/vlang-science-studio
+
+# Linux (Homebrew Formula)
+brew install vlang-science/tap/vlang-science-studio`,
+        note: 'Maintained in vlang-science/homebrew-tap with pinned SHA256 checksums for Studio v0.3.0.',
+        links: [
+          { label: 'vlang-science/homebrew-tap', href: DISTRIBUTION_REPOS.homebrewTapUrl },
+          { label: 'Studio v0.3.0 Release', href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0' },
+        ],
+      },
+      {
+        id: 'aur',
+        label: 'Arch Linux (AUR)',
+        title: 'Install vlang-science-studio-bin on Arch Linux',
+        code: `yay -S vlang-science-studio-bin`,
+        note: 'Installs the prebuilt v0.3.0 binary, desktop entry, and icon directly from the official GitHub Release.',
+        links: [
+          { label: 'AUR: vlang-science-studio-bin', href: DISTRIBUTION_REPOS.aurStudioUrl },
+          { label: 'vlang-science/aur-package', href: DISTRIBUTION_REPOS.aurRepoUrl },
+        ],
+      },
+      {
+        id: 'installers',
+        label: 'Direct Installers',
+        title: 'Verify Studio v0.3.0 installers & SBOM',
+        code: `# Download from https://github.com/vlang-science/studio/releases/tag/v0.3.0:
+# - macOS Apple Silicon: .dmg
+# - Linux x86_64:        .deb, .AppImage, .tar.gz
+# - Windows x64:         setup.exe, .zip
+# - Integrity & supply chain: SHA256SUMS + CycloneDX SBOM
+
+sha256sum -c SHA256SUMS --ignore-missing`,
+        note: 'Zero bundled Chromium or Electron runtime; uses native OS webviews (WebKitGTK, WKWebView, WebView2).',
+        links: [
+          { label: 'Studio v0.3.0 Release & SBOM', href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0' },
+          { label: 'All Releases', href: 'https://github.com/vlang-science/studio/releases' },
+        ],
+      },
+      {
+        id: 'source',
+        label: 'Build from Source',
+        title: 'Install Studio & Vulpi from GitHub (V 0.5.3+)',
+        code: `v install --git https://github.com/vlang-science/studio
+v install --git https://github.com/vulpi-apps/vulpi
+# Requires sibling vsl, vtl, vql, vdl, vpqc, vsciml, vsim, science-mcp in ~/.vmodules/`,
+        note: 'Compiles directly from Pure V source with Vulpi v0.25.0+ and embedded science-mcp v0.2.0.',
+        links: [
+          { label: 'vlang-science/studio', href: 'https://github.com/vlang-science/studio' },
+          { label: 'vulpi-apps/vulpi', href: 'https://github.com/vulpi-apps/vulpi' },
+        ],
+      },
+    ],
+  },
+  'llama.v': {
+    eyebrow: 'Multi-Platform Install · llama.v v0.2.0',
+    heading: 'Install llama.v via Homebrew, Arch AUR, 7 Prebuilt Targets, or Source',
+    subtitle:
+      'Single native binary providing drop-in llama-cli, llama-server, llama-bench, llama-embedding, and llama-tokenize dispatch via subcommand or argv[0] symlink.',
+    tabs: [
+      {
+        id: 'homebrew',
+        label: 'Homebrew (macOS & Linux)',
+        title: 'Install llama.v v0.2.0 via Homebrew Tap',
+        code: `brew install vlang-science/tap/llama-v
+
+# Run CLI, OpenAI server, or built-in llama-bench
+llama-v -m models/stories260K.gguf -p 'Once upon a time' -n 64
+llama-v server -m models/stories260K.gguf --port 8080
+llama-v bench -m models/stories260K.gguf -o md`,
+        note: 'Installs llama-v from vlang-science/homebrew-tap on macOS ARM64 and Linux x86_64.',
+        links: [
+          { label: 'vlang-science/homebrew-tap', href: DISTRIBUTION_REPOS.homebrewTapUrl },
+          { label: 'llama.v v0.2.0 Release', href: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.0' },
+        ],
+      },
+      {
+        id: 'aur',
+        label: 'Arch Linux (AUR)',
+        title: 'Install llama-v-bin from AUR',
+        code: `yay -S llama-v-bin
+
+# Verify version & built-in subcommands
+llama-v --help`,
+        note: 'Installs the prebuilt Linux x86_64 binary packaged from the v0.2.0 GitHub release.',
+        links: [
+          { label: 'AUR: llama-v-bin', href: DISTRIBUTION_REPOS.aurLlamaVUrl },
+          { label: 'vlang-science/aur-package', href: DISTRIBUTION_REPOS.aurRepoUrl },
+        ],
+      },
+      {
+        id: 'installers',
+        label: 'Prebuilt Tarballs (7 Targets)',
+        title: '7 native prebuilt targets + SHA256SUMS',
+        code: `# Download your target from https://github.com/vlang-science/llama.v/releases/tag/v0.2.0:
+# - Linux x86_64:  CPU, Vulkan, OpenCL
+# - macOS ARM64:   Metal, Vulkan, CPU
+# - Windows x86_64: CUDA
+# Plus SHA256SUMS checksum verification:
+
+sha256sum -c SHA256SUMS --ignore-missing
+tar -xzf llama-v-v0.2.0-*.tar.gz`,
+        note: 'Create symlinks (llama-cli, llama-server, llama-bench, llama-embedding, llama-tokenize) to llama-v for 1:1 argv[0] drop-in dispatch.',
+        links: [
+          { label: 'Download v0.2.0 Tarballs', href: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.0' },
+          { label: 'Head-to-Head Benchmarks', href: 'https://github.com/vlang-science/llama.v/blob/main/docs/head-to-head-benchmark.md' },
+        ],
+      },
+      {
+        id: 'source',
+        label: 'Build from Source',
+        title: 'Compile llama.v v0.2.0 from GitHub (V 0.5.3)',
+        code: `git clone https://github.com/vlang-science/llama.v.git
+cd llama.v
+v install --locked
+v -prod -o llama-v .
+# Optional GPU backends: -d vulkan, -d metal, -d cuda_driver, -d opencl
+./llama-v -m models/stories260K.gguf -p 'Once upon a time' -n 32`,
+        note: 'Use -cflags "-O3 -march=native" for maximum host SIMD throughput on x86_64 AVX2/FMA or Apple Silicon NEON.',
+        links: [
+          { label: 'vlang-science/llama.v', href: 'https://github.com/vlang-science/llama.v' },
+          { label: 'docs/engine-parity.md', href: 'https://github.com/vlang-science/llama.v/blob/main/docs/engine-parity.md' },
+        ],
+      },
+    ],
+  },
+  'science-mcp': {
+    eyebrow: 'Multi-Platform Install · Science MCP v0.2.0',
+    heading: 'Install science-mcp via Homebrew, Arch AUR, Direct Tarballs, or Source',
+    subtitle:
+      'Run the standalone cmd/science-mcp stdio or Streamable HTTP MCP server anywhere with 32 bounded typed tools, 10 WCAG 2.2 AA ui:// MCP Apps, and 8 agent skills.',
+    tabs: [
+      {
+        id: 'homebrew',
+        label: 'Homebrew (macOS & Linux)',
+        title: 'Install Science MCP v0.2.0 via Homebrew Tap',
+        code: `brew install vlang-science/tap/science-mcp
+
+# Start stdio MCP server or inspect available tools
+science-mcp --help`,
+        note: 'Installs prebuilt science-mcp v0.2.0 binaries for macOS ARM64 and Linux x86_64 from vlang-science/homebrew-tap.',
+        links: [
+          { label: 'vlang-science/homebrew-tap', href: DISTRIBUTION_REPOS.homebrewTapUrl },
+          { label: 'Science MCP v0.2.0 Release', href: 'https://github.com/vlang-science/science-mcp/releases/tag/v0.2.0' },
+        ],
+      },
+      {
+        id: 'aur',
+        label: 'Arch Linux (AUR)',
+        title: 'Install science-mcp-bin from AUR',
+        code: `yay -S science-mcp-bin
+
+# Verify installation
+science-mcp --help`,
+        note: 'Packaged directly from the SHA256-verified v0.2.0 Linux release tarball.',
+        links: [
+          { label: 'AUR: science-mcp-bin', href: DISTRIBUTION_REPOS.aurScienceMcpUrl },
+          { label: 'vlang-science/aur-package', href: DISTRIBUTION_REPOS.aurRepoUrl },
+        ],
+      },
+      {
+        id: 'installers',
+        label: 'Direct Tarballs',
+        title: 'Download prebuilt tarballs (linux-x86_64, macos-arm64)',
+        code: `# Download from https://github.com/vlang-science/science-mcp/releases/tag/v0.2.0:
+# - science-mcp-v0.2.0-linux-x86_64.tar.gz
+# - science-mcp-v0.2.0-macos-arm64.tar.gz
+# - SHA256SUMS
+
+sha256sum -c SHA256SUMS --ignore-missing
+tar -xzf science-mcp-v0.2.0-*.tar.gz`,
+        note: 'Standalone binary with zero external runtime dependencies and all 10 ui:// MCP Apps embedded.',
+        links: [
+          { label: 'Download v0.2.0 Tarballs', href: 'https://github.com/vlang-science/science-mcp/releases/tag/v0.2.0' },
+          { label: 'All Releases', href: 'https://github.com/vlang-science/science-mcp/releases' },
+        ],
+      },
+      {
+        id: 'source',
+        label: 'Build from Source',
+        title: 'Install Science MCP via VPM, symlink & build CLI',
+        code: `v install --git https://github.com/vlang-science/science-mcp
+ln -sfn ~/.vmodules/science-mcp ~/.vmodules/science_mcp
+v -prod -o science-mcp ~/.vmodules/science_mcp/cmd/science-mcp`,
+        note: 'V module identifiers disallow hyphens, so linking science-mcp to science_mcp lets import science_mcp.* resolve cleanly.',
+        links: [
+          { label: 'vlang-science/science-mcp', href: 'https://github.com/vlang-science/science-mcp' },
+        ],
+      },
+    ],
+  },
+};
+
+const cfg = configByProduct[product];
+const resolvedEyebrow = eyebrow ?? cfg.eyebrow;
+const resolvedHeading = heading ?? cfg.heading;
+const resolvedSubtitle = subtitle ?? cfg.subtitle;
+---
+
+<div class:list={['mp-install card', `mp-accent-${accent}`]} data-mp-install-root>
+  <div class="mp-header">
+    <div class="mp-title-block">
+      <span class:list={['eyebrow', accent !== 'v' ? `eyebrow-${accent}` : '']}>{resolvedEyebrow}</span>
+      <h3>{resolvedHeading}</h3>
+      <p class="mp-subtitle">{resolvedSubtitle}</p>
+    </div>
+
+    <div class="mp-tablist" role="tablist" aria-label={`Installation options for ${product}`}>
+      {
+        cfg.tabs.map((tab, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`${idPrefix}-tab-${tab.id}`}
+            aria-controls={`${idPrefix}-panel-${tab.id}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            tabindex={idx === 0 ? 0 : -1}
+            class:list={['mp-tab-btn', { active: idx === 0 }]}
+            data-mp-tab={tab.id}
+          >
+            {tab.label}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="mp-panels">
+    {
+      cfg.tabs.map((tab, idx) => (
+        <div
+          role="tabpanel"
+          id={`${idPrefix}-panel-${tab.id}`}
+          aria-labelledby={`${idPrefix}-tab-${tab.id}`}
+          class:list={['mp-panel', { active: idx === 0 }]}
+          data-mp-panel={tab.id}
+          hidden={idx !== 0}
+        >
+          <CodeBlock title={tab.title} lang="sh" code={tab.code} />
+          <div class="mp-panel-foot">
+            <p class="mp-note">{tab.note}</p>
+            <div class="mp-links mono">
+              {
+                tab.links.map((lnk) => (
+                  <a href={lnk.href} target="_blank" rel="noopener noreferrer">
+                    {lnk.label} ↗
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="mp-distro-bar mono">
+    <span>Official Distribution Channels:</span>
+    <a href={DISTRIBUTION_REPOS.homebrewTapUrl} target="_blank" rel="noopener noreferrer">
+      Homebrew Tap (vlang-science/homebrew-tap) ↗
+    </a>
+    <span aria-hidden="true">·</span>
+    <a href={DISTRIBUTION_REPOS.aurRepoUrl} target="_blank" rel="noopener noreferrer">
+      Arch AUR Packages (vlang-science/aur-package) ↗
+    </a>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-mp-install-root]').forEach((root) => {
+    if (root.dataset.mpBound === '1') return;
+    root.dataset.mpBound = '1';
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mp-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-mp-panel]'));
+
+    const activate = (targetId: string, moveFocus = false) => {
+      tabs.forEach((t) => {
+        const active = t.dataset.mpTab === targetId;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', String(active));
+        t.tabIndex = active ? 0 : -1;
+        if (active && moveFocus) t.focus();
+      });
+      panels.forEach((p) => {
+        const active = p.dataset.mpPanel === targetId;
+        p.classList.toggle('active', active);
+        p.hidden = !active;
+      });
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.mpTab) activate(tab.dataset.mpTab);
+      });
+
+      tab.addEventListener('keydown', (e) => {
+        let nextIndex = -1;
+        if (e.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') nextIndex = 0;
+        else if (e.key === 'End') nextIndex = tabs.length - 1;
+
+        if (nextIndex !== -1) {
+          e.preventDefault();
+          const nextId = tabs[nextIndex].dataset.mpTab;
+          if (nextId) activate(nextId, true);
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .mp-install {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    border-top: 3px solid var(--accent-v);
+  }
+
+  .mp-accent-studio { border-top-color: var(--accent-studio); }
+  .mp-accent-llamav { border-top-color: var(--accent-llamav); }
+  .mp-accent-mcp { border-top-color: var(--accent-mcp); }
+
+  .mp-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .mp-title-block h3 {
+    margin-bottom: 0.35rem;
+    font-size: 1.25rem;
+  }
+
+  .mp-subtitle {
+    margin-bottom: 0;
+    font-size: 0.93rem;
+    max-width: 74ch;
+  }
+
+  .mp-tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.3rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-muted);
+    border: 1px solid var(--border-hairline);
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .mp-tab-btn {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.42rem 0.78rem;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .mp-tab-btn:hover {
+    color: var(--ink-primary);
+  }
+
+  .mp-tab-btn.active {
+    background-color: var(--bg-surface);
+    color: var(--accent-v);
+    border-color: var(--border-hairline);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+
+  .mp-accent-studio .mp-tab-btn.active { color: var(--accent-studio); }
+  .mp-accent-llamav .mp-tab-btn.active { color: var(--accent-llamav); }
+  .mp-accent-mcp .mp-tab-btn.active { color: var(--accent-mcp); }
+
+  .mp-panel-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .mp-note {
+    margin: 0;
+    font-size: 0.87rem;
+    color: var(--ink-muted);
+    max-width: 66ch;
+  }
+
+  .mp-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.85rem;
+    font-size: 0.78rem;
+  }
+
+  .mp-links a {
+    font-weight: 600;
+  }
+
+  .mp-distro-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.7rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-hairline);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .mp-distro-bar a {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .mp-distro-bar a:hover {
+    color: var(--accent-v);
+  }
+</style>

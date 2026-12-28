@@ -285,6 +285,30 @@ async function main() {
             }
           }
 
+          // Test interactive MultiPlatformInstall tabs on /, /studio/, /llama.v/, /science-mcp/
+          if (
+            ['/', '/studio/', '/llama.v/', '/science-mcp/'].includes(route.path) &&
+            vp.name === 'desktop' &&
+            theme === 'light'
+          ) {
+            const aurTab = page.locator('[data-mp-tab="aur"]').first();
+            if ((await aurTab.count()) > 0) {
+              await aurTab.click();
+              const selected = await aurTab.getAttribute('aria-selected');
+              const panelHidden = await page
+                .locator('[data-mp-panel="aur"]')
+                .first()
+                .evaluate((el) => el.hidden);
+              if (selected !== 'true' || panelHidden) {
+                failures.push(`${route.path} MultiPlatformInstall "aur" tab did not activate cleanly`);
+              }
+              await page.locator('[data-mp-tab="homebrew"]').first().click();
+              await page.evaluate(() => window.scrollTo(0, 0));
+            } else {
+              failures.push(`${route.path} missing MultiPlatformInstall tabs`);
+            }
+          }
+
           // Test interactive benchmark filter on /architecture/ once on desktop light
           if (route.path === '/architecture/' && vp.name === 'desktop' && theme === 'light') {
             const quantumBtn = page.locator('[data-bench-filter="quantum-crypto"]');

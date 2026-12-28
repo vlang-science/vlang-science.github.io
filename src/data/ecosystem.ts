@@ -134,12 +134,23 @@ export interface EcosystemBenchmarkItem {
 
 export interface HomepageBenchmarkHighlight {
   product: string;
-  cssSlug: 'vsl' | 'vtl' | 'vdl' | 'vql' | 'vpqc';
+  cssSlug: 'vsl' | 'vtl' | 'vdl' | 'vql' | 'vpqc' | 'llamav';
   prRef: string;
   headline: string;
   workload: string;
   metrics: string[];
   href: string;
+}
+
+export interface EcosystemReleaseRow {
+  id: ProductId;
+  name: string;
+  cssSlug: EcosystemProduct['cssSlug'];
+  version: string;
+  releaseUrl: string;
+  sitePath: string;
+  distribution: string;
+  highlights: string;
 }
 
 export interface SecurityAuditItem {
@@ -189,13 +200,21 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'GitHub', href: ECOSYSTEM.githubOrgUrl, external: true },
 ];
 
+export const DISTRIBUTION_REPOS = {
+  homebrewTapUrl: 'https://github.com/vlang-science/homebrew-tap',
+  aurRepoUrl: 'https://github.com/vlang-science/aur-package',
+  aurStudioUrl: 'https://aur.archlinux.org/packages/vlang-science-studio-bin',
+  aurLlamaVUrl: 'https://aur.archlinux.org/packages/llama-v-bin',
+  aurScienceMcpUrl: 'https://aur.archlinux.org/packages/science-mcp-bin',
+} as const;
+
 export const MORE_PRODUCT_LINKS: NavItem[] = [
-  { label: 'llama.v — Native GGUF Inference', href: '/llama.v/', matchPrefix: '/llama.v/' },
-  { label: 'VDL — DataFrames & Arrow', href: '/vdl/', matchPrefix: '/vdl/' },
-  { label: 'VSciML — PINNs & Neural ODEs', href: '/vsciml/', matchPrefix: '/vsciml/' },
-  { label: 'Studio — Sandboxed Notebooks', href: '/studio/', matchPrefix: '/studio/' },
-  { label: 'Science MCP — Typed Agent Tools', href: '/science-mcp/', matchPrefix: '/science-mcp/' },
-  { label: 'VSim — Physics, Control & RL', href: '/vsim/', matchPrefix: '/vsim/' },
+  { label: 'llama.v: Native GGUF Inference', href: '/llama.v/', matchPrefix: '/llama.v/' },
+  { label: 'VDL: DataFrames & Arrow', href: '/vdl/', matchPrefix: '/vdl/' },
+  { label: 'VSciML: PINNs & Neural ODEs', href: '/vsciml/', matchPrefix: '/vsciml/' },
+  { label: 'Studio: Sandboxed Notebooks', href: '/studio/', matchPrefix: '/studio/' },
+  { label: 'Science MCP: Typed Agent Tools', href: '/science-mcp/', matchPrefix: '/science-mcp/' },
+  { label: 'VSim: Physics, Control & RL', href: '/vsim/', matchPrefix: '/vsim/' },
 ];
 
 export const API_NAV_LINKS: NavItem[] = [
@@ -214,7 +233,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     id: 'vsl',
     name: 'VSL',
     fullName: 'The V Scientific Library',
-    version: 'v0.2.0-beta.7',
+    version: 'v0.2.0-beta.8',
     tagline:
       'High-performance numerical methods, BLAS/LAPACK, FFT, special functions, statistics, STFT/signal, classical ML, and GPU compute backends in V.',
     summary:
@@ -226,7 +245,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     gettingStartedPath: '/vsl/getting-started/',
     apiPath: '/vsl/api/',
     repoUrl: 'https://github.com/vlang-science/vsl',
-    releasesUrl: 'https://github.com/vlang-science/vsl/releases',
+    releasesUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0-beta.8',
     benchmarksUrl: 'https://github.com/vlang-science/vsl/tree/main/benchmarks',
     installCmd: 'v install vsl',
     installGitCmd: 'v install --git https://github.com/vlang-science/vsl',
@@ -240,7 +259,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     id: 'vtl',
     name: 'VTL',
     fullName: 'The V Tensor Library',
-    version: 'v0.2.0-beta.7',
+    version: 'v0.2.0-beta.8',
     tagline:
       'N-dimensional tensors, reverse-mode & functional autograd, transformers, GGUF Q4_0/Q8_0 inference, and VSL-backed CPU, CUDA, and Vulkan compute paths.',
     summary:
@@ -252,7 +271,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     gettingStartedPath: '/vtl/getting-started/',
     apiPath: '/vtl/api/',
     repoUrl: 'https://github.com/vlang-science/vtl',
-    releasesUrl: 'https://github.com/vlang-science/vtl/releases',
+    releasesUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0-beta.8',
     benchmarksUrl: 'https://github.com/vlang-science/vtl/tree/main/benchmarks',
     installCmd: 'v install vtl',
     installGitCmd: 'v install --git https://github.com/vlang-science/vtl',
@@ -269,19 +288,19 @@ export const STAGED_PROJECTS: Record<'vql' | 'vpqc', StagedProjectMeta> = {
     id: 'vql',
     name: 'VQL',
     fullName: 'The V Quantum Library',
-    version: 'v0.3.0',
-    statusBadge: 'alpha · v0.3.0',
+    version: 'v0.4.0',
+    statusBadge: 'alpha · v0.4.0',
     ciStatus: 'VQL CI · V Lint · 0 Open PRs',
     tagline:
       'Pure-V quantum circuits, OpenQASM 3.0 control flow, zero-alloc fused StateVector, bit-packed u64 StabilizerTableau, circuit-level QEC noise channels, Pauli-Frame QEC + DEM, Union-Find decoder, Adjoint Diff, and Lindblad RK4.',
     summary:
-      'Zero-dependency Pure-V quantum computing (v0.3.0 + QEC noise channels & OpenQASM 3.0 control flow): canonical little-endian (q0 = LSB) circuits, DAG transpiler, zero-alloc fused StateVector, bit-packed u64 Clifford tableau, circuit-level QEC noise, Union-Find decoder, Adjoint Diff, Lindblad RK4, and gated -d vql_vsl bridge.',
+      'Zero-dependency Pure-V quantum computing (v0.4.0): canonical little-endian (q0 = LSB) circuits, DAG transpiler, zero-alloc fused StateVector, bit-packed u64 Clifford tableau, circuit-level QEC noise, Union-Find decoder, Adjoint Diff, Lindblad RK4, and gated -d vql_vsl bridge.',
     logo: '/assets/brand/vql-logo.svg',
     logoAlt: 'VQL Bloch sphere quantum vector logo',
     accentColor: '#0369A1',
     sitePath: '/vql/',
     repoUrl: 'https://github.com/vlang-science/vql',
-    releasesUrl: 'https://github.com/vlang-science/vql/releases/tag/v0.3.0',
+    releasesUrl: 'https://github.com/vlang-science/vql/releases/tag/v0.4.0',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/4',
     installGitCmd: 'v install --git https://github.com/vlang-science/vql',
     apiNote: 'Browse /vql/api/ or run `v doc -m vql` locally',
@@ -296,19 +315,19 @@ export const STAGED_PROJECTS: Record<'vql' | 'vpqc', StagedProjectMeta> = {
     id: 'vpqc',
     name: 'VPQC',
     fullName: 'The V Post-Quantum Cryptography Library',
-    version: 'v0.4.0',
+    version: 'v0.5.0',
     statusBadge: 'alpha · pre-audit gate',
     ciStatus: 'VPQC CI · Isolation · KATs Verified',
     tagline:
       'Pure-V NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), all 12/12 FIPS 205 (SLH-DSA) sets, RFC 9180 Appendix A.1.1 verified DHKEM(X25519) HPKE default, gated experimental PQ-HPKE/hybrid/envelope, and mandatory expert-review gate before v1.0.0.',
     summary:
-      'Minimal-TCB post-quantum cryptography (v0.4.0, dependencies: [], libcrypto_count=0): KAT-verified FIPS 203/204/205 primitives and RFC 9180 DHKEM(X25519, HKDF-SHA256) HPKE default, with draft/custom PQ-HPKE, hybrid, and envelope APIs strictly gated behind allow_experimental_unaudited: true until independent external cryptographic review signs off for v1.0.0.',
+      'Minimal-TCB post-quantum cryptography (v0.5.0, dependencies: [], libcrypto_count=0): KAT-verified FIPS 203/204/205 primitives and RFC 9180 DHKEM(X25519, HKDF-SHA256) HPKE default, with draft/custom PQ-HPKE, hybrid, and envelope APIs strictly gated behind allow_experimental_unaudited: true until independent external cryptographic review signs off for v1.0.0.',
     logo: '/assets/brand/vpqc-logo.svg',
     logoAlt: 'VPQC cryptographic shield and lattice vector logo',
     accentColor: '#B45309',
     sitePath: '/vpqc/',
     repoUrl: 'https://github.com/vlang-science/vpqc',
-    releasesUrl: 'https://github.com/vlang-science/vpqc/releases/tag/v0.4.0',
+    releasesUrl: 'https://github.com/vlang-science/vpqc/releases/tag/v0.5.0',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/5',
     installGitCmd: 'v install --git https://github.com/vlang-science/vpqc',
     apiNote: 'Browse /vpqc/api/ or run `v doc -m vpqc` locally',
@@ -329,9 +348,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VSL',
     fullName: 'The V Scientific Library',
     domain: 'Numerical Methods & Compute',
-    version: 'v0.2.0-beta.7',
+    version: 'v0.2.0-beta.8',
     maturityTier: 'beta',
-    maturityLabel: 'beta · v0.2.0-beta.7',
+    maturityLabel: 'beta · v0.2.0-beta.8',
     tagline:
       'Pure-V BLIS AVX2+FMA BLAS, blocked LAPACK, zero-alloc SparseLU/CG/GMRES, PocketFFT, RK45, STFT, classical ML, and vsl.compute.',
     summary:
@@ -341,7 +360,7 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vsl/',
     apiPath: '/vsl/api/',
     repoUrl: 'https://github.com/vlang-science/vsl',
-    releasesUrl: 'https://github.com/vlang-science/vsl/releases',
+    releasesUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0-beta.8',
     projectNumber: '#2',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/2',
     dependencies: 'dependencies: []',
@@ -360,9 +379,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VTL',
     fullName: 'The V Tensor Library',
     domain: 'Tensors, Autograd & Deep Learning',
-    version: 'v0.2.0-beta.7',
+    version: 'v0.2.0-beta.8',
     maturityTier: 'beta',
-    maturityLabel: 'beta · v0.2.0-beta.7',
+    maturityLabel: 'beta · v0.2.0-beta.8',
     tagline:
       'Strided Tensor[T], reverse-mode & functional autograd, Tiled Causal SDPA + KVCache, RoPE/SwiGLU, and GGUF Q4_0/Q8_0 inference.',
     summary:
@@ -372,10 +391,10 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vtl/',
     apiPath: '/vtl/api/',
     repoUrl: 'https://github.com/vlang-science/vtl',
-    releasesUrl: 'https://github.com/vlang-science/vtl/releases',
+    releasesUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0-beta.8',
     projectNumber: '#1 / #3',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/1',
-    dependencies: "['vsl@v0.2.0-beta.7']",
+    dependencies: "['vsl@v0.2.0-beta.8']",
     installCmd: 'v install --git https://github.com/vlang-science/vtl',
     highlights: [
       '135.32 GFLOP/s f32 matmul, SIMD RMSNorm (0.066 ms, 15.80 GB/s, 2.42x vs NumPy, 1.06x vs C)',
@@ -391,9 +410,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'LangChainV',
     fullName: 'LangChainV AI Engineering Framework',
     domain: 'LLM Orchestration, RAG & Agent Safety',
-    version: 'v0.2.0',
+    version: 'v0.3.0',
     maturityTier: 'alpha',
-    maturityLabel: 'alpha · v0.2.0',
+    maturityLabel: 'alpha · v0.3.0',
     tagline:
       'Migrated to vlang-science/langchainv: provider-neutral LLMs, llama.v adapter, SSE streaming, structured JSON repair, stateful agents, RRF hybrid RAG, MCP/A2A/OTel, evals & prompt-guard.',
     summary:
@@ -403,13 +422,13 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/langchainv/',
     apiPath: '/langchainv/api/',
     repoUrl: 'https://github.com/vlang-science/langchainv',
-    releasesUrl: 'https://github.com/vlang-science/langchainv/releases',
+    releasesUrl: 'https://github.com/vlang-science/langchainv/releases/tag/v0.3.0',
     projectNumber: '#6',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/6',
     dependencies: 'dependencies: [] (optional llama.v & MCP bridges)',
     installCmd: 'v install --git https://github.com/vlang-science/langchainv',
     highlights: [
-      'Migrated namespace: ulises_jeremias.langchainv -> langchainv (v0.2.0) on V 0.5.3 (d339825c96)',
+      'Canonical flat namespace langchainv (v0.3.0) on V 0.5.3 (d339825c96)',
       '6,389 q/s RRF hybrid RAG, 129,165 ops/s prompt-guard & 441,306 ops/s JSON repair',
       'vlib/x/secret redaction, vlib/x/lsh dedup/similarity, vlib/x/httpreplay, vlib/mcp, A2A, OTel & evals',
     ],
@@ -422,9 +441,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VQL',
     fullName: 'The V Quantum Library',
     domain: 'Quantum Simulation, QIS & QEC',
-    version: 'v0.3.0',
+    version: 'v0.4.0',
     maturityTier: 'alpha',
-    maturityLabel: 'alpha · v0.3.0',
+    maturityLabel: 'alpha · v0.4.0',
     tagline:
       'Interleaved AVX2 StateVector (31.98x-53.38x vs NumPy, 1.05x-1.30x faster than C11 at n=12-16), 500q StabilizerTableau, 64-shot Pauli-Frame QEC, OpenQASM 3.0 & Adjoint Diff.',
     summary:
@@ -434,7 +453,7 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vql/',
     apiPath: '/vql/api/',
     repoUrl: 'https://github.com/vlang-science/vql',
-    releasesUrl: 'https://github.com/vlang-science/vql/releases/tag/v0.3.0',
+    releasesUrl: 'https://github.com/vlang-science/vql/releases/tag/v0.4.0',
     projectNumber: '#4',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/4',
     dependencies: 'dependencies: [] (optional -d vql_vsl)',
@@ -453,9 +472,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VPQC',
     fullName: 'The V Post-Quantum Cryptography Library',
     domain: 'Isolated Post-Quantum Cryptography',
-    version: 'v0.4.0',
+    version: 'v0.5.0',
     maturityTier: 'pre-audit-gate',
-    maturityLabel: 'alpha · v0.4.0 (pre-audit gate)',
+    maturityLabel: 'alpha · v0.5.0 (pre-audit gate)',
     tagline:
       'Isolated Pure-V FIPS 203/204/205 & RFC 9180 DHKEM(X25519) HPKE default; experimental PQ-HPKE/hybrid/envelope opt-in gated; v1.0.0 blocked on expert review.',
     summary:
@@ -465,7 +484,7 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vpqc/',
     apiPath: '/vpqc/api/',
     repoUrl: 'https://github.com/vlang-science/vpqc',
-    releasesUrl: 'https://github.com/vlang-science/vpqc/releases/tag/v0.4.0',
+    releasesUrl: 'https://github.com/vlang-science/vpqc/releases/tag/v0.5.0',
     projectNumber: '#5',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/5',
     dependencies: 'dependencies: [] (strict TCB isolation)',
@@ -484,9 +503,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VDL',
     fullName: 'The V Data Library',
     domain: 'Columnar DataFrames, Arrow & Parquet',
-    version: 'v0.1.0',
-    maturityTier: 'vertical-slice',
-    maturityLabel: 'v0.1.0 vertical slice',
+    version: 'v0.2.0',
+    maturityTier: 'alpha',
+    maturityLabel: 'alpha · v0.2.0',
     tagline:
       'Typed columnar Series & DataFrames with LSB-first null bitmaps, Arrow IPC, Parquet subset (Zstd/Snappy/RLE), lazy predicate pushdown, and RAG vector tables.',
     summary:
@@ -496,10 +515,10 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vdl/',
     apiPath: '/vdl/api/',
     repoUrl: 'https://github.com/vlang-science/vdl',
-    releasesUrl: 'https://github.com/vlang-science/vdl/releases',
+    releasesUrl: 'https://github.com/vlang-science/vdl/releases/tag/v0.2.0',
     projectNumber: '#7',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/7',
-    dependencies: "['vsl@v0.2.0-beta.6'] (optional -d vdl_vtl)",
+    dependencies: "['vsl@v0.2.0-beta.8'] (optional -d vdl_vtl)",
     installCmd: 'v install --git https://github.com/vlang-science/vdl',
     highlights: [
       'CSV scan + type inference (100k rows): 8.129 ms (14.7x speedup, 8.9x vs Python csv, 10.7x vs vlib/x/dataframe)',
@@ -515,9 +534,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VSciML',
     fullName: 'V Scientific Machine Learning',
     domain: 'PINNs, Neural ODEs & Operators',
-    version: 'v0.1.0',
+    version: 'v0.1.1',
     maturityTier: 'vertical-slice',
-    maturityLabel: 'v0.1.0 vertical slice',
+    maturityLabel: 'v0.1.1 vertical slice',
     tagline:
       'PINNs, continuous adjoint Neural ODEs, FNO-1D spectral operators, DeepONet, SINDy sparse discovery, and Laplace/Ensemble UQ atop VSL & VTL.',
     summary:
@@ -527,10 +546,10 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vsciml/',
     apiPath: '/vsciml/api/',
     repoUrl: 'https://github.com/vlang-science/vsciml',
-    releasesUrl: 'https://github.com/vlang-science/vsciml/releases',
+    releasesUrl: 'https://github.com/vlang-science/vsciml/releases/tag/v0.1.1',
     projectNumber: '#7',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/7',
-    dependencies: "['vsl@v0.2.0-beta.6', 'vtl@v0.2.0-beta.6']",
+    dependencies: "['vsl@v0.2.0-beta.8', 'vtl@v0.2.0-beta.8']",
     installCmd: 'v install --git https://github.com/vlang-science/vsciml',
     highlights: [
       '1D Poisson PINN (rel L2 = 0.004170) & continuous adjoint Neural ODE (378x vs Python)',
@@ -548,23 +567,23 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     domain: 'Sandboxed Notebooks & Vulpi Desktop',
     version: 'v0.3.0',
     maturityTier: 'alpha',
-    maturityLabel: 'v0.3.0 · Vulpi v0.25.0+',
+    maturityLabel: 'v0.3.0 · Homebrew & AUR',
     tagline:
       'Six-tab WCAG 2.2 AA workbench powered by Vulpi v0.25.0+ with a Visual Node-Flow Pipeline Canvas (10 domain templates), 36 bounded kernels across all 10 domains, parallel DAG execution, CRDT buffers, bidirectional .ipynb codec, native Witty terminal, SQLite run tracker, and in-process science-mcp v0.2.0.',
     summary:
-      'Hard-sandboxed scientific workbench across all 10 Vlang Science domains packaged in a compact native Vulpi v0.25.0+ desktop app (zero Electron overhead), pairing sync.with_task_group parallel DAGs, datatypes.crdt.TextCRDT, @vulpi-apps/plugin-terminal, plugin-sql, and in-process science-mcp v0.2.0.',
+      'Hard-sandboxed scientific workbench across all 10 Vlang Science domains packaged in a compact native Vulpi v0.25.0+ desktop app (zero Electron overhead), installable via Homebrew, Arch AUR, and signed installers.',
     logo: '/assets/brand/studio-logo.svg',
     logoAlt: 'Vlang Science Studio reactive notebook and plot logo',
     sitePath: '/studio/',
     repoUrl: 'https://github.com/vlang-science/studio',
-    releasesUrl: 'https://github.com/vlang-science/studio/releases/latest',
+    releasesUrl: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0',
     projectNumber: '#8',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/8',
     dependencies: "['vsl', 'vtl', 'vql', 'vdl', 'vpqc', 'vsciml', 'vsim', 'science_mcp', 'vulpi@v0.25.0+']",
-    installCmd: 'v install --git https://github.com/vlang-science/studio',
+    installCmd: 'brew install --cask vlang-science/tap/vlang-science-studio',
     highlights: [
       '6-tab WCAG 2.2 AA Vulpi v0.25.0+ desktop app with Visual Node-Flow Pipeline Canvas (10 curated 1-click templates) & 36 bounded kernels',
-      'Parallel DAG scheduler (sync.with_task_group), CRDT buffers (datatypes.crdt.TextCRDT) & bidirectional .ipynb codec',
+      'Install via Homebrew Tap, Arch AUR (vlang-science-studio-bin), or direct .dmg/.deb/.AppImage/setup.exe + CycloneDX SBOM',
       'Embedded native Witty terminal (@vulpi-apps/plugin-terminal), SQLite Experiment & Run Tracker (plugin-sql) & in-process science-mcp v0.2.0',
     ],
     safetyBadge: 'Vulpi v0.25.0+ · Sandboxed',
@@ -578,7 +597,7 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     domain: 'Bounded MCP Tools, Apps & Skills',
     version: 'v0.2.0',
     maturityTier: 'alpha',
-    maturityLabel: 'v0.2.0 · MCP Apps',
+    maturityLabel: 'v0.2.0 · Homebrew & AUR',
     tagline:
       'Native V 0.5.3 vlib/mcp server (2025-11-25 & 2026-07-28) with 32 bounded typed tools across all 10 domains + Studio, 10 embedded WCAG 2.2 AA MCP Apps (ui://vlang-science/*), Tasks, Server Card, 8 agent skills, and standalone cmd/science-mcp CLI.',
     summary:
@@ -587,15 +606,15 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     logoAlt: 'Science MCP octagonal protocol frame and ports logo',
     sitePath: '/science-mcp/',
     repoUrl: 'https://github.com/vlang-science/science-mcp',
-    releasesUrl: 'https://github.com/vlang-science/science-mcp/releases',
+    releasesUrl: 'https://github.com/vlang-science/science-mcp/releases/tag/v0.2.0',
     projectNumber: '#8',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/8',
     dependencies: "['vsl', 'vtl', 'vql', 'vdl', 'vpqc', 'vsciml', 'vsim', 'langchainv']",
-    installCmd: 'v install --git https://github.com/vlang-science/science-mcp',
+    installCmd: 'brew install vlang-science/tap/science-mcp',
     highlights: [
       '32 bounded typed tools spanning all 10 Vlang Science domains + Studio with standalone cmd/science-mcp CLI',
-      '10 embedded WCAG 2.2 AA MCP Apps (ui://vlang-science/*), vlib/mcp Tasks + Server Card & 8 version-aware agent skills',
-      'Zero run_shell / eval_v_code / arbitrary execution tools registered by default (ADR-008)',
+      'Install via Homebrew (vlang-science/tap/science-mcp), Arch AUR (science-mcp-bin), or linux-x86_64/macos-arm64 tarballs',
+      '10 embedded WCAG 2.2 AA MCP Apps (ui://vlang-science/*), vlib/mcp Tasks + Server Card & zero run_shell / eval_v_code default',
     ],
     safetyBadge: '32 Tools · 10 MCP Apps',
   },
@@ -606,9 +625,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VSim',
     fullName: 'V Physics, Robotics, Control & RL Simulator',
     domain: 'Robotics Physics, Control & RL',
-    version: 'v0.1.0',
+    version: 'v0.1.1',
     maturityTier: 'vertical-slice',
-    maturityLabel: 'v0.1.0 vertical slice',
+    maturityLabel: 'v0.1.1 vertical slice',
     tagline:
       'Rigid-body RK4/symplectic dynamics with portable vlib/simd + sync.parallel_for, PID/LQR/MPC controllers, Gymnasium Env & vtl.Tensor BatchEnv RL, and vlib/x/verify formally proven simulation-only SafetyInterlock.',
     summary:
@@ -618,10 +637,10 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vsim/',
     apiPath: '/vsim/api/',
     repoUrl: 'https://github.com/vlang-science/vsim',
-    releasesUrl: 'https://github.com/vlang-science/vsim/releases',
+    releasesUrl: 'https://github.com/vlang-science/vsim/releases/tag/v0.1.1',
     projectNumber: '#8',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/8',
-    dependencies: "['vsl@v0.2.0-beta.7', 'vtl@v0.2.0-beta.7']",
+    dependencies: "['vsl@v0.2.0-beta.8', 'vtl@v0.2.0-beta.8']",
     installCmd: 'v install --git https://github.com/vlang-science/vsim',
     highlights: [
       'CartPole RK4: 1,386,411 steps/s (17.09x vs NumPy 2.5.5); portable vlib/simd + sync.parallel_for rollouts',
@@ -637,28 +656,28 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'llama.v',
     fullName: 'llama.v Native GGUF Inference Engine',
     domain: 'Native LLM & Multimodal GGUF Inference',
-    version: 'v0.1.0',
+    version: 'v0.2.0',
     maturityTier: 'alpha',
-    maturityLabel: 'alpha · v0.1.0',
+    maturityLabel: 'v0.2.0 · Homebrew & AUR',
     tagline:
-      'Native V GGUF v2/v3 LLM & multimodal inference engine (Llama, Qwen2/3/3.5/VL/ASR, Gemma 1-4, Phi-3, BitNet, LFM2) with portable vlib/simd + sync.parallel_for across CPU, Vulkan, CUDA, Metal & OpenCL.',
+      '1:1 llama.cpp drop-in CLI, OpenAI + native HTTP server, and llama-bench in Pure V: 12,214.5 tok/s CPU generation (1.92x vs llama.cpp), 60,425 t/s Wave 3 batched prefill (12.63x), 1.12 ms warm prefix KV cache TTFT, and 7 native prebuilt release targets.',
     summary:
-      'MIT-licensed native inference engine and CLI built on VTL & VSL with 36 validated GGUF tensor layouts, portable x86-64 SSE/AVX + ARM64 NEON vlib/simd CPU kernels, GBNF/JSON Schema grammars, 6 speculative decoding modes, LoRA/aLoRA, control vectors, and shared-prefix KV cache.',
+      'MIT-licensed native GGUF inference engine, drop-in CLI, OpenAI HTTP server, and llama-bench built on VTL & VSL with 36 validated GGUF tensor layouts, Wave 3 Batched Prefill GEMM, direct INT8 Q8_K kernels (up to 7.44x), Online FlashAttention GQA, and Homebrew/AUR packages.',
     logo: '/assets/brand/llama-v-logo.svg',
     logoAlt: 'llama.v crimson inference flame and geometric vector logo',
     sitePath: '/llama.v/',
     repoUrl: 'https://github.com/vlang-science/llama.v',
-    releasesUrl: 'https://github.com/vlang-science/llama.v/releases',
+    releasesUrl: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.0',
     projectNumber: '#9',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/9',
-    dependencies: "['vtl@v0.2.0-beta.7'] (vsl.blas + vsl.vulkan)",
-    installCmd: 'git clone https://github.com/vlang-science/llama.v && cd llama.v && v install --locked',
+    dependencies: "['vtl@v0.2.0-beta.8'] (vsl.blas + vsl.vulkan)",
+    installCmd: 'brew install vlang-science/tap/llama-v',
     highlights: [
-      '36 validated GGUF tensor layouts: Llama, Qwen2-3.5/VL/ASR, Gemma 1-4, Phi-3, BitNet & LFM2',
-      '5 execution backends: CPU (vlib/simd SSE/AVX + NEON, sync.parallel_for), Vulkan, CUDA (PTX), Metal (M4), OpenCL',
-      'GBNF & JSON Schema grammars, 6 speculative modes, LoRA/aLoRA, Control Vectors & shared KV cache',
+      '12,214.5 tok/s CPU generation (1.92x vs llama.cpp 6,370 tok/s) & 6.06 ms load+prompt (37.8x vs llama.cpp 229 ms)',
+      'Wave 3: pp32 60,425 t/s (12.63x), warm prefix KV cache TTFT 1.12 ms (47.6x vs Wave-2 cold), INT8 Q5_K 7.44x / Q4_K 3.60x',
+      '1:1 llama-cli/server/bench/embedding/tokenize dispatch + Homebrew, AUR (llama-v-bin) & 7 prebuilt release targets',
     ],
-    safetyBadge: 'MIT · CPU & 4 GPU Backends',
+    safetyBadge: '1.92x vs llama.cpp · 7 Targets',
   },
 ];
 
@@ -806,6 +825,28 @@ export const ADR_SUMMARIES: AdrSummary[] = [
 
 export const INSTALL_METHODS: InstallMethod[] = [
   {
+    id: 'homebrew',
+    label: 'Homebrew Tap',
+    title: 'Install Packaged Apps via vlang-science/homebrew-tap',
+    code: `# Vlang Science Studio v0.3.0 (macOS Cask / Linux Formula)
+brew install --cask vlang-science/tap/vlang-science-studio
+brew install vlang-science/tap/vlang-science-studio
+
+# llama.v v0.2.0 & Science MCP v0.2.0 (macOS & Linux)
+brew install vlang-science/tap/llama-v
+brew install vlang-science/tap/science-mcp`,
+    note: 'Backed by github.com/vlang-science/homebrew-tap with SHA256-verified release archives.',
+  },
+  {
+    id: 'aur',
+    label: 'Arch AUR',
+    title: 'Install Prebuilt Binary Packages on Arch Linux',
+    code: `yay -S vlang-science-studio-bin
+yay -S llama-v-bin
+yay -S science-mcp-bin`,
+    note: 'Maintained in github.com/vlang-science/aur-package for yay, paru, or makepkg.',
+  },
+  {
     id: 'git',
     label: 'Git / VPM URL',
     title: 'Install Any Vlang Science Module from GitHub',
@@ -852,15 +893,120 @@ curl -fsSL \\
 # Scaffold a VSL or VTL starter project
 create-vlang-app my-vsl-app --template vsl-starter
 create-vlang-app my-vtl-app --template vtl-starter`,
-    note: 'Generates a runnable project pinned to vlang-science/vsl and vlang-science/vtl v0.2.0-beta.7 with tests and optional addons.',
+    note: 'Generates a runnable project pinned to vlang-science/vsl and vlang-science/vtl v0.2.0-beta.8 with tests and optional addons.',
+  },
+];
+
+export const ECOSYSTEM_RELEASES: EcosystemReleaseRow[] = [
+  {
+    id: 'studio',
+    name: 'Studio',
+    cssSlug: 'studio',
+    version: 'v0.3.0',
+    releaseUrl: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0',
+    sitePath: '/studio/',
+    distribution: 'Homebrew Cask/Formula · Arch AUR · .dmg / .deb / .AppImage / .tar.gz / setup.exe + SBOM',
+    highlights: '6-tab Vulpi v0.25.0+ workbench, Visual Node-Flow Canvas, 36 bounded kernels, Witty terminal, SQLite tracker & embedded science-mcp',
   },
   {
-    id: 'vpkg',
-    label: 'vpkg',
-    title: 'Install via vpkg',
-    code: `vpkg get https://github.com/vlang-science/vsl
-vpkg get https://github.com/vlang-science/vtl`,
-    note: 'Alternative package installation for workflows using vpkg manifests.',
+    id: 'llama.v',
+    name: 'llama.v',
+    cssSlug: 'llamav',
+    version: 'v0.2.0',
+    releaseUrl: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.0',
+    sitePath: '/llama.v/',
+    distribution: 'Homebrew Tap · Arch AUR (llama-v-bin) · 7 prebuilt tarballs (CPU/Vulkan/OpenCL/Metal/CUDA)',
+    highlights: '1:1 llama.cpp CLI/server/bench, 12,214.5 tok/s CPU (1.92x), 60,425 t/s pp32 prefill (12.63x), 1.12 ms warm prefix KV cache',
+  },
+  {
+    id: 'science-mcp',
+    name: 'Science MCP',
+    cssSlug: 'mcp',
+    version: 'v0.2.0',
+    releaseUrl: 'https://github.com/vlang-science/science-mcp/releases/tag/v0.2.0',
+    sitePath: '/science-mcp/',
+    distribution: 'Homebrew Tap · Arch AUR (science-mcp-bin) · linux-x86_64 & macos-arm64 tarballs',
+    highlights: '32 bounded typed tools across 10 domains + Studio, 10 embedded WCAG 2.2 AA ui:// MCP Apps, Tasks & Server Card',
+  },
+  {
+    id: 'vsl',
+    name: 'VSL',
+    cssSlug: 'vsl',
+    version: 'v0.2.0-beta.8',
+    releaseUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0-beta.8',
+    sitePath: '/vsl/',
+    distribution: 'VPM (`v install vsl`) · GitHub Release',
+    highlights: 'Recursive AVX2 dgesv (1.38x-1.55x vs NumPy OpenBLAS), BLIS dgemm (67.26 GFLOP/s), sparse CG & MT sgemm_f32',
+  },
+  {
+    id: 'vtl',
+    name: 'VTL',
+    cssSlug: 'vtl',
+    version: 'v0.2.0-beta.8',
+    releaseUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0-beta.8',
+    sitePath: '/vtl/',
+    distribution: 'VPM (`v install vtl`) · GitHub Release',
+    highlights: '135.32 GFLOP/s f32 matmul, SIMD RMSNorm (2.42x vs NumPy) & Softmax (4.23x vs C), Tiled Causal SDPA & GGUF bridge',
+  },
+  {
+    id: 'vdl',
+    name: 'VDL',
+    cssSlug: 'vdl',
+    version: 'v0.2.0',
+    releaseUrl: 'https://github.com/vlang-science/vdl/releases/tag/v0.2.0',
+    sitePath: '/vdl/',
+    distribution: 'GitHub VPM URL · GitHub Release',
+    highlights: 'Typed columnar Series/DataFrames, 8.129 ms 100k CSV scan (14.7x), 0.462 ms lazy GroupBy (25.3x), Arrow IPC & Parquet Zstd',
+  },
+  {
+    id: 'vql',
+    name: 'VQL',
+    cssSlug: 'vql',
+    version: 'v0.4.0',
+    releaseUrl: 'https://github.com/vlang-science/vql/releases/tag/v0.4.0',
+    sitePath: '/vql/',
+    distribution: 'GitHub VPM URL · GitHub Release',
+    highlights: 'Interleaved AVX2 StateVector (1.30x faster than C11 at n=16), 3.63B shot-gates/s Pauli-Frame QEC & OpenQASM 3.0 flow',
+  },
+  {
+    id: 'vpqc',
+    name: 'VPQC',
+    cssSlug: 'vpqc',
+    version: 'v0.5.0',
+    releaseUrl: 'https://github.com/vlang-science/vpqc/releases/tag/v0.5.0',
+    sitePath: '/vpqc/',
+    distribution: 'GitHub VPM URL · GitHub Release (Pre-Audit Gate)',
+    highlights: '100% pure V (LIBCRYPTO_COUNT=0, ctgrind verified): beats OpenSSL 4.1.1 on 9/9 ML-KEM & 3/3 ML-DSA keygen/verify',
+  },
+  {
+    id: 'langchainv',
+    name: 'LangChainV',
+    cssSlug: 'lcv',
+    version: 'v0.3.0',
+    releaseUrl: 'https://github.com/vlang-science/langchainv/releases/tag/v0.3.0',
+    sitePath: '/langchainv/',
+    distribution: 'GitHub VPM URL · GitHub Release',
+    highlights: 'Provider-neutral LLMs, llama.v adapter, 6,389 q/s hybrid RRF RAG, stateful agents, MCP/A2A/OTel & prompt-guard',
+  },
+  {
+    id: 'vsciml',
+    name: 'VSciML',
+    cssSlug: 'vsciml',
+    version: 'v0.1.1',
+    releaseUrl: 'https://github.com/vlang-science/vsciml/releases/tag/v0.1.1',
+    sitePath: '/vsciml/',
+    distribution: 'GitHub VPM URL · GitHub Release',
+    highlights: '1D Poisson/Heat PINNs, continuous adjoint Neural ODEs (378x vs Python), FNO-1D, DeepONet, SINDy & Laplace UQ',
+  },
+  {
+    id: 'vsim',
+    name: 'VSim',
+    cssSlug: 'vsim',
+    version: 'v0.1.1',
+    releaseUrl: 'https://github.com/vlang-science/vsim/releases/tag/v0.1.1',
+    sitePath: '/vsim/',
+    distribution: 'GitHub VPM URL · GitHub Release',
+    highlights: '1.38M steps/s CartPole RK4 (17.09x vs NumPy), PID/LQR/MPC controllers, Gymnasium RL & vlib/x/verify safety proofs',
   },
 ];
 
@@ -955,7 +1101,7 @@ export const ROADMAP_PROJECTS: RoadmapProject[] = [
     title: 'llama.v & Native AI Inference',
     focus: 'GGUF v2/v3 LLMs, multimodal & 5 backends',
     scope:
-      'Llama, Qwen2/3/3.5/VL/ASR, Gemma 1–4, Phi-3, BitNet & LFM2 across CPU, Vulkan, CUDA, Metal & OpenCL with grammars, speculative decoding & LoRA.',
+      'Llama, Qwen2/3/3.5/VL/ASR, Gemma 1-4, Phi-3, BitNet & LFM2 across CPU, Vulkan, CUDA, Metal & OpenCL with grammars, speculative decoding & LoRA.',
     url: 'https://github.com/orgs/vlang-science/projects/9',
   },
 ];
@@ -979,6 +1125,19 @@ export const GOVERNANCE_RULES = [
 ];
 
 export const HOMEPAGE_BENCHMARK_HIGHLIGHTS: HomepageBenchmarkHighlight[] = [
+  {
+    product: 'llama.v',
+    cssSlug: 'llamav',
+    prRef: 'llama.v v0.2.0 · Wave 3',
+    headline: '1.92x vs llama.cpp · 60,425 t/s Prefill · 1.12 ms Warm TTFT',
+    workload: 'Native GGUF LLM Engine, Batched Prefill GEMM & Shared Prefix KV Cache',
+    metrics: [
+      'CPU generation (stories260K.gguf, greedy --temp 0, 512-token SHA256 parity): 12,214.5 tok/s (1.92x faster than llama.cpp 6,370 tok/s) & 6.06 ms load+prompt (37.8x vs 229 ms)',
+      'Wave 3 Batched Prefill GEMM (llama-bench): pp32 60,425 t/s (12.63x), pp64 45,945 t/s (9.78x), pp128 29,309 t/s (7.35x), pp256 25,392 t/s (6.79x vs Wave-2)',
+      'Multi-turn shared prefix KV cache: warm TTFT 1.12 ms (47.6x vs Wave-2 cold; 13.29x single-version warm vs cold on 397 tokens) & direct INT8 Q5_K 7.44x / Q4_K 3.60x',
+    ],
+    href: '/llama.v/#benchmarks',
+  },
   {
     product: 'VSL',
     cssSlug: 'vsl',
@@ -1147,12 +1306,66 @@ export const ECOSYSTEM_BENCHMARKS: EcosystemBenchmarkItem[] = [
   },
   {
     category: 'ai-data',
+    product: 'llama.v',
+    productHref: '/llama.v/#benchmarks',
+    workload: 'CPU Generation & Cold Load+Prompt (stories260K.gguf, greedy --temp 0)',
+    measured: '12,214.5 tok/s · 6.06 ms',
+    comparator: '1.92x faster generation than llama.cpp (6,370 tok/s) · 37.8x faster load+prompt (229 ms)',
+    notes: 'Exact 512-token SHA256 parity on Ryzen 9 5900X (-O3 -march=native), v0.2.0.',
+  },
+  {
+    category: 'ai-data',
+    product: 'llama.v',
+    productHref: '/llama.v/#benchmarks',
+    workload: 'Wave 3 Batched Prefill GEMM (pp32 / pp64 / pp128 / pp256)',
+    measured: '60,425 / 45,945 / 29,309 / 25,392 t/s',
+    comparator: '12.63x / 9.78x / 7.35x / 6.79x faster than Wave-2',
+    notes: 'llama-bench on stories260K.gguf + Online FlashAttention GQA + atomic ProjectionPool.',
+  },
+  {
+    category: 'ai-data',
+    product: 'llama.v',
+    productHref: '/llama.v/#benchmarks',
+    workload: 'Wave 3 Shared Prefix KV Cache TTFT & Direct INT8 Kernels',
+    measured: '1.12 ms warm TTFT · 7.44x Q5_K',
+    comparator: '47.6x vs Wave-2 cold (13.29x warm/cold on 397 tokens) · Q4_K 3.60x, Q6_K 3.05x, Q4_0 1.51x',
+    notes: 'llama-server 237/397 cached prefix tokens; 1024x1024 batch=16 f16_lut + vlib/simd Q8_K.',
+  },
+  {
+    category: 'ai-data',
     product: 'VDL',
     productHref: '/vdl/#benchmarks',
     workload: 'CSV Scan + Type Inference (100k rows)',
     measured: '8.129 ms',
     comparator: '14.7x speedup · 8.9x faster than Python csv · 10.7x faster than vlib/x/dataframe',
     notes: 'Single-pass simd.U8x64 fast path + zero-alloc typed parser (vdl#40, 811584e3).',
+  },
+  {
+    category: 'ai-data',
+    product: 'llama.v',
+    productHref: '/llama.v/#benchmarks',
+    workload: 'CPU Generation & Cold Load+Prompt (stories260K.gguf, greedy --temp 0)',
+    measured: '12,214.5 tok/s · 6.06 ms',
+    comparator: '1.92x faster generation than llama.cpp (6,370 tok/s) · 37.8x faster load+prompt (229 ms)',
+    notes: 'Exact 512-token SHA256 parity on Ryzen 9 5900X (-O3 -march=native), v0.2.0.',
+  },
+  {
+    category: 'ai-data',
+    product: 'llama.v',
+    productHref: '/llama.v/#benchmarks',
+    workload: 'Wave 3 Batched Prefill GEMM (pp32 / pp64 / pp128 / pp256)',
+    measured: '60,425 / 45,945 / 29,309 / 25,392 t/s',
+    comparator: '12.63x / 9.78x / 7.35x / 6.79x faster than Wave-2',
+    notes: 'llama-bench on stories260K.gguf + Online FlashAttention GQA + atomic ProjectionPool.',
+  },
+  {
+    category: 'ai-data',
+    product: 'llama.v',
+    productHref: '/llama.v/#benchmarks',
+    workload: 'Wave 3 Shared Prefix KV Cache TTFT & Direct INT8 Kernels',
+    measured: '1.12 ms warm TTFT · 7.44x Q5_K',
+    comparator: '47.6x vs Wave-2 cold (13.29x warm/cold on 397 tokens) · Q4_K 3.60x, Q6_K 3.05x, Q4_0 1.51x',
+    notes: 'llama-server 237/397 cached prefix tokens; 1024x1024 batch=16 f16_lut + vlib/simd Q8_K.',
   },
   {
     category: 'ai-data',
@@ -1275,7 +1488,7 @@ export const SECURITY_AUDIT_ITEMS: SecurityAuditItem[] = [
 
 export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
   {
-    product: 'VSL (v0.2.0-beta.7)',
+    product: 'VSL (v0.2.0-beta.8)',
     href: '/vsl/',
     peerTargets: 'SciPy / GSL 2.9 / scikit-learn',
     maturity: 'beta',
@@ -1284,7 +1497,7 @@ export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
     honestCaveat: 'CUDA/Vulkan/OpenCL hardware-unverified locally; liblapacke tested in Ubuntu/macOS CI',
   },
   {
-    product: 'VTL (v0.2.0-beta.7)',
+    product: 'VTL (v0.2.0-beta.8)',
     href: '/vtl/',
     peerTargets: 'NumPy / PyTorch / Burn / Safetensors',
     maturity: 'beta',
@@ -1293,25 +1506,25 @@ export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
     honestCaveat: 'No f16/bf16 compute dtype yet; CUDA/Vulkan hardware-unverified locally',
   },
   {
-    product: 'LangChainV (v0.2.0)',
+    product: 'LangChainV (v0.3.0)',
     href: '/langchainv/',
     peerTargets: 'LangChainGo / PydanticAI / Rig',
     maturity: 'alpha',
-    maturityLabel: 'alpha · v0.2.0',
+    maturityLabel: 'alpha · v0.3.0',
     verifiedScope: '16+ providers, llama.v adapter, SSE streaming, structured JSON repair, StatefulExecutor, RRF RAG, MCP/A2A/OTel, evals, prompt-guard',
     honestCaveat: 'Live cloud providers tested via offline injectable mock transports unless keys supplied',
   },
   {
-    product: 'VQL (v0.3.0)',
+    product: 'VQL (v0.4.0)',
     href: '/vql/',
     peerTargets: 'Qiskit / Stim / PennyLane / QuTiP',
     maturity: 'alpha',
-    maturityLabel: 'alpha · v0.3.0',
+    maturityLabel: 'alpha · v0.4.0',
     verifiedScope: 'Fused StateVector, 500q StabilizerTableau, 64-shot Pauli-Frame QEC + DEM, Union-Find, noise channels, OpenQASM 3.0 control flow, Adjoint Diff, Lindblad RK4',
     honestCaveat: 'Pure-V CPU only (optional -d vql_vsl stats bridge); no GPU tensor-network backend yet',
   },
   {
-    product: 'VPQC (v0.4.0)',
+    product: 'VPQC (v0.5.0)',
     href: '/vpqc/',
     peerTargets: 'OpenSSL 4.1.1 / liboqs / Go crypto/mlkem',
     maturity: 'pre-audit-gate',
@@ -1320,20 +1533,20 @@ export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
     honestCaveat: 'v1.0.0 blocked on external expert audit; PQ-HPKE/hybrid/envelope opt-in only; mldsa inner heap wipe Gate B open',
   },
   {
-    product: 'VDL (v0.1.0)',
+    product: 'VDL (v0.2.0)',
     href: '/vdl/',
     peerTargets: 'Polars / Pandas / PyArrow',
-    maturity: 'vertical-slice',
-    maturityLabel: 'v0.1.0 slice',
+    maturity: 'alpha',
+    maturityLabel: 'alpha · v0.2.0',
     verifiedScope: 'Typed Series[T] + LSB null bitmaps, DataFrame joins/groupby, CSV/JSONL, Arrow IPC, Parquet Zstd/Snappy/RLE subset, lazy pushdown, VectorTable',
-    honestCaveat: 'Early vertical slice; Parquet covers flat REQUIRED/OPTIONAL boolean/i64/f64/utf8 subset',
+    honestCaveat: 'Parquet covers flat REQUIRED/OPTIONAL boolean/i64/f64/utf8 subset',
   },
   {
-    product: 'VSciML (v0.1.0)',
+    product: 'VSciML (v0.1.1)',
     href: '/vsciml/',
     peerTargets: 'Julia SciML / DeepXDE / Modulus',
     maturity: 'vertical-slice',
-    maturityLabel: 'v0.1.0 slice',
+    maturityLabel: 'v0.1.1 slice',
     verifiedScope: 'Poisson/Heat-1D PINNs, continuous adjoint Neural ODEs, FNO-1D (vsl.fft), DeepONet, SINDy STLSQ, Laplace/Ensemble UQ',
     honestCaveat: 'Early vertical slice focused on 1D/ODE/small-grid analytical & classical solver baselines',
   },
@@ -1343,7 +1556,7 @@ export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
     peerTargets: 'Marimo / Observable / Jupyter',
     maturity: 'alpha',
     maturityLabel: 'v0.3.0 · Vulpi v0.25.0+',
-    verifiedScope: '6-tab WCAG 2.2 AA Vulpi desktop workbench, Visual Node-Flow Pipeline Canvas (10 domain templates), 36 bounded kernels across 10 domains, parallel DAG (sync.with_task_group), CRDT buffers (datatypes.crdt.TextCRDT), bidirectional .ipynb, Witty terminal (@vulpi-apps/plugin-terminal), SQLite run tracker (plugin-sql), in-process science-mcp v0.2.0',
+    verifiedScope: '6-tab WCAG 2.2 AA Vulpi desktop workbench, Visual Node-Flow Pipeline Canvas (10 domain templates), 36 bounded kernels across 10 domains, parallel DAG (sync.with_task_group), CRDT buffers (datatypes.crdt.TextCRDT), bidirectional .ipynb, Witty terminal (@vulpi-apps/plugin-terminal), SQLite run tracker (plugin-sql), in-process science-mcp v0.2.0, Homebrew & AUR packages',
     honestCaveat: 'Executes registered bounded kernels only (zero unrestricted public native execution); private VPQC keys never exported',
   },
   {
@@ -1352,25 +1565,25 @@ export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
     peerTargets: 'Official MCP Python/TS SDKs',
     maturity: 'alpha',
     maturityLabel: 'v0.2.0 · MCP Apps',
-    verifiedScope: 'vlib/mcp (2025-11-25 & 2026-07-28), 32 bounded typed tools across all 10 domains + Studio, 10 embedded WCAG 2.2 AA MCP Apps (ui://vlang-science/*), Tasks + Server Card, 8 agent skills, standalone cmd/science-mcp CLI, Origin DNS-rebinding defense',
-    honestCaveat: 'Requires science_mcp symlink when cloned as science-mcp; zero arbitrary exec default',
+    verifiedScope: 'vlib/mcp (2025-11-25 & 2026-07-28), 32 bounded typed tools across all 10 domains + Studio, 10 embedded WCAG 2.2 AA MCP Apps (ui://vlang-science/*), Tasks + Server Card, 8 agent skills, standalone cmd/science-mcp CLI, Homebrew & AUR packages, Origin DNS-rebinding defense',
+    honestCaveat: 'Requires science_mcp symlink when cloning from Git source; zero arbitrary exec default',
   },
   {
-    product: 'VSim (v0.1.0)',
+    product: 'VSim (v0.1.1)',
     href: '/vsim/',
     peerTargets: 'MuJoCo / Gymnasium / Drake',
     maturity: 'vertical-slice',
-    maturityLabel: 'v0.1.0 slice',
+    maturityLabel: 'v0.1.1 slice',
     verifiedScope: 'CartPole, DoublePendulum, 2-link arm, DifferentialDrive, PID/LQR/MPC, Gymnasium Env + BatchEnv, REINFORCE/Q-learning, SafetyInterlock',
     honestCaveat: 'Early vertical slice; simulation-only default; BatchEnv SIMD optimization still trailing NumPy',
   },
   {
-    product: 'llama.v (v0.1.0)',
+    product: 'llama.v (v0.2.0)',
     href: '/llama.v/',
     peerTargets: 'llama.cpp v1.1.1 / Ollama / Candle',
     maturity: 'alpha',
-    maturityLabel: 'v0.1.0 · MIT',
-    verifiedScope: '36 GGUF layouts, Llama/Qwen2-3.5/VL/ASR, Gemma 1–4, Phi-3, BitNet, LFM2, GBNF/JSON Schema, 6 speculative modes, LoRA/aLoRA, CPU/Vulkan/Metal/OpenCL/CUDA',
+    maturityLabel: 'v0.2.0 · MIT',
+    verifiedScope: '1:1 llama.cpp CLI/server/bench, Wave 3 Batched Prefill (60,425 t/s pp32), 12,214.5 tok/s CPU (1.92x vs llama.cpp), 1.12 ms warm prefix KV cache, INT8 Q8_K kernels (up to 7.44x), 36 GGUF layouts, Homebrew/AUR & 7 prebuilt targets',
     honestCaveat: 'CUDA built in Windows CI (NVIDIA HW check pending); Linux/Windows GPU OpenCL checks pending; parity tracked in docs/engine-parity.md',
   },
 ];
