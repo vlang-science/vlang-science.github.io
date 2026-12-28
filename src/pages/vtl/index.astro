@@ -178,10 +178,10 @@ const vtl = PROJECTS.vtl;
   <section id="benchmarks" class="section-tight" aria-labelledby="vtl-bench-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-vtl">2026-12-11 Cross-Language Benchmarks · vtl#1057</span>
-        <h2 id="vtl-bench-heading">f32 AVX2 SGEMM, Autograd, Conv2D, Tiled Causal SDPA &amp; Safetensors</h2>
+        <span class="eyebrow eyebrow-vtl">Verified Same-Host Benchmarks · vtl#1090 (381a2630) &amp; vtl#1057</span>
+        <h2 id="vtl-bench-heading">SIMD RMSNorm, Softmax, f32 AVX2 SGEMM, Autograd, Conv2D &amp; Causal SDPA</h2>
         <p>
-          Measured on AMD Ryzen 9 5900X (<code>x86_64</code>, AVX2+FMA, Linux) with <code>V 0.5.3 (60dc762)</code> and <code>GCC 16.2.1</code>, single-core pinned (<code>taskset -c 0</code>, <code>OPENBLAS_NUM_THREADS=1</code>, <code>OMP_NUM_THREADS=1</code>, <code>VJOBS=1</code>) using <code>-prod</code> binaries (never <code>v run</code>).
+          Measured on AMD Ryzen 9 5900X (<code>x86_64</code>, AVX2+FMA, Linux), single-core pinned (<code>taskset -c 0</code>, <code>OPENBLAS_NUM_THREADS=1</code>, <code>OMP_NUM_THREADS=1</code>, <code>VJOBS=1</code>) using <code>-prod</code> binaries (never <code>v run</code>).
         </p>
       </div>
 
@@ -212,7 +212,7 @@ const vtl = PROJECTS.vtl;
 
       <div class="callout callout-vtl bench-note">
         <p>
-          <strong>Transparent BLAS Disclosure &amp; vtl#1057 / vtl#1060 Scope:</strong> Host <code>NumPy 2.5.5</code> links against Arch Linux reference <code>cblas 3.12.0</code> / <code>lapack 3.12.0</code> (not OpenBLAS/MKL), so VTL reports both absolute single-core hardware throughput (up to <code>135.32 GFLOP/s</code> <code>f32</code>) and direct native C comparison (<code>GCC 16 -O3 -march=native</code> on Tiled Causal SDPA). <code>vtl#1057</code> and <code>vtl#1060</code> also ship RoPE, SwiGLU, <code>KVCache</code>, and GGUF v2/v3 metadata + <code>Q4_0</code>/<code>Q8_0</code> inference primitives consumed alongside <a href="/llama.v/"><code>llama.v</code></a>. Reproduce or inspect drivers in <a href={vtl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vtl/benchmarks</code></a>.
+          <strong>SIMD Kernels &amp; Native C Comparisons (<code>vtl#1090</code>, <code>381a2630</code>):</strong> Pure-V <code>vlib/simd</code> <code>F32x8</code> kernels with uninitialized float output allocation run <code>RMSNorm</code> (<code>[1, 8, 256, 64]</code> <code>f32</code>) in <code>0.066 ms</code> (<code>15.80 GB/s</code>, <code>2.42x</code> faster than NumPy, <code>1.06x</code> faster than C <code>-O3 -march=native</code>) and <code>Softmax</code> (<code>dim=-1</code>) in <code>0.122 ms</code> (<code>8.57 GB/s</code>, <code>3.26x</code> faster than NumPy, <code>4.23x</code> faster than C <code>-O3 -march=native</code>). Alongside <code>vtl#1057</code> and <code>vtl#1060</code> (up to <code>135.32 GFLOP/s</code> <code>f32</code>, Tiled Causal SDPA, RoPE, SwiGLU, <code>KVCache</code>, and GGUF <code>Q4_0</code>/<code>Q8_0</code>), drivers are reproducible in <a href={vtl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vtl/benchmarks</code></a>.
         </p>
       </div>
     </div>

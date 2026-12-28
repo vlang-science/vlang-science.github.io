@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BenchmarkDashboard from '../components/BenchmarkDashboard.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import EcosystemDiagram from '../components/EcosystemDiagram.astro';
 import InstallTabs from '../components/InstallTabs.astro';
@@ -11,6 +12,7 @@ import {
   ECOSYSTEM,
   ECOSYSTEM_PRINCIPLES,
   GOVERNANCE_RULES,
+  HOMEPAGE_BENCHMARK_HIGHLIGHTS,
   PROJECTS,
   ROADMAP_PROJECTS,
   STAGED_PROJECTS,
@@ -51,8 +53,8 @@ y.backprop()!`;
             Zero-dependency numerical &amp; tensor engines (<strong>VSL</strong>, <strong>VTL</strong>), native LLM &amp; multimodal GGUF inference (<strong>llama.v</strong>), quantum simulation &amp; QEC (<strong>VQL</strong>), isolated NIST PQC (<strong>VPQC</strong>), AI engineering (<strong>LangChainV</strong>), columnar analytics (<strong>VDL</strong>), scientific ML (<strong>VSciML</strong>), sandboxed notebooks (<strong>Studio</strong>), bounded agent tools (<strong>Science MCP</strong>), and robotics simulation (<strong>VSim</strong>).
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#ecosystem">Explore All 11 Projects</a>
-            <a class="btn" href="/architecture/#benchmarks">Benchmark Dashboard</a>
+            <a class="btn btn-primary" href="#benchmarks">Verified Benchmarks</a>
+            <a class="btn" href="#ecosystem">Explore All 11 Projects</a>
             <a class="btn" href="/architecture/#security-audit">Security &amp; Audit Gate</a>
             <a class="btn" href="/architecture/">Architecture &amp; DAG</a>
           </div>
@@ -77,6 +79,41 @@ y.backprop()!`;
             </a>
           ))
         }
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="section-tight" aria-labelledby="home-bench-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Verified Same-Host Benchmarks · Ryzen 9 5900X · taskset -c 0 · -prod</span>
+        <h2 id="home-bench-heading">Pure-V Performance vs NumPy OpenBLAS, SciPy, GSL 2.9, C11 AVX2 &amp; OpenSSL 4.1.1</h2>
+        <p>
+          Independently verified same-host <code>-prod</code> measurements merged across <strong>VSL</strong> (<code>#918</code>), <strong>VTL</strong> (<code>#1090</code>), <strong>VDL</strong> (<code>#40</code>), <strong>VQL</strong> (<code>#29</code>), and <strong>VPQC</strong> (<code>#42</code>). Every number below matches the repository <code>RESULTS.md</code> records directly.
+        </p>
+      </div>
+
+      <div class="home-bench-grid">
+        {
+          HOMEPAGE_BENCHMARK_HIGHLIGHTS.map((item, idx) => (
+            <article class:list={['card', 'home-bench-card', `pillar-${item.cssSlug}`, idx < 3 ? 'bench-span-2' : 'bench-span-3']}>
+              <div class="home-bench-top">
+                <span class:list={['badge', `badge-${item.cssSlug}`]}>{item.product}</span>
+                <span class="mono home-bench-ref">{item.prRef}</span>
+              </div>
+              <div class="home-bench-headline mono">{item.headline}</div>
+              <h3>{item.workload}</h3>
+              <ul class="home-bench-list">
+                {item.metrics.map((m) => <li>{m}</li>)}
+              </ul>
+              <a class="home-bench-link" href={item.href}>Full {item.product} benchmarks →</a>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="home-bench-table">
+        <BenchmarkDashboard />
       </div>
     </div>
   </section>
@@ -426,6 +463,75 @@ y.backprop()!`;
   .ribbon-item img { width: 32px; height: 32px; flex-shrink: 0; display: block; }
   .ribbon-item strong { display: block; font-size: 0.86rem; line-height: 1.2; }
   .ribbon-item span { display: block; font-size: 0.72rem; color: var(--ink-muted); }
+
+  .home-bench-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .bench-span-2 { grid-column: span 2; }
+  .bench-span-3 { grid-column: span 3; }
+
+  @media (max-width: 960px) {
+    .home-bench-grid { grid-template-columns: minmax(0, 1fr); }
+    .bench-span-2, .bench-span-3 { grid-column: span 1; }
+  }
+
+  .home-bench-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .home-bench-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+
+  .home-bench-ref {
+    font-size: 0.73rem;
+    color: var(--ink-muted);
+  }
+
+  .home-bench-headline {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1.3;
+  }
+
+  .home-bench-card h3 {
+    margin: 0;
+    font-size: 0.96rem;
+  }
+
+  .home-bench-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
+  .home-bench-link {
+    margin-top: auto;
+    padding-top: 0.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .home-bench-table {
+    margin-top: 0.25rem;
+  }
 
   .core-pair-grid { margin-bottom: 1.4rem; }
   .products-grid { margin-top: 0; }
