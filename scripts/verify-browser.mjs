@@ -219,6 +219,7 @@ async function main() {
                   const style = window.getComputedStyle(img);
                   const visible = style.display !== 'none' && style.visibility !== 'hidden';
                   if (!visible) return false;
+                  if (img.src && !img.src.startsWith(window.location.origin)) return false;
                   return !img.complete || img.naturalWidth === 0;
                 })
                 .map((img) => img.getAttribute('src'));
