@@ -20,7 +20,7 @@ export const LANGCHAINV_DATA = {
       note: 'Eliminates stale v0.1.0 imports so V 0.5.3 resolves the canonical flat langchainv module.',
     },
     {
-      step: '2. Install vlang-science/langchainv (v0.2.0)',
+      step: '2. Install vlang-science/langchainv (v0.3.0)',
       cmd: 'v install --git https://github.com/vlang-science/langchainv',
       note: 'Installs directly into ~/.vmodules/langchainv (v.mod name: langchainv, dependencies: []).',
     },
@@ -34,42 +34,42 @@ export const LANGCHAINV_DATA = {
     {
       name: 'langchainv.llms & llms.llamav',
       target: '16+ Providers, SSE/NDJSON Streaming, vlib/x/httpreplay & llama.v Adapter',
-      status: 'v0.2.0',
+      status: 'v0.3.0',
       summary:
         'OpenAI, Anthropic, Bedrock, Gemini, Vertex, Ollama, Cohere, Mistral, HF, llamafile, deterministic offline HTTP replay via vlib/x/httpreplay, SSE/NDJSON backpressure streaming, and capability-gated llama.v GGUF adapter.',
     },
     {
       name: 'langchainv.structured & jsonschema',
       target: 'Typed Structured Outputs & Retry/Repair Loop',
-      status: 'v0.2.0',
+      status: 'v0.3.0',
       summary:
         'Fenced/trailing-comma JSON repair + recursive JSON-Schema validation with deterministic retry/repair feedback.',
     },
     {
       name: 'langchainv.agents',
       target: 'ReAct, Tool-Calling & Checkpointed StatefulExecutor',
-      status: 'v0.2.0',
+      status: 'v0.3.0',
       summary:
         'Strict schema-validated tool calling, bounded step limits, and durable checkpointed StatefulExecutor with SQLite/in-memory resume-from-checkpoint.',
     },
     {
       name: 'langchainv.retrievers & vectorstores',
       target: 'Hybrid BM25 + Dense RRF RAG, vlib/x/lsh & 13 Vector Stores',
-      status: 'v0.2.0',
+      status: 'v0.3.0',
       summary:
         'Reciprocal Rank Fusion (RRF) combining BM25 lexical and dense cosine scores with vlib/x/lsh MinHash/SimHash deduplication, metadata filter predicates, and chunk provenance across 13 vector stores.',
     },
     {
       name: 'langchainv.mcp, a2a & telemetry',
       target: 'vlib/mcp Bridge, Agent-to-Agent & OTel Export',
-      status: 'v0.2.0',
+      status: 'v0.3.0',
       summary:
         'Native vlib/mcp client/server bridge, signed A2A task cards/envelopes, and OTel-compatible span/trace JSON exporter with vlib/x/secret redaction.',
     },
     {
       name: 'langchainv.evals & security',
       target: 'Deterministic Evals, Prompt-Guard & vlib/x/secret Redaction',
-      status: 'v0.2.0',
+      status: 'v0.3.0',
       summary:
         'Trajectory, exact-match, JSON-Schema, and budget graders plus nonce-tagged untrusted-content delimiters, indirect prompt-injection detection, path-traversal guards, and vlib/x/secret API-key redaction.',
     },
@@ -116,42 +116,42 @@ export const VDL_DATA = {
     {
       name: 'vdl.series',
       target: 'Typed Columnar Series[T], LSB Null Bitmaps, vlib/intern & vlib/x/sketches',
-      status: 'v0.1.0',
+      status: 'v0.2.0',
       summary:
         'Contiguous f64, i64, string (with vlib/intern string interning), and bool columns with Arrow/Parquet LSB-first ValidityBitmap, vlib/x/sketches cardinality/frequency summaries, portable vlib/simd, and vsl.la / vsl.stats reductions.',
     },
     {
       name: 'vdl.frame',
       target: 'Schema-Validated DataFrame, GroupBy & Joins',
-      status: 'v0.1.0',
+      status: 'v0.2.0',
       summary:
         'select, drop, with_column, zero-alloc RowView filter, sort, group_by (sum/mean/min/max/count), sync.parallel_for aggregations, and hash inner/left join.',
     },
     {
       name: 'vdl.io',
       target: 'CSV, JSONL, Arrow IPC & Bounded Parquet Subset',
-      status: 'v0.1.0',
+      status: 'v0.2.0',
       summary:
         'Bounded CSV (vlib/encoding/csv) & JSONL (vlib/x/json2), Apache Arrow IPC Stream/File (ARROW1 + FlatBuffers), and bounded Parquet decompression (PAR1 + Thrift Compact + PLAIN/RLE_DICTIONARY + UNCOMPRESSED/SNAPPY/ZSTD); vdl.io.codecs kept as compat alias.',
     },
     {
       name: 'vdl.lazy',
       target: 'Lazy Logical Plan & Query Optimizer',
-      status: 'v0.1.0',
+      status: 'v0.2.0',
       summary:
         'LazyFrame (Scan -> Filter -> Project -> Aggregate -> Limit) with predicate pushdown, top-down projection pruning, and explain().',
     },
     {
       name: 'vdl.interop',
       target: 'V Stdlib, VSL & Optional VTL Bridges',
-      status: 'v0.1.0',
+      status: 'v0.2.0',
       summary:
         'Bidirectional vlib/x/dataframe conversions, vsl.la.Matrix[f64] / []f64 bridges, and optional -d vdl_vtl vtl.Tensor[f64] bridge.',
     },
     {
       name: 'vdl.vector',
       target: 'RAG & Scientific Vector Similarity Tables',
-      status: 'v0.1.0',
+      status: 'v0.2.0',
       summary:
         'VectorTable cosine & L2 similarity search powered by vsl.la dot/norm paired with typed DataFrame metadata filtering.',
     },
@@ -210,35 +210,35 @@ export const VSCIML_DATA = {
     {
       name: 'vsciml.pinn',
       target: 'Physics-Informed Neural Networks (1D Poisson & Heat)',
-      status: 'v0.1.0',
+      status: 'v0.1.1',
       summary:
         'solve_poisson_1d & solve_heat_1d using exact analytical derivative graphs in vtl.autograd with Adam and L-BFGS optimization.',
     },
     {
       name: 'vsciml.neural_ode',
       target: 'Continuous-Depth Neural ODEs + Adjoint Sensitivity',
-      status: 'v0.1.0',
+      status: 'v0.1.1',
       summary:
         'Pairs vtl.autograd vector fields with vsl.ode.solve_rk45 (Dormand-Prince 5(4)), including reverse adjoint sensitivity verified against finite differences.',
     },
     {
       name: 'vsciml.operators',
       target: 'Fourier Neural Operator (FNO-1D) & DeepONet',
-      status: 'v0.1.0',
+      status: 'v0.1.1',
       summary:
         'SpectralConv1d over vsl.fft PocketFFT with Parseval spectral gradients plus Branch-Trunk DeepONet built on vtl.nn.layers.',
     },
     {
       name: 'vsciml.sindy',
       target: 'Sparse Identification of Nonlinear Dynamics (STLSQ)',
-      status: 'v0.1.0',
+      status: 'v0.1.1',
       summary:
         'fit_stlsq, build_library, and estimate_derivatives backed by vsl.la.lstsq and vsl.ode.solve_rk45 trajectory rollout.',
     },
     {
       name: 'vsciml.uq',
       target: 'Laplace Posterior & Deep Ensembles',
-      status: 'v0.1.0',
+      status: 'v0.1.1',
       summary:
         'Bayesian Gauss-Newton Laplace approximation (fit_laplace_1d via vsl.la.lstsq), Deep Ensembles (vtl.stats), and 1-sigma / 2-sigma calibration checks.',
     },
@@ -331,7 +331,7 @@ export interface StudioComparisonRow {
 
 export const STUDIO_DATA = {
   latestReleaseUrl: 'https://github.com/vlang-science/studio/releases/latest',
-  v020ReleaseUrl: 'https://github.com/vlang-science/studio/releases/tag/v0.2.0',
+  v030ReleaseUrl: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0',
   allReleasesUrl: 'https://github.com/vlang-science/studio/releases',
   vulpiSiteUrl: 'https://vulpi-apps.github.io/',
   vulpiRepoUrl: 'https://github.com/vulpi-apps/vulpi',
@@ -492,28 +492,28 @@ export const STUDIO_DATA = {
     {
       id: 'linux',
       os: 'Linux',
-      formats: ['.AppImage', '.deb'],
-      runtimeNote: 'Uses system WebKitGTK with zero bundled browser engine.',
+      formats: ['.deb', '.AppImage', '.tar.gz'],
+      runtimeNote: 'Uses system WebKitGTK with zero bundled browser engine. Also on Homebrew & Arch AUR (vlang-science-studio-bin).',
       buttonLabel: 'Download for Linux',
-      href: 'https://github.com/vlang-science/studio/releases/latest',
+      href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0',
       badgeText: 'x86_64 · Native GTK',
     },
     {
       id: 'macos',
       os: 'macOS',
-      formats: ['.dmg'],
-      runtimeNote: 'Uses native macOS WKWebView with crisp Retina rendering.',
+      formats: ['Apple Silicon .dmg'],
+      runtimeNote: 'Uses native macOS WKWebView with crisp Retina rendering. Also via brew install --cask vlang-science/tap/vlang-science-studio.',
       buttonLabel: 'Download for macOS',
-      href: 'https://github.com/vlang-science/studio/releases/latest',
-      badgeText: 'Universal · WKWebView',
+      href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0',
+      badgeText: 'Apple Silicon · WKWebView',
     },
     {
       id: 'windows',
       os: 'Windows',
-      formats: ['.exe', '.zip'],
-      runtimeNote: 'Uses built-in Edge WebView2 for instant cold starts.',
+      formats: ['setup.exe', '.zip'],
+      runtimeNote: 'Uses built-in Edge WebView2 for instant cold starts. Ships with SHA256SUMS and CycloneDX SBOM.',
       buttonLabel: 'Download for Windows',
-      href: 'https://github.com/vlang-science/studio/releases/latest',
+      href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0',
       badgeText: 'x64 · WebView2',
     },
   ] as StudioPlatformDownload[],
@@ -706,28 +706,28 @@ export const VSIM_DATA = {
     {
       name: 'vsim.physics',
       target: 'Rigid-Body 2D/3D Dynamics & Benchmark Systems',
-      status: 'v0.1.0',
+      status: 'v0.1.1',
       summary:
         'Fixed-dt RK4 & symplectic semi-implicit Euler integrators, vsl.ode.solve_rk45 bridge, CartPole, DoublePendulum, Planar2LinkArm, and DifferentialDriveRobot with energy/momentum checks.',
     },
     {
       name: 'vsim.control',
       target: 'PID, Discrete LQR (vsl.la) & Box-Constrained MPC',
-      status: 'v0.1.0',
+      status: 'v0.1.1',
       summary:
         'Anti-windup PIDController, infinite-horizon DARE LQRController powered by vsl.la dense matrix algebra, and finite-horizon linear MPCController via adjoint projected gradient descent.',
     },
     {
       name: 'vsim.rl',
       target: 'Gymnasium Env, Vectorized BatchEnv & Policy Baselines',
-      status: 'v0.1.0',
+      status: 'v0.1.1',
       summary:
         'Gymnasium-style Env (reset(seed), step(action)), CartPoleEnv, PlanarArmReachEnv, BatchEnv backed by vtl.Tensor[f64], and deterministic-seed ReinforceAgent & TabularQLearningAgent.',
     },
     {
       name: 'vsim.safety',
       target: 'vlib/x/verify Formal Safety-Gate Proofs & SafetyInterlock',
-      status: 'v0.1.0',
+      status: 'v0.1.1',
       summary:
         'Defaults to DeploymentMode.simulation_only with vlib/x/verify exhaustive finite model proofs over the safety interlock. Blocks HardwareSink actuation unless BOTH -d vsim_allow_hardware_actuation AND a verified SHA-256 ValidationCertificate are provided.',
     },

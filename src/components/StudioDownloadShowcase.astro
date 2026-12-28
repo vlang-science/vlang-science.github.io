@@ -1,5 +1,6 @@
 ---
 import { STUDIO_DATA } from '../data/new-products';
+import { DISTRIBUTION_REPOS } from '../data/ecosystem';
 
 interface Props {
   variant?: 'full' | 'compact';
@@ -51,7 +52,7 @@ const isCompact = variant === 'compact';
             href={STUDIO_DATA.vulpiSiteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Powered by Vulpi — visit vulpi-apps.github.io"
+            aria-label="Powered by Vulpi: visit vulpi-apps.github.io"
           >
             <img
               src="/assets/brand/vulpi-mascot.svg"
@@ -132,16 +133,20 @@ const isCompact = variant === 'compact';
 
     <div class="release-strip">
       <div class="release-links mono">
-        <a href={STUDIO_DATA.latestReleaseUrl} target="_blank" rel="noopener noreferrer">
-          Latest Release (<code>releases/latest</code>) ↗
+        <a href={STUDIO_DATA.v030ReleaseUrl} target="_blank" rel="noopener noreferrer">
+          <code>v0.3.0</code> Release, <code>SHA256SUMS</code> &amp; CycloneDX SBOM ↗
         </a>
         <span aria-hidden="true">·</span>
-        <a href={STUDIO_DATA.v020ReleaseUrl} target="_blank" rel="noopener noreferrer">
-          <code>v0.2.0</code> Desktop Release ↗
+        <a href={DISTRIBUTION_REPOS.homebrewTapUrl} target="_blank" rel="noopener noreferrer">
+          Homebrew Tap ↗
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href={DISTRIBUTION_REPOS.aurStudioUrl} target="_blank" rel="noopener noreferrer">
+          Arch AUR (<code>vlang-science-studio-bin</code>) ↗
         </a>
         <span aria-hidden="true">·</span>
         <a href={STUDIO_DATA.allReleasesUrl} target="_blank" rel="noopener noreferrer">
-          All Releases &amp; Checksums ↗
+          All Releases ↗
         </a>
       </div>
       {

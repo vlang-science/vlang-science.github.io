@@ -7,7 +7,7 @@ import { VSCIML_DATA } from '../../data/new-products';
 const prod = ALL_PRODUCTS.find((p) => p.id === 'vsciml')!;
 ---
 
-<BaseLayout title="VSciML — V Scientific Machine Learning" description={prod.tagline}>
+<BaseLayout title="VSciML: V Scientific Machine Learning" description={prod.tagline}>
   <section class="section prod-hero">
     <div class="container">
       <div class="card hero-card-vsciml">
@@ -25,6 +25,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'vsciml')!;
         <p class="hero-lede">{prod.summary}</p>
         <div class="hero-actions">
           <a class="btn btn-vsciml" href="/vsciml/api/">API Reference</a>
+          <a class="btn" href={prod.releasesUrl} target="_blank" rel="noopener noreferrer">Release {prod.version}</a>
           <a class="btn" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #7)</a>
           <a class="btn" href={`${prod.repoUrl}/tree/main/examples`} target="_blank" rel="noopener noreferrer">4 Runnable Examples</a>
@@ -44,7 +45,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'vsciml')!;
     <div class="container">
       <div class="grid-2 quick-grid">
         <div class="card install-card">
-          <span class="eyebrow eyebrow-vsciml">Quick Start (v0.1.0 Vertical Slice)</span>
+          <span class="eyebrow eyebrow-vsciml">Quick Start ({prod.version})</span>
           <h2 id="vsciml-quick-heading">Composing VSL &amp; VTL Without Duplicate Engines</h2>
           <p>
             VSciML never reimplements ODE solvers, FFTs, or reverse-mode AD. Every PINN, Neural ODE, FNO-1D, DeepONet, SINDy solver, and Laplace UQ estimator delegates directly to <code>vsl</code> and <code>vtl</code>.
@@ -102,7 +103,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'vsciml')!;
           <thead>
             <tr>
               <th>Workload</th>
-              <th>VSciML v0.1.0 (-prod)</th>
+              <th>VSciML {prod.version} (-prod)</th>
               <th>Baseline Reference</th>
               <th>Verification Notes</th>
             </tr>

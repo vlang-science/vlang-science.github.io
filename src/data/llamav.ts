@@ -20,25 +20,48 @@ export interface LlamaVCapabilityCard {
   summary: string;
 }
 
+export interface LlamaVBenchmarkRow {
+  category: string;
+  workload: string;
+  llamaV: string;
+  comparison: string;
+  notes: string;
+}
+
+export interface LlamaVDropInSurface {
+  surface: string;
+  dispatch: string;
+  details: string;
+}
+
 export const LLAMAV_META = {
+  version: 'v0.2.0',
   creatorName: 'Yuu',
   creatorUrl: 'https://github.com/james-yusuke',
   copyright: 'Copyright (c) 2026 Yuu',
   license: 'MIT License',
   repoUrl: 'https://github.com/vlang-science/llama.v',
+  releaseUrl: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.0',
   projectUrl: 'https://github.com/orgs/vlang-science/projects/9',
   readmeJaUrl: 'https://github.com/vlang-science/llama.v/blob/main/README-ja.md',
   engineParityUrl: 'https://github.com/vlang-science/llama.v/blob/main/docs/engine-parity.md',
+  benchmarkUrl: 'https://github.com/vlang-science/llama.v/blob/main/docs/head-to-head-benchmark.md',
   licenseUrl: 'https://github.com/vlang-science/llama.v/blob/main/LICENSE',
   parityBaseline: 'llama.cpp v1.1.1 (1579b0254)',
   vVersion: 'V 0.5.3 (d339825c96)',
 } as const;
 
-export const LLAMAV_QUICKSTART_CLI = `git clone https://github.com/vlang-science/llama.v.git
-cd llama.v
-v install --locked
-v -prod -o llama-v .
-./llama-v -m models/stories260K.gguf -p 'Once upon a time' -n 32`;
+export const LLAMAV_QUICKSTART_CLI = `# Install prebuilt binary (macOS & Linux Homebrew)
+brew install vlang-science/tap/llama-v
+
+# Or build from source with V 0.5.3
+git clone https://github.com/vlang-science/llama.v.git && cd llama.v
+v install --locked && v -prod -o llama-v .
+
+# 1:1 drop-in CLI, OpenAI server & llama-bench
+llama-v -m models/stories260K.gguf -p 'Once upon a time' -n 64
+llama-v server -m models/stories260K.gguf --port 8080 --api-key "$LLAMA_API_KEY"
+llama-v bench -m models/stories260K.gguf -o md`;
 
 export const LLAMAV_ENGINE_SNIPPET = `import engine
 import os
@@ -55,6 +78,108 @@ fn main() {
 	next := engine.sample(mut logits, 0)!
 	println('next_token_id=\${next}')
 }`;
+
+export const LLAMAV_BENCHMARK_HIGHLIGHTS = [
+  {
+    kicker: 'CPU Generation vs llama.cpp',
+    metric: '12,214.5 tok/s',
+    delta: '1.92x faster than llama.cpp (6,370 tok/s)',
+    detail: 'Same-host stories260K.gguf, greedy --temp 0, exact 512-token SHA256 parity; 6.06 ms load+prompt (37.8x faster than llama.cpp 229 ms).',
+  },
+  {
+    kicker: 'Wave 3 Batched Prefill GEMM',
+    metric: '60,425 t/s (pp32)',
+    delta: '6.79x to 12.63x vs Wave-2',
+    detail: 'llama-bench on stories260K.gguf: pp32 60,425 t/s (12.63x), pp64 45,945 t/s (9.78x), pp128 29,309 t/s (7.35x), pp256 25,392 t/s (6.79x).',
+  },
+  {
+    kicker: 'Shared Prefix KV Cache TTFT',
+    metric: '1.12 ms warm TTFT',
+    delta: '47.6x vs Wave-2 cold · 13.29x warm/cold',
+    detail: 'llama-server with 237 cached prefix tokens: cold TTFT 53.42 ms -> 9.23 ms (5.79x), warm prefix-hit 4.22 ms -> 1.12 ms (13.29x single-version warm vs cold on 397 cached tokens).',
+  },
+  {
+    kicker: 'Direct INT8 Quantized Kernels',
+    metric: 'Up to 7.44x speedup',
+    delta: 'Q5_K 7.44x · Q4_K 3.60x · Q6_K 3.05x · Q4_0 1.51x',
+    detail: '1024x1024 batch=16 projections using 64 KiB lock-free f16_lut + vlib/simd Q8_K kernels with Online FlashAttention GQA and atomic ProjectionPool.',
+  },
+];
+
+export const LLAMAV_BENCHMARK_ROWS: LlamaVBenchmarkRow[] = [
+  {
+    category: 'Head-to-Head vs llama.cpp',
+    workload: 'CPU Generation (stories260K.gguf, greedy --temp 0)',
+    llamaV: '12,214.5 tok/s',
+    comparison: '1.92x faster than llama.cpp (6,370 tok/s)',
+    notes: 'Wave 1+2 same-host run with exact 512-token SHA256 output parity.',
+  },
+  {
+    category: 'Head-to-Head vs llama.cpp',
+    workload: 'Cold Load + Prompt Processing (stories260K.gguf)',
+    llamaV: '6.06 ms',
+    comparison: '37.8x faster than llama.cpp (229 ms)',
+    notes: 'mmap page hints (+ --no-mmap / --mlock support) and zero-alloc project_logits.',
+  },
+  {
+    category: 'Wave 3 Batched Prefill GEMM',
+    workload: 'llama-bench pp32 / pp64 (stories260K.gguf)',
+    llamaV: '60,425 t/s · 45,945 t/s',
+    comparison: '12.63x (pp32) · 9.78x (pp64) vs Wave-2',
+    notes: 'Ryzen 9 5900X, -O3 -march=native, exact 512-token SHA256 parity.',
+  },
+  {
+    category: 'Wave 3 Batched Prefill GEMM',
+    workload: 'llama-bench pp128 / pp256 (stories260K.gguf)',
+    llamaV: '29,309 t/s · 25,392 t/s',
+    comparison: '7.35x (pp128) · 6.79x (pp256) vs Wave-2',
+    notes: 'Batched Prefill GEMM + Online FlashAttention with GQA head grouping.',
+  },
+  {
+    category: 'Wave 3 Shared Prefix KV Cache',
+    workload: 'llama-server Cold TTFT (237 cached prefix tokens)',
+    llamaV: '9.23 ms',
+    comparison: '5.79x faster than Wave-2 cold (53.42 ms)',
+    notes: 'Multi-turn shared prefix KV cache with lock-free atomic work-stealing ProjectionPool.',
+  },
+  {
+    category: 'Wave 3 Shared Prefix KV Cache',
+    workload: 'llama-server Warm Prefix-Hit TTFT (237 / 397 cached tokens)',
+    llamaV: '1.12 ms (237 cached)',
+    comparison: '47.6x vs Wave-2 cold (4.22 ms -> 1.12 ms) · 13.29x single-version warm vs cold (397 cached)',
+    notes: 'Reuses prefix KV blocks without recomputing shared system/conversation turns.',
+  },
+  {
+    category: 'Wave 3 Direct INT8 Kernels',
+    workload: 'Quantized GEMM (1024x1024, batch=16): Q5_K / Q4_K / Q6_K / Q4_0',
+    llamaV: '7.44x / 3.60x / 3.05x / 1.51x',
+    comparison: '64 KiB lock-free f16_lut + vlib/simd Q8_K integer inner products',
+    notes: 'Zero-alloc projection path with sync.stdatomic work-stealing ProjectionPool.',
+  },
+];
+
+export const LLAMAV_DROPIN_SURFACES: LlamaVDropInSurface[] = [
+  {
+    surface: '1:1 Multi-Binary Dispatch',
+    dispatch: 'argv[0] symlink or subcommand: llama-cli, llama-server, llama-bench, llama-embedding, llama-tokenize',
+    details: 'A single compiled llama-v executable dispatches by subcommand or symlink name for drop-in llama.cpp CLI and tooling workflows.',
+  },
+  {
+    surface: 'OpenAI + Native HTTP Server',
+    dispatch: '/v1/chat/completions (SSE + JSON Schema GBNF), /v1/completions, /v1/embeddings, /v1/models',
+    details: 'Also serves native endpoints (/completion, /tokenize, /detokenize, /health, /props, /slots, /metrics) with --api-key protection via x.secret.',
+  },
+  {
+    surface: 'Built-In llama-bench',
+    dispatch: 'llama-v bench -m <model.gguf> -o md | json | csv',
+    details: 'Runs reproducible prompt-processing (pp32/pp64/pp128/pp256) and token-generation sweeps with Markdown, JSON, and CSV output.',
+  },
+  {
+    surface: 'Wave 3 Engine Architecture',
+    dispatch: 'FlashAttention GQA · sync.stdatomic ProjectionPool · mmap / --no-mmap / --mlock',
+    details: 'Combines Online FlashAttention with GQA head grouping, lock-free atomic work-stealing ProjectionPool, zero-alloc project_logits, mmap page hints, and 7 native prebuilt release targets.',
+  },
+];
 
 export const LLAMAV_MODEL_FAMILIES: LlamaVModelFamily[] = [
   {
@@ -76,7 +201,7 @@ export const LLAMAV_MODEL_FAMILIES: LlamaVModelFamily[] = [
     capabilities: 'Spatial M-RoPE + 3 DeepStack image projections; WAV/FLAC/MP1-3 mono 16 kHz audio transcription',
   },
   {
-    family: 'Gemma 1–4 & TinyGemma3',
+    family: 'Gemma 1-4 & TinyGemma3',
     ggufArchs: 'gemma, gemma2, gemma3, gemma4',
     verifiedModels: 'Gemma 2B, Gemma 2 2B, Gemma 3 270M, TinyGemma3, Gemma 4 E2B (multimodal), Gemma 4 26B-A4B MoE (IQ1_S)',
     capabilities: 'Local/global sliding-window attention, logit soft-capping, Gemma 4 E2B image/audio/video & 8-of-128 MoE routing',
@@ -108,36 +233,36 @@ export const LLAMAV_BACKENDS: LlamaVBackendRow[] = [
     backend: 'CPU (Default)',
     buildFlag: 'Default (no flags)',
     runtimeFlag: '--backend cpu',
-    engineStack: 'vtl + vsl.blas (sgemv) + portable vlib/simd (x86-64 SSE/AVX + ARM64 NEON) + sync.parallel_for + packed GGUF integer inner products',
-    verificationStatus: 'Linux, macOS & Windows CI (stories260K + extended Apple Silicon & reference parity fixtures)',
+    engineStack: 'vtl + vsl.blas + 64 KiB f16_lut + vlib/simd Q8_K + Online FlashAttention GQA + sync.stdatomic ProjectionPool',
+    verificationStatus: 'Prebuilt Linux x86_64 & macOS ARM64 tarballs + CI (12,214.5 tok/s, exact 512-token SHA256 parity)',
   },
   {
     backend: 'Vulkan',
     buildFlag: '-d vulkan',
     runtimeFlag: '--backend vulkan / --gpu',
     engineStack: 'vtl dense Vulkan tensors + vsl.vulkan packed GGUF projection compute shaders',
-    verificationStatus: 'Mesa Lavapipe CI (Linux) + Apple M4 MoltenVK 1.4.2 hardware projection & inference',
+    verificationStatus: 'Prebuilt Linux x86_64 & macOS ARM64 tarballs; Mesa Lavapipe CI + Apple M4 MoltenVK verified',
   },
   {
     backend: 'NVIDIA CUDA',
     buildFlag: '-d cuda_driver',
     runtimeFlag: '--backend cuda',
     engineStack: 'NVIDIA Driver API + embedded PTX projection kernel (Pascal SM 6.0+)',
-    verificationStatus: 'Built & packaged in Windows x86-64 CI; NVIDIA device inference verification pending',
+    verificationStatus: 'Prebuilt Windows x86_64 CUDA release target in CI; NVIDIA device inference verification pending',
   },
   {
     backend: 'Apple Metal',
     buildFlag: '-d metal',
     runtimeFlag: '--backend metal',
     engineStack: 'macOS Metal system framework + embedded dense & packed GGUF compute shader',
-    verificationStatus: 'Apple M4 hardware-verified (stories260K, Qwen3.5-0.8B, Loggenix MoE, Llama 3.2 1B, LFM2-350M)',
+    verificationStatus: 'Prebuilt macOS ARM64 Metal release target; Apple M4 hardware-verified across text & MoE models',
   },
   {
     backend: 'OpenCL',
     buildFlag: '-d opencl',
     runtimeFlag: '--backend opencl',
     engineStack: 'OpenCL C 1.2 runtime-compiled embedded kernels (GPUs, accelerators & CPU devices)',
-    verificationStatus: 'PoCL CPU tested in Linux CI + Apple M4 hardware-verified across 10 text & multimodal fixtures',
+    verificationStatus: 'Prebuilt Linux x86_64 OpenCL release target; PoCL CI + Apple M4 hardware-verified',
   },
 ];
 
@@ -147,7 +272,7 @@ export const LLAMAV_CAPABILITIES: LlamaVCapabilityCard[] = [
     title: 'Constrained Grammar & Schema Decoding',
     badge: '--grammar · --json-schema',
     summary:
-      'Constrains generated tokens via GBNF (--grammar / --grammar-file) or JSON Schema (--json-schema / --json-schema-file -> GBNF), including deferred literal/token triggers (--grammar-trigger-word / --grammar-trigger-token).',
+      'Constrains generated tokens in CLI and /v1/chat/completions via GBNF (--grammar / --grammar-file) or JSON Schema (--json-schema / --json-schema-file -> GBNF), including deferred literal/token triggers.',
   },
   {
     name: '6 Speculative Modes',
@@ -171,9 +296,9 @@ export const LLAMAV_CAPABILITIES: LlamaVCapabilityCard[] = [
       'Combines scaled F32 direction.N vectors across inclusive block ranges (--control-vector-layer-range) via model.load_control_vectors and set_control_vector without invalidating populated KV caches.',
   },
   {
-    name: 'Multi-Sequence KV',
-    title: 'Interleaved & Shared-Prefix Batch Cache',
-    badge: 'BatchContext · SharedBatchContext',
+    name: 'Shared-Prefix KV',
+    title: 'Multi-Turn Prefix Reuse & Batch Cache',
+    badge: '1.12 ms warm TTFT · 47.6x',
     summary:
       'Interleaves multiple sequences over one projection backend with shared-prefix KV caching (BatchToken.shared_with, share_sequence_range), range eviction/position shifts, recurrent rollback, and save_state/restore_state.',
   },

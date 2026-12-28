@@ -12,13 +12,13 @@ import {
 ---
 
 <BaseLayout
-  title="Ecosystem Architecture, Benchmarks & Security Audit — Vlang Science"
-  description="ADR-001 through ADR-009: 11-product dependency DAG, verified Ryzen 9 5900X -prod benchmark dashboard, VPQC v0.4.0 expert-review gate, Studio/MCP/VSim safety boundaries, and hardware-unverified GPU matrix."
+  title="Ecosystem Architecture, Benchmarks & Security Audit: Vlang Science"
+  description="ADR-001 through ADR-009: 11-product dependency DAG, verified Ryzen 9 5900X -prod benchmark dashboard including llama.v v0.2.0, VPQC v0.5.0 expert-review gate, Studio/MCP/VSim safety boundaries, and hardware-unverified GPU matrix."
 >
   <section class="section arch-hero">
     <div class="container">
       <div class="card arch-hero-card">
-        <span class="eyebrow">ADR-001 – ADR-009 · 11 Projects · 9 GitHub Projects</span>
+        <span class="eyebrow">ADR-001 to ADR-009 · 11 Projects · 9 GitHub Projects</span>
         <h1>Ecosystem Architecture, Benchmark &amp; Security Dashboards</h1>
         <p class="arch-lede">
           Every repository in <strong>Vlang Science</strong> follows explicit acyclic DAG boundaries, honest maturity labels, pinned single-core <code>-prod</code> benchmarks, and strict security/sandbox defaults. Unverified local GPU paths (CUDA, Vulkan, OpenCL) remain <code>hardware-unverified</code>, and <strong>VPQC</strong> <code>v1.0.0</code> remains blocked until external expert cryptographic review signs off.
@@ -80,10 +80,10 @@ import {
   <section id="benchmarks" class="section-tight" aria-labelledby="bench-dash-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow">Verified Ryzen 9 5900X -prod Benchmarks · VSL #918 · VTL #1090 · VDL #40 · VQL #29 · VPQC #42</span>
+        <span class="eyebrow">Verified Ryzen 9 5900X -prod Benchmarks · llama.v v0.2.0 · VSL #918 · VTL #1090 · VDL #40 · VQL #29 · VPQC #42</span>
         <h2 id="bench-dash-heading">Ecosystem Benchmark Dashboard</h2>
         <p>
-          Measured on AMD Ryzen 9 5900X (<code>x86_64</code>, AVX2+FMA, Linux) using pinned <code>taskset -c 0</code>, <code>-prod</code> binaries with warm-up outside timing loops (plus <code>VJOBS=2</code> for VSL multi-thread <code>sgemm_f32</code>). Direct same-host comparators include <code>NumPy 2.5.5 OpenBLAS</code>, <code>SciPy 1.18.1 OpenBLAS</code>, <code>GSL 2.9</code>, C11 <code>-O3 -march=native -mavx2 -mfma</code>, and <code>OpenSSL 4.1.1</code>.
+          Measured on AMD Ryzen 9 5900X (<code>x86_64</code>, AVX2+FMA, Linux) using <code>-prod</code> binaries with warm-up outside timing loops (pinned <code>taskset -c 0</code> for single-core suites, <code>VJOBS=2</code> for VSL multi-thread <code>sgemm_f32</code>, and <code>-O3 -march=native</code> for <code>llama.v v0.2.0</code> Wave 3). Direct same-host comparators include <code>llama.cpp</code>, <code>NumPy 2.5.5 OpenBLAS</code>, <code>SciPy 1.18.1 OpenBLAS</code>, <code>GSL 2.9</code>, C11 <code>-O3 -march=native -mavx2 -mfma</code>, and <code>OpenSSL 4.1.1</code>.
         </p>
       </div>
 
@@ -254,7 +254,7 @@ import {
     <div class="container">
       <div class="section-header">
         <span class="eyebrow">Architecture Decision Records</span>
-        <h2 id="adr-list-heading">Summary of Ecosystem ADRs (ADR-001 – ADR-009)</h2>
+        <h2 id="adr-list-heading">Summary of Ecosystem ADRs (ADR-001 to ADR-009)</h2>
       </div>
       <div class="grid-3">
         {

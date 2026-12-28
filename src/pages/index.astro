@@ -4,13 +4,16 @@ import BenchmarkDashboard from '../components/BenchmarkDashboard.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import EcosystemDiagram from '../components/EcosystemDiagram.astro';
 import InstallTabs from '../components/InstallTabs.astro';
+import MultiPlatformInstall from '../components/MultiPlatformInstall.astro';
 import StudioDownloadShowcase from '../components/StudioDownloadShowcase.astro';
 import { STUDIO_DATA } from '../data/new-products';
 import {
   ALL_PRODUCTS,
   COMPUTE_MATURITY_MATRIX,
+  DISTRIBUTION_REPOS,
   ECOSYSTEM,
   ECOSYSTEM_PRINCIPLES,
+  ECOSYSTEM_RELEASES,
   GOVERNANCE_RULES,
   HOMEPAGE_BENCHMARK_HIGHLIGHTS,
   PROJECTS,
@@ -34,7 +37,7 @@ mut y := x.multiply(x)!
 y.backprop()!`;
 ---
 
-<BaseLayout title="Vlang Science — 11-Project Open-Source Computing & AI Ecosystem in V">
+<BaseLayout title="Vlang Science: 11-Project Open-Source Computing & AI Ecosystem in V">
   <section class="section hero-section">
     <div class="container">
       <div class="hero-card card">
@@ -53,16 +56,17 @@ y.backprop()!`;
             Zero-dependency numerical &amp; tensor engines (<strong>VSL</strong>, <strong>VTL</strong>), native LLM &amp; multimodal GGUF inference (<strong>llama.v</strong>), quantum simulation &amp; QEC (<strong>VQL</strong>), isolated NIST PQC (<strong>VPQC</strong>), AI engineering (<strong>LangChainV</strong>), columnar analytics (<strong>VDL</strong>), scientific ML (<strong>VSciML</strong>), sandboxed notebooks (<strong>Studio</strong>), bounded agent tools (<strong>Science MCP</strong>), and robotics simulation (<strong>VSim</strong>).
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#benchmarks">Verified Benchmarks</a>
+            <a class="btn btn-primary" href="#install">Multi-Platform Install</a>
+            <a class="btn" href="#benchmarks">Verified Benchmarks</a>
+            <a class="btn" href="#releases">Live Releases (11)</a>
             <a class="btn" href="#ecosystem">Explore All 11 Projects</a>
-            <a class="btn" href="/architecture/#security-audit">Security &amp; Audit Gate</a>
             <a class="btn" href="/architecture/">Architecture &amp; DAG</a>
           </div>
           <div class="hero-meta mono" aria-label="Ecosystem metadata">
             <span>MIT Licensed · V 0.5.3 (d339825c96)</span>
-            <span>VSL &amp; VTL {PROJECTS.vsl.version}</span>
-            <span>VQL {STAGED_PROJECTS.vql.version} · VPQC {STAGED_PROJECTS.vpqc.version} (Pre-Audit)</span>
-            <span>Studio v0.3.0 (Vulpi v0.25.0+) · Science MCP v0.2.0 · LangChainV v0.2.0</span>
+            <span>Studio v0.3.0 · llama.v v0.2.0 · Science MCP v0.2.0 (Homebrew + AUR)</span>
+            <span>VSL &amp; VTL {PROJECTS.vsl.version} · VQL {STAGED_PROJECTS.vql.version} · VPQC {STAGED_PROJECTS.vpqc.version}</span>
+            <span>VDL v0.2.0 · LangChainV v0.3.0 · VSciML &amp; VSim v0.1.1</span>
           </div>
         </div>
       </div>
@@ -83,20 +87,33 @@ y.backprop()!`;
     </div>
   </section>
 
+  <section id="install" class="section-tight" aria-labelledby="home-install-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">First-Class Multi-Platform Distribution</span>
+        <h2 id="home-install-heading">Homebrew Tap, Arch Linux AUR, Signed Installers &amp; Source</h2>
+        <p>
+          Install <strong>Studio v0.3.0</strong>, <strong>llama.v v0.2.0</strong>, and <strong>Science MCP v0.2.0</strong> in one command on macOS, Linux, and Windows via <a href={DISTRIBUTION_REPOS.homebrewTapUrl} target="_blank" rel="noopener noreferrer"><code>vlang-science/homebrew-tap</code></a>, <a href={DISTRIBUTION_REPOS.aurRepoUrl} target="_blank" rel="noopener noreferrer"><code>vlang-science/aur-package</code></a>, or direct SHA256-verified GitHub releases.
+        </p>
+      </div>
+      <MultiPlatformInstall product="all" accent="v" />
+    </div>
+  </section>
+
   <section id="benchmarks" class="section-tight" aria-labelledby="home-bench-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow">Verified Same-Host Benchmarks · Ryzen 9 5900X · taskset -c 0 · -prod</span>
-        <h2 id="home-bench-heading">Pure-V Performance vs NumPy OpenBLAS, SciPy, GSL 2.9, C11 AVX2 &amp; OpenSSL 4.1.1</h2>
+        <span class="eyebrow">Verified Same-Host Benchmarks · Ryzen 9 5900X · -prod</span>
+        <h2 id="home-bench-heading">Pure-V Performance vs llama.cpp, NumPy OpenBLAS, SciPy, GSL 2.9, C11 AVX2 &amp; OpenSSL 4.1.1</h2>
         <p>
-          Independently verified same-host <code>-prod</code> measurements merged across <strong>VSL</strong> (<code>#918</code>), <strong>VTL</strong> (<code>#1090</code>), <strong>VDL</strong> (<code>#40</code>), <strong>VQL</strong> (<code>#29</code>), and <strong>VPQC</strong> (<code>#42</code>). Every number below matches the repository <code>RESULTS.md</code> records directly.
+          Independently verified same-host <code>-prod</code> measurements across <strong>llama.v</strong> (<code>v0.2.0</code>), <strong>VSL</strong> (<code>#918</code>), <strong>VTL</strong> (<code>#1090</code>), <strong>VDL</strong> (<code>#40</code>), <strong>VQL</strong> (<code>#29</code>), and <strong>VPQC</strong> (<code>#42</code>). Every number below matches the published repository benchmark records directly.
         </p>
       </div>
 
       <div class="home-bench-grid">
         {
-          HOMEPAGE_BENCHMARK_HIGHLIGHTS.map((item, idx) => (
-            <article class:list={['card', 'home-bench-card', `pillar-${item.cssSlug}`, idx < 3 ? 'bench-span-2' : 'bench-span-3']}>
+          HOMEPAGE_BENCHMARK_HIGHLIGHTS.map((item) => (
+            <article class:list={['card', 'home-bench-card', `pillar-${item.cssSlug}`, 'bench-span-2']}>
               <div class="home-bench-top">
                 <span class:list={['badge', `badge-${item.cssSlug}`]}>{item.product}</span>
                 <span class="mono home-bench-ref">{item.prRef}</span>
@@ -118,13 +135,61 @@ y.backprop()!`;
     </div>
   </section>
 
+  <section id="releases" class="section-tight" aria-labelledby="home-releases-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Live Verified Ecosystem Releases · All 11 Repositories</span>
+        <h2 id="home-releases-heading">Latest Tagged Releases &amp; Distribution Channels</h2>
+        <p>
+          Every tag below links directly to its live GitHub Release, paired with package-manager channels where prebuilt binaries ship.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Latest Tag</th>
+              <th>Distribution Channels</th>
+              <th>Key Highlights</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ECOSYSTEM_RELEASES.map((rel) => (
+                <tr>
+                  <td>
+                    <a href={rel.sitePath}><strong>{rel.name}</strong></a>
+                  </td>
+                  <td>
+                    <a
+                      class:list={['badge', `badge-${rel.cssSlug}`]}
+                      href={rel.releaseUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {rel.version} ↗
+                    </a>
+                  </td>
+                  <td>{rel.distribution}</td>
+                  <td>{rel.highlights}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <section id="ecosystem" class="section-tight" aria-labelledby="pillars-heading">
     <div class="container">
       <div class="section-header">
         <span class="eyebrow">Complete 11-Project Ecosystem</span>
         <h2 id="pillars-heading">Eleven Open-Source V Projects, Honest Maturity Tiers</h2>
         <p>
-          Every library exposes verified CPU behavior, explicit dependency boundaries, and honest maturity disclosures—separating <code>beta</code> numerics, <code>alpha</code> quantum/AI, <code>pre-audit</code> cryptography, and <code>v0.1.0</code> vertical slices from <code>hardware-unverified</code> GPU backends.
+          Every library exposes verified CPU behavior, explicit dependency boundaries, and honest maturity disclosures, separating <code>beta</code> numerics, <code>alpha</code> quantum/AI, <code>pre-audit</code> cryptography, and vertical slices from <code>hardware-unverified</code> GPU backends.
         </p>
       </div>
 
@@ -214,7 +279,7 @@ y.backprop()!`;
                       alt="Schrödinger's Veasel quantum superposition artwork"
                     />
                     <span>
-                      <strong>Schrödinger&apos;s Veasel</strong> — simultaneously in <code>|0⟩</code> and <code>|1⟩</code> until <code>vql.measure()</code> collapses the state.
+                      <strong>Schrödinger&apos;s Veasel</strong>: simultaneously in <code>|0⟩</code> and <code>|1⟩</code> until <code>vql.measure()</code> collapses the state.
                     </span>
                   </a>
                 )
@@ -231,7 +296,7 @@ y.backprop()!`;
                       src="/assets/brand/vulpi-logo.svg"
                       width="60"
                       height="60"
-                      alt="Vulpi logo — Veasel in a cozy orange fox costume inside a native window frame"
+                      alt="Vulpi logo: Veasel in a cozy orange fox costume inside a native window frame"
                     />
                     <span>
                       <strong>Powered by Vulpi v0.25.0+</strong>: 6-tab WCAG 2.2 AA workbench, Visual Node-Flow Canvas (10 templates), 36 bounded kernels, native Witty terminal, SQLite run tracker, and in-process science-mcp v0.2.0.
@@ -427,7 +492,7 @@ y.backprop()!`;
     <div class="container">
       <div class="section-header">
         <span class="eyebrow">Roadmaps &amp; Governance</span>
-        <h2 id="roadmap-heading">GitHub Projects (#1–#9) &amp; Organization Standards</h2>
+        <h2 id="roadmap-heading">GitHub Projects (#1 to #9) &amp; Organization Standards</h2>
         <p>
           Issues across all 11 repositories are tracked publicly across nine GitHub Projects under VSL/VTL-grade engineering, documentation, and visual brand standards.
         </p>

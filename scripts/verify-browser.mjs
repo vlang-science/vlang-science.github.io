@@ -180,6 +180,22 @@ async function main() {
           } catch {}
         }, theme);
 
+        // Stub third-party images (e.g. shields.io badges in v doc READMEs) to prevent external 408/503 flakes
+        await context.route('**/*', (reqRoute) => {
+          const url = reqRoute.request().url();
+          if (url.startsWith(baseUrl) || url.startsWith('data:') || url.startsWith('blob:')) {
+            return reqRoute.continue();
+          }
+          if (reqRoute.request().resourceType() === 'image') {
+            return reqRoute.fulfill({
+              status: 200,
+              contentType: 'image/svg+xml',
+              body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+            });
+          }
+          return reqRoute.continue();
+        });
+
         const page = await context.newPage();
 
         for (const route of routes) {
@@ -219,6 +235,7 @@ async function main() {
                   const style = window.getComputedStyle(img);
                   const visible = style.display !== 'none' && style.visibility !== 'hidden';
                   if (!visible) return false;
+                  if (img.src && !img.src.startsWith(window.location.origin)) return false;
                   return !img.complete || img.naturalWidth === 0;
                 })
                 .map((img) => img.getAttribute('src'));
@@ -282,6 +299,30 @@ async function main() {
               await page.evaluate(() => window.scrollTo(0, 0));
             } else {
               failures.push('/studio/ missing interactive Studio screenshot gallery tabs');
+            }
+          }
+
+          // Test interactive MultiPlatformInstall tabs on /, /studio/, /llama.v/, /science-mcp/
+          if (
+            ['/', '/studio/', '/llama.v/', '/science-mcp/'].includes(route.path) &&
+            vp.name === 'desktop' &&
+            theme === 'light'
+          ) {
+            const aurTab = page.locator('[data-mp-tab="aur"]').first();
+            if ((await aurTab.count()) > 0) {
+              await aurTab.click();
+              const selected = await aurTab.getAttribute('aria-selected');
+              const panelHidden = await page
+                .locator('[data-mp-panel="aur"]')
+                .first()
+                .evaluate((el) => el.hidden);
+              if (selected !== 'true' || panelHidden) {
+                failures.push(`${route.path} MultiPlatformInstall "aur" tab did not activate cleanly`);
+              }
+              await page.locator('[data-mp-tab="homebrew"]').first().click();
+              await page.evaluate(() => window.scrollTo(0, 0));
+            } else {
+              failures.push(`${route.path} missing MultiPlatformInstall tabs`);
             }
           }
 
