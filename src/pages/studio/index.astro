@@ -2,13 +2,15 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import StudioDownloadShowcase from '../../components/StudioDownloadShowcase.astro';
+import StudioScreenshotGallery from '../../components/StudioScreenshotGallery.astro';
 import { ALL_PRODUCTS } from '../../data/ecosystem';
 import { STUDIO_DATA } from '../../data/new-products';
 
 const prod = ALL_PRODUCTS.find((p) => p.id === 'studio')!;
+const heroShot = STUDIO_DATA.screenshots[1];
 ---
 
-<BaseLayout title="Studio — Sandboxed Reactive Notebooks & Vulpi Desktop" description={prod.tagline}>
+<BaseLayout title="Studio: Sandboxed Reactive Notebooks and Vulpi Desktop" description={prod.tagline}>
   <section class="section prod-hero">
     <div class="container">
       <div class="studio-hero-split">
@@ -27,11 +29,11 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'studio')!;
           </div>
           <p class="hero-lede">{prod.summary}</p>
           <div class="hero-actions">
-            <a class="btn btn-studio" href="#downloads">Download Desktop App</a>
+            <a class="btn btn-studio" href="#downloads">Download Studio</a>
+            <a class="btn" href="#live-gallery">Live Screenshots</a>
+            <a class="btn" href="#compare">Compare</a>
             <a class="btn" href="#vulpi">Why Vulpi?</a>
-            <a class="btn" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-            <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #8)</a>
-            <a class="btn" href={`${prod.repoUrl}/blob/main/docs/SANDBOX_SECURITY.md`} target="_blank" rel="noopener noreferrer">Sandbox Spec</a>
+            <a class="btn" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
             <a class="btn" href="#benchmarks">Benchmarks</a>
           </div>
           <div class="hero-meta mono">
@@ -41,26 +43,44 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'studio')!;
           </div>
         </div>
 
-        <figure class="card vulpi-mascot-figure">
-          <div class="vulpi-mascot-header">
-            <span class="badge badge-vulpi">Built with Vulpi</span>
-            <span class="mono vulpi-tag">Veasel × Fox Hoodie</span>
+        <figure class="card studio-live-hero-figure">
+          <div class="live-hero-chrome">
+            <div class="live-hero-dots" aria-hidden="true">
+              <span class="lh-dot lh-dot-fox"></span>
+              <span class="lh-dot lh-dot-honey"></span>
+              <span class="lh-dot lh-dot-blue"></span>
+            </div>
+            <span class="mono live-hero-title">Studio v0.3.0 · Live Visual Pipeline</span>
+            <span class="badge badge-vulpi">Vulpi v0.25.0+</span>
           </div>
-          <div class="vulpi-mascot-stage">
-            <img
-              src="/assets/brand/vulpi-mascot.svg"
-              width="280"
-              height="280"
-              alt="Veasel wearing a cozy orange fox hoodie costume with fluffy tail — the official Vulpi mascot"
-            />
-          </div>
-          <figcaption class="vulpi-mascot-caption">
-            <p class="vulpi-mascot-note">
-              <strong>Native desktop workbench, zero Electron overhead.</strong> Studio v0.3.0 runs 6 WCAG 2.2 AA tabs, a Visual Node-Flow Pipeline Canvas, Witty terminal, SQLite run tracker, and in-process <code>science-mcp</code> v0.2.0 inside <strong>Vulpi v0.25.0+</strong>.
-            </p>
-            <div class="vulpi-mascot-links mono">
+          <a class="live-hero-frame" href="#live-gallery" aria-label="Jump to interactive Studio v0.3.0 screenshot gallery">
+            <picture>
+              <source srcset={heroShot.src} type="image/webp" />
+              <img
+                src={heroShot.src}
+                width={heroShot.width}
+                height={heroShot.height}
+                alt={heroShot.alt}
+                loading="eager"
+                decoding="async"
+              />
+            </picture>
+          </a>
+          <figcaption class="live-hero-caption">
+            <div class="live-hero-vulpi-row">
+              <img
+                src="/assets/brand/vulpi-mascot.svg"
+                width="44"
+                height="44"
+                alt="Veasel wearing an orange fox hoodie, the Vulpi mascot"
+              />
+              <p class="live-hero-note">
+                <strong>Native V desktop app, zero Electron overhead.</strong> 6 WCAG 2.2 AA tabs, Visual Node-Flow Canvas, Witty terminal, SQLite run tracker, and embedded <code>science-mcp</code> v0.2.0.
+              </p>
+            </div>
+            <div class="live-hero-links mono">
+              <a href="#live-gallery">Inspect all 5 views →</a>
               <a href={STUDIO_DATA.vulpiSiteUrl} target="_blank" rel="noopener noreferrer">vulpi-apps.github.io ↗</a>
-              <a href={STUDIO_DATA.vulpiRepoUrl} target="_blank" rel="noopener noreferrer">github.com/vulpi-apps/vulpi ↗</a>
             </div>
           </figcaption>
         </figure>
@@ -68,9 +88,56 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'studio')!;
     </div>
   </section>
 
+  <section id="live-gallery" class="section-tight" aria-labelledby="studio-gallery-heading">
+    <div class="container">
+      <StudioScreenshotGallery />
+    </div>
+  </section>
+
   <section id="downloads" class="section-tight" aria-label="Download Vlang Science Studio">
     <div class="container">
       <StudioDownloadShowcase variant="full" />
+    </div>
+  </section>
+
+  <section id="compare" class="section-tight" aria-labelledby="studio-compare-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-studio">Architecture Comparison · Honest Tradeoffs</span>
+        <h2 id="studio-compare-heading">Vlang Science Studio vs Anaconda Navigator, Orange, RapidMiner, and JupyterLab</h2>
+        <p>
+          Studio v0.3.0 targets fast local execution, deny-by-default safety, and integrated visual plus reactive workflows in one compiled binary. Traditional Python and JVM workbenches still hold much larger third-party plugin catalogs; this table compares concrete architectural differences directly.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table studio-compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Capability</th>
+              <th scope="col" class="col-studio">Vlang Science Studio v0.3.0</th>
+              <th scope="col">Anaconda Navigator</th>
+              <th scope="col">Orange</th>
+              <th scope="col">RapidMiner</th>
+              <th scope="col">JupyterLab</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              STUDIO_DATA.comparisonRows.map((row) => (
+                <tr>
+                  <td><strong>{row.capability}</strong></td>
+                  <td class="col-studio-cell"><strong>{row.studio}</strong></td>
+                  <td>{row.anaconda}</td>
+                  <td>{row.orange}</td>
+                  <td>{row.rapidminer}</td>
+                  <td>{row.jupyterlab}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -225,9 +292,9 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'studio')!;
 
   .studio-hero-split {
     display: grid;
-    grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.92fr);
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.22fr);
     gap: 1.35rem;
-    align-items: stretch;
+    align-items: center;
   }
 
   .hero-card-studio {
@@ -235,7 +302,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'studio')!;
     flex-direction: column;
     gap: 1.1rem;
     border-top: 3px solid var(--accent-studio);
-    padding: 2rem;
+    padding: 1.85rem;
   }
 
   .badge-vulpi {
@@ -244,89 +311,133 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'studio')!;
     color: var(--accent-studio);
   }
 
-  .vulpi-mascot-figure {
+  .studio-live-hero-figure {
     margin: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.85rem;
+    gap: 0;
     border-top: 3px solid var(--accent-studio);
-    padding: 1.25rem 1.35rem;
-    background:
-      radial-gradient(circle at 50% 38%, rgba(255, 138, 61, 0.14), rgba(251, 191, 36, 0.06) 58%, transparent 80%),
-      var(--bg-surface);
+    padding: 0;
+    overflow: hidden;
+    background: var(--bg-surface);
   }
 
-  :global(html[data-theme='dark']) .vulpi-mascot-figure {
-    background:
-      radial-gradient(circle at 50% 38%, rgba(251, 146, 60, 0.16), rgba(245, 158, 11, 0.06) 58%, transparent 80%),
-      var(--bg-surface);
-  }
-
-  .vulpi-mascot-header {
+  .live-hero-chrome {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
+    padding: 0.62rem 1rem;
+    background: var(--bg-muted);
+    border-bottom: 1px solid var(--border-hairline);
   }
 
-  .vulpi-tag {
-    font-size: 0.72rem;
+  .live-hero-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+  }
+
+  .lh-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    display: inline-block;
+  }
+
+  .lh-dot-fox { background-color: #f97316; }
+  .lh-dot-honey { background-color: #f59e0b; }
+  .lh-dot-blue { background-color: #38bdf8; }
+
+  .live-hero-title {
+    font-size: 0.74rem;
     color: var(--ink-muted);
   }
 
-  .vulpi-mascot-stage {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem;
-    border-radius: var(--radius-md);
-    background: radial-gradient(circle at 50% 52%, rgba(255, 138, 61, 0.14), transparent 70%);
+  .live-hero-frame {
+    display: block;
+    background: #0b1120;
+    line-height: 0;
+    overflow: hidden;
   }
 
-  .vulpi-mascot-stage img {
+  .live-hero-frame img {
     display: block;
-    width: min(100%, 248px);
+    width: 100%;
     height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
     transition: transform 0.25s ease;
   }
 
-  .vulpi-mascot-figure:hover .vulpi-mascot-stage img {
-    transform: translateY(-4px) scale(1.02);
+  .live-hero-frame:hover img {
+    transform: scale(1.015);
   }
 
-  .vulpi-mascot-caption {
+  .live-hero-caption {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
-    padding-top: 0.75rem;
+    gap: 0.65rem;
+    padding: 0.95rem 1.1rem;
     border-top: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
   }
 
-  .vulpi-mascot-note {
+  .live-hero-vulpi-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .live-hero-vulpi-row img {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .live-hero-note {
     margin: 0;
-    font-size: 0.87rem;
-    line-height: 1.5;
+    font-size: 0.85rem;
+    line-height: 1.48;
     color: var(--ink-secondary);
   }
 
-  .vulpi-mascot-note strong {
+  .live-hero-note strong {
     color: var(--ink-primary);
   }
 
-  .vulpi-mascot-links {
+  .live-hero-links {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.45rem;
-    font-size: 0.74rem;
+    font-size: 0.76rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--border-hairline);
   }
 
-  .vulpi-mascot-links a {
+  .live-hero-links a {
     color: var(--accent-studio);
     font-weight: 600;
+  }
+
+  .studio-compare-table th.col-studio {
+    color: var(--accent-studio);
+    background-color: var(--accent-studio-soft);
+  }
+
+  .studio-compare-table td.col-studio-cell {
+    background-color: var(--accent-studio-soft);
+    color: var(--ink-primary);
+  }
+
+  .studio-compare-table td {
+    min-width: 145px;
+    font-size: 0.86rem;
+    line-height: 1.48;
   }
 
   .vulpi-showcase-card {
