@@ -97,10 +97,10 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'vdl')!;
   <section id="benchmarks" class="section-tight" aria-labelledby="vdl-bench-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-vdl">2026-12-11 Reproducible Benchmarks (100,000 Rows)</span>
-        <h2 id="vdl-bench-heading">CSV Scan, Lazy Filter+GroupBy, Arrow IPC &amp; Parquet Zstd</h2>
+        <span class="eyebrow eyebrow-vdl">Verified Same-Host Benchmarks (100,000 Rows) · vdl#40 (811584e3)</span>
+        <h2 id="vdl-bench-heading">CSV Scan, Lazy Filter+GroupBy, Vector Top-10, Arrow IPC &amp; Parquet Zstd</h2>
         <p>
-          Measured on AMD Ryzen 9 5900X (<code>taskset -c 0</code>, <code>V 0.5.3</code>, <code>-prod -fno-lto</code>) vs <code>vlib/x/dataframe</code> and <code>Python 3.14.10 / NumPy 2.5.5</code>.
+          Measured on AMD Ryzen 9 5900X (<code>taskset -c 0</code>, <code>-prod</code>) vs <code>vlib/x/dataframe</code>, Python <code>csv</code>, and <code>NumPy</code>: <code>14.7x</code> faster CSV scan (<code>8.129 ms</code>), <code>25.3x</code> faster lazy filter + <code>group_by</code> (<code>0.462 ms</code>), and <code>15.3x</code> faster vector cosine Top-10 (<code>0.100 ms</code>).
         </p>
       </div>
 

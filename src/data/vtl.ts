@@ -222,10 +222,22 @@ export const VTL_PARITY_LEDGER: ParityRow[] = [
 
 export const VTL_BENCHMARKS: VtlBenchmarkRow[] = [
   {
+    workload: 'RMSNorm f32 ([1, 8, 256, 64])',
+    baseline: 'NumPy 2.5.5: 0.161 ms (6.53 GB/s) · C -O3 -march=native: 0.070 ms (15.04 GB/s)',
+    result: '0.066 ms · 15.80 GB/s (2.42x vs NumPy · 1.06x vs C)',
+    notes: 'Pure-V vlib/simd F32x8 kernel + uninitialized float output allocation, taskset -c 0, -prod (vtl#1090, 381a2630).',
+  },
+  {
+    workload: 'Softmax f32 (dim=-1, [1, 8, 256, 64])',
+    baseline: 'NumPy 2.5.5: 0.399 ms (2.63 GB/s) · C -O3 -march=native: 0.516 ms (2.03 GB/s)',
+    result: '0.122 ms · 8.57 GB/s (3.26x vs NumPy · 4.23x vs C)',
+    notes: 'Pure-V vlib/simd F32x8 minimax exp + 3-pass fused softmax, taskset -c 0, -prod (vtl#1090, 381a2630).',
+  },
+  {
     workload: 'la.matmul[f32] (512 x 512)',
     baseline: 'Single-core AVX2 SGEMM hardware throughput',
     result: '1.984 ms · 135.32 GFLOP/s',
-    notes: 'AMD Ryzen 9 5900X, taskset -c 0, V 0.5.3 (60dc762), GCC 16.2.1, -prod (vtl#1057).',
+    notes: 'AMD Ryzen 9 5900X, taskset -c 0, -prod (vtl#1057).',
   },
   {
     workload: 'la.matmul[f32] (1024 x 1024)',
@@ -243,7 +255,7 @@ export const VTL_BENCHMARKS: VtlBenchmarkRow[] = [
     workload: 'Conv2D f32 ([4,32,28,28] * [64,32,3,3])',
     baseline: 'Prior VTL: 46.366 ms · NumPy 2.5.5: 34.064 ms',
     result: '1.590 ms · 72.73 GFLOP/s (29.17x speedup)',
-    notes: 'im2col + BLAS path (vtl#1057); NumPy links Arch reference cblas/lapack 3.12.0.',
+    notes: 'im2col + BLAS path (vtl#1057).',
   },
   {
     workload: 'Tiled Causal SDPA f32 ([1,8,256,64])',

@@ -132,6 +132,16 @@ export interface EcosystemBenchmarkItem {
   notes: string;
 }
 
+export interface HomepageBenchmarkHighlight {
+  product: string;
+  cssSlug: 'vsl' | 'vtl' | 'vdl' | 'vql' | 'vpqc';
+  prRef: string;
+  headline: string;
+  workload: string;
+  metrics: string[];
+  href: string;
+}
+
 export interface SecurityAuditItem {
   surface: string;
   href: string;
@@ -221,9 +231,9 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     installCmd: 'v install vsl',
     installGitCmd: 'v install --git https://github.com/vlang-science/vsl',
     highlights: [
-      'BLIS AVX2+FMA dgemm (67.26 GFLOP/s), portable vlib/simd (x86-64 SSE/AVX + ARM64 NEON) & sync.parallel_for',
-      'Blocked dgesv, zero-alloc SparseLU/CG/GMRES, RK45, L-BFGS, STFT/ISTFT, exact decimal & GBDT/ExtraTrees',
-      'vsl.compute environment probe & explicit opt-in CBLAS, LAPACKE, CUDA, Vulkan & VCL',
+      'Recursive AVX2 dgesv beats NumPy 2.5.5 OpenBLAS (1.38x-1.55x) & BLIS AVX2+FMA dgemm hits 67.26 GFLOP/s',
+      'Fused sparse CG (1.68x-1.97x vs GSL 2.9), CSR SpMV (1.57x vs GSL 2.9), solve_rk45_into (1.30x vs GSL 2.9)',
+      'MT sgemm_f32 (1.005 ms, 1.94x 2-thread scaling, SciPy OpenBLAS parity) + explicit CUDA, Vulkan & VCL',
     ],
   },
   vtl: {
@@ -247,9 +257,9 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     installCmd: 'v install vtl',
     installGitCmd: 'v install --git https://github.com/vlang-science/vtl',
     highlights: [
-      '135.32 GFLOP/s f32 matmul, portable vlib/simd (x86-64 SSE/AVX + ARM64 NEON), sync.parallel_for & autograd',
-      'Tiled Causal SDPA (4.652 ms, 1.46x vs GCC 16 C), RoPE, SwiGLU & GGUF Q4_0/Q8_0 KV-cache',
-      'Safetensors (1.25 GB/s), fail-closed checkpoint migration registry, CSR sparse tensors & complex LU/Cholesky',
+      '135.32 GFLOP/s f32 matmul, SIMD RMSNorm (0.066 ms, 15.80 GB/s, 2.42x vs NumPy, 1.06x vs C) & autograd',
+      'SIMD Softmax (0.122 ms, 8.57 GB/s, 3.26x vs NumPy, 4.23x vs C) & Tiled Causal SDPA (4.652 ms, 1.46x vs C)',
+      'Safetensors (1.25 GB/s), GGUF Q4_0/Q8_0 KV-cache, checkpoint migrations & CSR sparse tensors',
     ],
   },
 };
@@ -277,7 +287,7 @@ export const STAGED_PROJECTS: Record<'vql' | 'vpqc', StagedProjectMeta> = {
     apiNote: 'Browse /vql/api/ or run `v doc -m vql` locally',
     dependencies: 'dependencies: [] (Pure-V core; optional -d vql_vsl adapter)',
     highlights: [
-      'Zero-alloc fused StateVector (0.548 ms @ n=14, 20.86x vs NumPy) & bit-packed u64 StabilizerTableau (500q)',
+      'Interleaved AVX2 StateVector (n=16: 1.496 ms, 31.98x vs NumPy, 1.30x faster than C11; n=14: 0.334 ms, 1.21x vs C11)',
       'Circuit-level QEC noise channels, 64-shot Pauli-Frame QEC (3.63B shot-gates/s @ d=7) + Union-Find decoder',
       'Bounded OpenQASM 3.0 control flow, Adjoint Diff (45.21x vs parameter-shift) & gated -d vql_vsl stats bridge',
     ],
@@ -304,9 +314,9 @@ export const STAGED_PROJECTS: Record<'vql' | 'vpqc', StagedProjectMeta> = {
     apiNote: 'Browse /vpqc/api/ or run `v doc -m vpqc` locally',
     dependencies: 'dependencies: [] (ZERO dependency on VSL, VTL, or VQL)',
     highlights: [
-      'Standardized defaults: FIPS 203 ML-KEM, FIPS 204 ML-DSA, 12/12 FIPS 205 SLH-DSA, RFC 9180 HPKE & strict DER SPKI/PKCS#8',
-      'Experimental/draft PQ-HPKE, X25519MLKEM768 / SecP256r1MLKEM768 (TLS 0x11eb) / X448MLKEM1024 hybrids & envelopes disabled by default',
-      'libcrypto_count=0 in default Pure-V build; v1.0.0 production certification blocked pending external expert audit',
+      '100% pure V (LIBCRYPTO_COUNT=0, Valgrind ctgrind verified): beats OpenSSL 4.1.1 on 9/9 ML-KEM (1.17x-1.59x)',
+      'Beats OpenSSL 4.1.1 on 3/3 ML-DSA keygen (1.09x-1.18x), 3/3 verify (1.91x-2.97x), ML-DSA-87 sign (1.16x) & 3/3 SLH-DSA-SHAKE-128f',
+      '4.76x-5.69x speedup on SLH-DSA-SHA2-128f & 1.74x-2.12x on X25519MLKEM768; v1.0.0 blocked on external audit',
     ],
   },
 };
@@ -337,9 +347,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     dependencies: 'dependencies: []',
     installCmd: 'v install --git https://github.com/vlang-science/vsl',
     highlights: [
-      'BLIS AVX2+FMA dgemm (67.26 GFLOP/s single-core), portable vlib/simd (SSE/AVX + NEON) & sync.parallel_for',
-      'STFT/ISTFT spectrograms, Dormand-Prince RK45, L-BFGS & exact decimal',
-      'Explicit compute probe; GPU backends marked hardware-unverified locally',
+      'Recursive AVX2 dgesv (0.049/0.296/1.963 ms, 1.38x-1.55x vs NumPy OpenBLAS) & BLIS dgemm (67.26 GFLOP/s)',
+      'Fused CG (1.68x-1.97x vs GSL 2.9), CSR SpMV (0.1765 ms, 1.57x vs GSL 2.9) & solve_rk45_into (0.0261 ms, 1.30x vs GSL 2.9)',
+      'MT sgemm_f32 (1.005 ms, best 0.999 ms, 1.94x 2-thread scaling, SciPy OpenBLAS parity)',
     ],
     safetyBadge: 'CPU Verified · GPU Hardware-Unverified',
   },
@@ -368,9 +378,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     dependencies: "['vsl@v0.2.0-beta.7']",
     installCmd: 'v install --git https://github.com/vlang-science/vtl',
     highlights: [
-      '135.32 GFLOP/s f32 matmul, portable vlib/simd (SSE/AVX + NEON), sync.parallel_for & AVX2 SGEMM autograd',
-      'Tiled Causal SDPA (4.652 ms, 1.46x vs GCC 16 C) & Safetensors (1.25 GB/s)',
-      'GGUF v2/v3 metadata reader, Q4_0/Q8_0 KV-cache bridge & fail-closed checkpoint migration registry',
+      '135.32 GFLOP/s f32 matmul, SIMD RMSNorm (0.066 ms, 15.80 GB/s, 2.42x vs NumPy, 1.06x vs C)',
+      'SIMD Softmax (0.122 ms, 8.57 GB/s, 3.26x vs NumPy, 4.23x vs C) & Tiled Causal SDPA (4.652 ms, 1.46x vs C)',
+      'GGUF v2/v3 metadata reader, Q4_0/Q8_0 KV-cache bridge & Safetensors (1.25 GB/s)',
     ],
     safetyBadge: 'CPU Verified · GPU Hardware-Unverified',
   },
@@ -416,7 +426,7 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     maturityTier: 'alpha',
     maturityLabel: 'alpha · v0.3.0',
     tagline:
-      'Zero-alloc fused StateVector (20.86x vs NumPy), 500-qubit StabilizerTableau, 64-shot Pauli-Frame QEC, noise channels, OpenQASM 3.0 & Adjoint Diff.',
+      'Interleaved AVX2 StateVector (31.98x-53.38x vs NumPy, 1.05x-1.30x faster than C11 at n=12-16), 500q StabilizerTableau, 64-shot Pauli-Frame QEC, OpenQASM 3.0 & Adjoint Diff.',
     summary:
       'Pure-V quantum computing stack with checked i64 OOM admission controls, little-endian ordering, Union-Find QEC decoders, Lindblad RK4, and gated -d vql_vsl stats adapter.',
     logo: '/assets/brand/vql-logo.svg',
@@ -430,7 +440,7 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     dependencies: 'dependencies: [] (optional -d vql_vsl)',
     installCmd: 'v install --git https://github.com/vlang-science/vql',
     highlights: [
-      'StateVector 0.548 ms @ n=14 (1.38x of C11), portable vlib/simd (SSE/AVX + NEON) & sync.parallel_for',
+      'StateVector 4L RY+RZ+CX: n=8 0.007 ms (53.38x vs NumPy), n=12 0.080 ms (1.05x vs C11), n=14 0.334 ms (1.21x vs C11), n=16 1.496 ms (1.30x vs C11)',
       'Circuit-level depolarizing/damping QEC noise, 3.63B shot-gates/s QEC @ d=7 & OpenQASM 3.0 flow',
       'Adjoint diff (45.21x vs parameter-shift) + checked OOM admission guard',
     ],
@@ -449,7 +459,7 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     tagline:
       'Isolated Pure-V FIPS 203/204/205 & RFC 9180 DHKEM(X25519) HPKE default; experimental PQ-HPKE/hybrid/envelope opt-in gated; v1.0.0 blocked on expert review.',
     summary:
-      'Minimal-TCB post-quantum cryptography with dependencies: [] and libcrypto_count=0, beating OpenSSL 4.1.1 on ML-KEM-512 and ML-DSA verify while isolating unaudited draft constructions.',
+      'Minimal-TCB post-quantum cryptography with dependencies: [], LIBCRYPTO_COUNT=0, and Valgrind ctgrind verification, beating OpenSSL 4.1.1 on 9/9 ML-KEM, 3/3 ML-DSA keygen/verify, ML-DSA-87 sign, and 3/3 SLH-DSA-SHAKE-128f ops.',
     logo: '/assets/brand/vpqc-logo.svg',
     logoAlt: 'VPQC cryptographic shield and lattice vector logo',
     sitePath: '/vpqc/',
@@ -461,9 +471,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     dependencies: 'dependencies: [] (strict TCB isolation)',
     installCmd: 'v install --git https://github.com/vlang-science/vpqc',
     highlights: [
-      'RFC 9180 DHKEM(X25519) via crypto.x25519, crypto.subtle.secure_zero & x.crypto.mldsa ACVP cross-checks',
-      'ML-KEM-512 (65.6 µs) & ML-DSA verify beat OpenSSL 4.1.1; 12/12 Pure-V SLH-DSA + vlib/quick property tests',
-      'libcrypto_count=0; v1.0.0 production gate requires independent expert audit',
+      'Beats OpenSSL 4.1.1 on 9/9 ML-KEM (1.17x-1.59x), 3/3 ML-DSA keygen (1.09x-1.18x) & verify (1.91x-2.97x), ML-DSA-87 sign (1.16x)',
+      'Beats OpenSSL 4.1.1 on 3/3 SLH-DSA-SHAKE-128f (1.36x-1.54x); 4.76x-5.69x speedup on SLH-DSA-SHA2-128f & 1.74x-2.12x on X25519MLKEM768',
+      '100% pure V, LIBCRYPTO_COUNT=0, Valgrind ctgrind verified; v1.0.0 gate requires external expert audit',
     ],
     safetyBadge: 'Pre-Audit Gate · libcrypto_count=0',
   },
@@ -492,9 +502,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     dependencies: "['vsl@v0.2.0-beta.6'] (optional -d vdl_vtl)",
     installCmd: 'v install --git https://github.com/vlang-science/vdl',
     highlights: [
-      'Arrow IPC Stream/File & bounded Parquet Zstd+RLE round-trips (6.8x smaller than Arrow)',
-      'vlib/x/sketches cardinality/frequency, vlib/intern string interning & portable vlib/simd + sync.parallel_for',
-      '10k x 64 cosine Top-10 VectorTable in 1.532 ms + lazy predicate pushdown + vlib/x/dataframe interop',
+      'CSV scan + type inference (100k rows): 8.129 ms (14.7x speedup, 8.9x vs Python csv, 10.7x vs vlib/x/dataframe)',
+      'Lazy filter + group_by (100k rows): 0.462 ms (25.3x speedup, 2.6x faster than NumPy)',
+      'Vector Cosine Top-10 (10k x 64): 0.100 ms (15.3x speedup, 3.6x-7.4x faster than NumPy BLAS) + Arrow/Parquet Zstd',
     ],
     safetyBadge: 'Bounded I/O · Typed Null Bitmaps',
   },
@@ -968,60 +978,136 @@ export const GOVERNANCE_RULES = [
   },
 ];
 
+export const HOMEPAGE_BENCHMARK_HIGHLIGHTS: HomepageBenchmarkHighlight[] = [
+  {
+    product: 'VSL',
+    cssSlug: 'vsl',
+    prRef: 'vsl#918 (c8372407)',
+    headline: '1.38x-1.55x vs NumPy OpenBLAS · 1.68x-1.97x vs GSL 2.9',
+    workload: 'Dense LU, Sparse CG/SpMV, RK45 ODE & MT SGEMM',
+    metrics: [
+      'dgesv (128 / 256 / 512): 0.049 / 0.296 / 1.963 ms (1.55x / 1.38x / 1.43x faster than NumPy 2.5.5 OpenBLAS, up to 3.88x vs prior VSL)',
+      'CG tol=1e-8 (10k / 100k): 5.319 / 184.706 ms (1.68x-1.97x vs GSL 2.9); CSR SpMV (100k): 0.1765 ms (1.57x vs GSL 2.9)',
+      'solve_rk45_into (Lotka-Volterra): 0.0261 ms (1.30x vs GSL 2.9 rkf45, 3.22x vs prior VSL); sgemm_f32 (512x512, VJOBS=2): 1.005 ms (best 0.999 ms, 1.94x 2-thread scaling, parity with SciPy 1.18.1 OpenBLAS 0.987 ms)',
+    ],
+    href: '/vsl/#benchmarks',
+  },
+  {
+    product: 'VTL',
+    cssSlug: 'vtl',
+    prRef: 'vtl#1090 (381a2630)',
+    headline: '4.23x vs C -O3 · 3.26x vs NumPy',
+    workload: 'Pure-V vlib/simd RMSNorm & Softmax ([1, 8, 256, 64] f32)',
+    metrics: [
+      'RMSNorm ([1, 8, 256, 64] f32): 0.066 ms (15.80 GB/s, 2.42x faster than NumPy, 1.06x faster than C -O3 -march=native)',
+      'Softmax (dim=-1): 0.122 ms (8.57 GB/s, 3.26x faster than NumPy, 4.23x faster than C -O3 -march=native)',
+    ],
+    href: '/vtl/#benchmarks',
+  },
+  {
+    product: 'VDL',
+    cssSlug: 'vdl',
+    prRef: 'vdl#40 (811584e3)',
+    headline: '14.7x-25.3x Speedup · Beats Python & NumPy BLAS',
+    workload: '100k-Row CSV Scan, Lazy GroupBy & Vector Cosine Top-10',
+    metrics: [
+      'CSV scan + type inference (100k rows): 8.129 ms (14.7x speedup, 8.9x faster than Python csv, 10.7x faster than vlib/x/dataframe)',
+      'Lazy filter + group_by (100k rows): 0.462 ms (25.3x speedup, 2.6x faster than NumPy)',
+      'Vector Cosine Top-10 (10k x 64): 0.100 ms (15.3x speedup, 3.6x-7.4x faster than NumPy BLAS)',
+    ],
+    href: '/vdl/#benchmarks',
+  },
+  {
+    product: 'VQL',
+    cssSlug: 'vql',
+    prRef: 'vql#29 (ac17e38c)',
+    headline: '53.38x vs NumPy · 1.30x Faster Than C11 AVX2',
+    workload: 'Interleaved AVX2 StateVector (4-Layer RY+RZ+CX)',
+    metrics: [
+      'n=8: 0.007 ms (53.38x faster than NumPy); n=12: 0.080 ms (32.69x vs NumPy, 1.05x faster than C11)',
+      'n=14: 0.334 ms (33.60x vs NumPy, 1.21x faster than C11)',
+      'n=16: 1.496 ms (31.98x vs NumPy, 1.30x faster than C11 -O3 -march=native -mavx2 -mfma)',
+    ],
+    href: '/vql/#benchmarks',
+  },
+  {
+    product: 'VPQC',
+    cssSlug: 'vpqc',
+    prRef: 'vpqc#42 (d5502b84)',
+    headline: 'Beats OpenSSL 4.1.1 (100% Pure V, LIBCRYPTO_COUNT=0)',
+    workload: 'ML-KEM, ML-DSA, SLH-DSA & Hybrid (Valgrind ctgrind verified)',
+    metrics: [
+      'Beats OpenSSL 4.1.1 across 9/9 ML-KEM-512/768/1024 ops (1.17x-1.59x faster), 3/3 ML-DSA keygen (1.09x-1.18x), 3/3 ML-DSA verify (1.91x-2.97x), ML-DSA-87 sign (1.16x), and 3/3 SLH-DSA-SHAKE-128f ops (1.36x-1.54x)',
+      '4.76x-5.69x speedup on Pure-V SLH-DSA-SHA2-128f and 1.74x-2.12x speedup on X25519MLKEM768',
+      '100% pure V (dependencies: [], LIBCRYPTO_COUNT=0); v1.0.0 production certification remains gated on external audit',
+    ],
+    href: '/vpqc/#benchmarks',
+  },
+];
+
 export const ECOSYSTEM_BENCHMARKS: EcosystemBenchmarkItem[] = [
   {
     category: 'numerics',
     product: 'VSL',
     productHref: '/vsl/#benchmarks',
+    workload: 'Recursive AVX2 dgesv (128 / 256 / 512 f64)',
+    measured: '0.049 / 0.296 / 1.963 ms',
+    comparator: '1.55x / 1.38x / 1.43x faster than NumPy 2.5.5 OpenBLAS · up to 3.88x vs prior VSL',
+    notes: 'Row-major AVX2+FMA LU + stride padding (vsl#918, c8372407), single-core taskset -c 0.',
+  },
+  {
+    category: 'numerics',
+    product: 'VSL',
+    productHref: '/vsl/#benchmarks',
+    workload: 'Sparse CG (tol=1e-8, 10k / 100k) & CSR SpMV (100k)',
+    measured: '5.319 / 184.706 ms · 0.1765 ms',
+    comparator: 'CG: 1.68x-1.97x faster than GSL 2.9 · SpMV: 1.57x faster than GSL 2.9',
+    notes: 'Fused AVX2+FMA sparse CG and 4-way unrolled CSR matvec_into (vsl#918, c8372407).',
+  },
+  {
+    category: 'numerics',
+    product: 'VSL',
+    productHref: '/vsl/#benchmarks',
+    workload: 'ODE solve_rk45_into (Lotka-Volterra) & MT sgemm_f32 (512x512, VJOBS=2)',
+    measured: '0.0261 ms · 1.005 ms (best 0.999 ms)',
+    comparator: 'RK45: 1.30x vs GSL 2.9 rkf45 (3.22x vs prior VSL) · sgemm_f32: 1.94x 2-thread scaling, parity with SciPy 1.18.1 OpenBLAS (0.987 ms)',
+    notes: 'Zero per-step RHS allocations in solve_rk45_into; persistent worker pool in sgemm_f32 (vsl#918).',
+  },
+  {
+    category: 'numerics',
+    product: 'VSL',
+    productHref: '/vsl/#benchmarks',
     workload: 'BLIS AVX2+FMA dgemm (512 x 512 f64)',
-    measured: '3.930 ms · 68.30 GFLOP/s',
-    comparator: '~89% of single-core AVX2+FMA peak',
-    notes: 'Pure-V BLIS microkernel (vsl#846), single-core pinned Ryzen 9 5900X.',
-  },
-  {
-    category: 'numerics',
-    product: 'VSL',
-    productHref: '/vsl/#benchmarks',
-    workload: 'Blocked dgesv Linear Solve (512 x 512 f64)',
-    measured: '4.941 ms',
-    comparator: '2.78x vs NumPy 2.5.5 (13.726 ms) · 3.24x vs GSL 2.9 (16.018 ms)',
-    notes: 'Pure-V blocked LU solver; NumPy links Arch reference cblas/lapack 3.12.0.',
-  },
-  {
-    category: 'numerics',
-    product: 'VSL',
-    productHref: '/vsl/#benchmarks',
-    workload: 'Sparse CSR SpMV (100k-row 2D Laplacian)',
-    measured: '0.220 ms',
-    comparator: '1.26x faster than C GSL 2.9 (0.278 ms)',
-    notes: 'Zero-alloc CSR matrix-vector multiply.',
+    measured: '3.991 ms · 67.26 GFLOP/s',
+    comparator: 'Parity with NumPy OpenBLAS wheel (4.035 ms) · ~89% of single-core FMA peak',
+    notes: 'Pure-V BLIS microkernel (vsl#846 / vsl#865), single-core pinned Ryzen 9 5900X.',
   },
   {
     category: 'numerics',
     product: 'VTL',
     productHref: '/vtl/#benchmarks',
-    workload: 'la.matmul[f32] (512 x 512)',
-    measured: '1.984 ms · 135.32 GFLOP/s',
-    comparator: 'Single-core AVX2 SGEMM hardware throughput',
+    workload: 'SIMD RMSNorm & Softmax (dim=-1) f32 ([1, 8, 256, 64])',
+    measured: '0.066 ms (15.80 GB/s) · 0.122 ms (8.57 GB/s)',
+    comparator: 'RMSNorm: 2.42x vs NumPy, 1.06x vs C -O3 -march=native · Softmax: 3.26x vs NumPy, 4.23x vs C -O3 -march=native',
+    notes: 'Pure-V vlib/simd F32x8 kernels with uninitialized float outputs (vtl#1090, 381a2630).',
+  },
+  {
+    category: 'numerics',
+    product: 'VTL',
+    productHref: '/vtl/#benchmarks',
+    workload: 'la.matmul[f32] (512x512) & Tiled Causal SDPA ([1, 8, 256, 64])',
+    measured: '1.984 ms (135.32 GFLOP/s) · 4.652 ms',
+    comparator: 'SDPA: 1.46x vs GCC 16 -O3 C (6.810 ms) · 4.95x vs NumPy (23.041 ms)',
     notes: 'Autograd Variable.matmul[f32] 1024x1024 hits 129.88 GFLOP/s fwd (vtl#1057).',
-  },
-  {
-    category: 'numerics',
-    product: 'VTL',
-    productHref: '/vtl/#benchmarks',
-    workload: 'Tiled Causal SDPA f32 ([1,8,256,64])',
-    measured: '4.652 ms',
-    comparator: '1.46x vs GCC 16 -O3 C (6.810 ms) · 4.95x vs NumPy (23.041 ms)',
-    notes: 'Online softmax + GQA tiled causal attention (vtl#1057).',
   },
   {
     category: 'quantum-crypto',
     product: 'VQL',
     productHref: '/vql/#benchmarks',
-    workload: 'Fused StateVector (4L RY+RZ+CX, n=14)',
-    measured: '0.548 ms',
-    comparator: '20.86x vs NumPy (11.442 ms) · 32.2x vs v0.2.0 · 1.38x of C11',
-    notes: 'Zero-alloc Pure-V kernel; n=16 hits 2.393 ms (1.23x of C11).',
+    workload: 'StateVector 4L RY+RZ+CX (n = 8 / 12 / 14 / 16)',
+    measured: '0.007 / 0.080 / 0.334 / 1.496 ms',
+    comparator: '53.38x / 32.69x / 33.60x / 31.98x vs NumPy · 1.05x (n=12), 1.21x (n=14), 1.30x (n=16) faster than C11',
+    notes: 'Interleaved simd.F64x4 1q+CX fusion + L1 cache blocking vs C11 -O3 -march=native -mavx2 -mfma (vql#29, ac17e38c).',
   },
   {
     category: 'quantum-crypto',
@@ -1036,19 +1122,46 @@ export const ECOSYSTEM_BENCHMARKS: EcosystemBenchmarkItem[] = [
     category: 'quantum-crypto',
     product: 'VPQC',
     productHref: '/vpqc/#benchmarks',
-    workload: 'Pure-V ML-KEM-512 (KeyGen+Encaps+Decaps)',
-    measured: '65.6 µs/op',
-    comparator: 'Beats OpenSSL 4.1.1 (69.5 µs/op) · 1.71x vs v0.2.0',
-    notes: 'Zero-alloc stack SHAKE/NTT + CT Barrett, libcrypto_count=0.',
+    workload: 'Pure-V ML-KEM-512 / 768 / 1024 (all 9/9 ops)',
+    measured: '13.4-18.8 / 19.5-27.1 / 28.1-36.8 us',
+    comparator: 'Beats OpenSSL 4.1.1 across 9/9 ML-KEM-512/768/1024 ops (1.17x-1.59x faster)',
+    notes: '100% pure V, LIBCRYPTO_COUNT=0, Valgrind ctgrind verified (vpqc#42, d5502b84).',
   },
   {
     category: 'quantum-crypto',
     product: 'VPQC',
     productHref: '/vpqc/#benchmarks',
-    workload: 'Pure-V ML-DSA-65 / ML-DSA-87 Verify',
-    measured: '41.6 µs / 62.2 µs',
-    comparator: '1.23x / 1.43x faster than OpenSSL 4.1.1 (51.2 µs / 89.1 µs)',
-    notes: 'Pre-audit beta; v1.0.0 production gate requires independent expert review.',
+    workload: 'Pure-V ML-DSA-44 / 65 / 87 (keygen, verify, 87 sign)',
+    measured: 'verify 16.2 / 21.2 / 29.9 us · keygen 36.5 / 69.9 / 91.2 us',
+    comparator: 'Beats OpenSSL 4.1.1 on 3/3 keygen (1.09x-1.18x), 3/3 verify (1.91x-2.97x) & ML-DSA-87 sign (1.16x)',
+    notes: 'Self-contained zero-alloc pure-V FIPS 204 engine, LIBCRYPTO_COUNT=0, ctgrind verified (vpqc#42).',
+  },
+  {
+    category: 'quantum-crypto',
+    product: 'VPQC',
+    productHref: '/vpqc/#benchmarks',
+    workload: 'Pure-V SLH-DSA-SHAKE-128f / SHA2-128f & X25519MLKEM768',
+    measured: 'SHAKE-128f: 1.36x-1.54x vs OpenSSL · SHA2-128f: 4.76x-5.69x speedup',
+    comparator: 'Beats OpenSSL 4.1.1 on 3/3 SLH-DSA-SHAKE-128f ops · 1.74x-2.12x speedup on X25519MLKEM768',
+    notes: '100% pure V, LIBCRYPTO_COUNT=0; v1.0.0 production gate requires independent external review (vpqc#42).',
+  },
+  {
+    category: 'ai-data',
+    product: 'VDL',
+    productHref: '/vdl/#benchmarks',
+    workload: 'CSV Scan + Type Inference (100k rows)',
+    measured: '8.129 ms',
+    comparator: '14.7x speedup · 8.9x faster than Python csv · 10.7x faster than vlib/x/dataframe',
+    notes: 'Single-pass simd.U8x64 fast path + zero-alloc typed parser (vdl#40, 811584e3).',
+  },
+  {
+    category: 'ai-data',
+    product: 'VDL',
+    productHref: '/vdl/#benchmarks',
+    workload: 'Lazy Filter + group_by (100k rows) & Vector Cosine Top-10 (10k x 64)',
+    measured: '0.462 ms · 0.100 ms',
+    comparator: 'Filter+group_by: 25.3x speedup (2.6x vs NumPy) · Vector Top-10: 15.3x speedup (3.6x-7.4x vs NumPy BLAS)',
+    notes: 'Fused streaming group tables + 4-row blocked dot top-k heap; Arrow IPC 11.565 ms, Parquet Zstd 28.508 ms (vdl#40).',
   },
   {
     category: 'ai-data',
@@ -1067,15 +1180,6 @@ export const ECOSYSTEM_BENCHMARKS: EcosystemBenchmarkItem[] = [
     measured: '129,165.6 ops/s · 441,306.3 ops/s',
     comparator: '2k injection+redaction scans (15.484 ms) · 1k JSON repairs (2.266 ms)',
     notes: 'Deterministic indirect-injection defense & JSON-Schema validation loop.',
-  },
-  {
-    category: 'ai-data',
-    product: 'VDL',
-    productHref: '/vdl/#benchmarks',
-    workload: 'Lazy Filter + GroupBy / Arrow IPC / Parquet Zstd (100k rows)',
-    measured: '11.699 ms / 11.565 ms / 28.508 ms',
-    comparator: 'Parquet Zstd+RLE (351 KB) is 6.8x smaller than Arrow IPC (2.39 MB)',
-    notes: 'CSV scan + type inference (100k rows): 119.250 ms; Vector top-10 (10k x 64): 1.532 ms.',
   },
   {
     category: 'sciml-sim',

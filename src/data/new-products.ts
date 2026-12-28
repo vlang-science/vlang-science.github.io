@@ -159,15 +159,21 @@ export const VDL_DATA = {
   benchmarks: [
     {
       workload: 'CSV scan + type inference (100,000 rows)',
-      measured: '119.250 ms',
-      comparator: 'vlib/x/dataframe: 49.774 ms · Python csv: 50.568 ms',
-      notes: 'VDL infers typed i64/f64/bool/string columns + LSB null bitmaps (string-only baselines skip typing).',
+      measured: '8.129 ms',
+      comparator: '14.7x speedup · 8.9x faster than Python csv (72.713 ms) · 10.7x faster than vlib/x/dataframe (87.106 ms)',
+      notes: 'Single-pass simd.U8x64 fast path + zero-alloc typed i64/f64/bool/string parser with LSB null bitmaps (vdl#40, 811584e3).',
     },
     {
       workload: 'Lazy filter + group_by (100,000 rows)',
-      measured: '11.699 ms',
-      comparator: 'Python NumPy array: 1.398 ms',
-      notes: 'Includes predicate pushdown, projection pruning, and group hashing.',
+      measured: '0.462 ms',
+      comparator: '25.3x speedup · 2.6x faster than NumPy (1.207 ms)',
+      notes: 'Fused zero-mask Scan -> Aggregate with open-addressing group tables and Knuth TwoSum (vdl#40, 811584e3).',
+    },
+    {
+      workload: 'Vector Cosine Top-10 (10k x 64 dims)',
+      measured: '0.100 ms',
+      comparator: '15.3x speedup · 3.6x-7.4x faster than NumPy BLAS (0.736 ms same host)',
+      notes: 'Contiguous flat f64 embeddings, 4-row blocked dot kernel, and fixed-k top-k heap (vdl#40, 811584e3).',
     },
     {
       workload: 'Apache Arrow IPC File round-trip (100k rows)',
@@ -180,12 +186,6 @@ export const VDL_DATA = {
       measured: '28.508 ms',
       comparator: '351,004 bytes (6.8x smaller than Arrow IPC)',
       notes: 'Uses vlib/compress/zstd with documented Parquet subset.',
-    },
-    {
-      workload: 'Vector Cosine Top-10 (10k x 64 dims)',
-      measured: '1.532 ms',
-      comparator: 'Python NumPy BLAS: 0.361 ms',
-      notes: 'Uses vsl.la.vector_dot + precomputed norms.',
     },
   ] as ProductBenchRow[],
   snippet: `import vdl.frame

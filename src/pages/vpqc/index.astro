@@ -206,10 +206,10 @@ const vpqc = STAGED_PROJECTS.vpqc;
   <section id="benchmarks" class="section-tight" aria-labelledby="vpqc-bench-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-vpqc">2026-12-11 Cross-Language Benchmarks</span>
-        <h2 id="vpqc-bench-heading">Pure-V ML-KEM, ML-DSA &amp; SLH-DSA vs OpenSSL 4.1.1</h2>
+        <span class="eyebrow eyebrow-vpqc">Verified Same-Host Benchmarks · vpqc#42 (d5502b84)</span>
+        <h2 id="vpqc-bench-heading">100% Pure-V ML-KEM, ML-DSA, SLH-DSA &amp; Hybrid vs OpenSSL 4.1.1</h2>
         <p>
-          Measured on AMD Ryzen 9 5900X (<code>x86_64</code>, AVX2+FMA, Linux) with <code>V 0.5.3 (60dc762)</code> and <code>GCC 16.2.1</code>, single-core pinned (<code>taskset -c 0</code>, <code>VJOBS=1</code>) using <code>-prod</code> binaries with <code>libcrypto_count=0</code>.
+          Measured on AMD Ryzen 9 5900X (<code>x86_64</code>, AVX2+FMA, Linux), single-core pinned (<code>taskset -c 0</code>, <code>VJOBS=1</code>) using <code>-prod</code> binaries with <code>LIBCRYPTO_COUNT=0</code> and Valgrind <code>ctgrind</code> constant-time verification. Beats OpenSSL <code>4.1.1</code> across <code>9/9</code> ML-KEM ops (<code>1.17x-1.59x</code>), <code>3/3</code> ML-DSA keygen (<code>1.09x-1.18x</code>), <code>3/3</code> ML-DSA verify (<code>1.91x-2.97x</code>), ML-DSA-87 sign (<code>1.16x</code>), and <code>3/3</code> SLH-DSA-SHAKE-128f ops (<code>1.36x-1.54x</code>), plus <code>4.76x-5.69x</code> speedup on Pure-V SLH-DSA-SHA2-128f and <code>1.74x-2.12x</code> on <code>X25519MLKEM768</code>.
         </p>
       </div>
 
@@ -220,7 +220,7 @@ const vpqc = STAGED_PROJECTS.vpqc;
               <th>Primitive</th>
               <th>Operation</th>
               <th>VPQC (-prod)</th>
-              <th>OpenSSL 4.1.1 / v0.2.0 Comparison</th>
+              <th>OpenSSL 4.1.1 / v0.3.0 Comparison</th>
               <th>Notes</th>
             </tr>
           </thead>
