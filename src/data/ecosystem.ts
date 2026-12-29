@@ -233,7 +233,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     id: 'vsl',
     name: 'VSL',
     fullName: 'The V Scientific Library',
-    version: 'v0.2.0-beta.8',
+    version: 'v0.2.0-beta.9',
     tagline:
       'High-performance numerical methods, BLAS/LAPACK, FFT, special functions, statistics, STFT/signal, classical ML, and GPU compute backends in V.',
     summary:
@@ -245,7 +245,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     gettingStartedPath: '/vsl/getting-started/',
     apiPath: '/vsl/api/',
     repoUrl: 'https://github.com/vlang-science/vsl',
-    releasesUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0-beta.8',
+    releasesUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0-beta.9',
     benchmarksUrl: 'https://github.com/vlang-science/vsl/tree/main/benchmarks',
     installCmd: 'v install vsl',
     installGitCmd: 'v install --git https://github.com/vlang-science/vsl',
@@ -259,7 +259,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     id: 'vtl',
     name: 'VTL',
     fullName: 'The V Tensor Library',
-    version: 'v0.2.0-beta.8',
+    version: 'v0.2.0-beta.9',
     tagline:
       'N-dimensional tensors, reverse-mode & functional autograd, transformers, GGUF Q4_0/Q8_0 inference, and VSL-backed CPU, CUDA, and Vulkan compute paths.',
     summary:
@@ -271,14 +271,14 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     gettingStartedPath: '/vtl/getting-started/',
     apiPath: '/vtl/api/',
     repoUrl: 'https://github.com/vlang-science/vtl',
-    releasesUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0-beta.8',
+    releasesUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0-beta.9',
     benchmarksUrl: 'https://github.com/vlang-science/vtl/tree/main/benchmarks',
     installCmd: 'v install vtl',
     installGitCmd: 'v install --git https://github.com/vlang-science/vtl',
     highlights: [
       '135.32 GFLOP/s f32 matmul, SIMD RMSNorm (0.066 ms, 15.80 GB/s, 2.42x vs NumPy, 1.06x vs C) & autograd',
-      'SIMD Softmax (0.122 ms, 8.57 GB/s, 3.26x vs NumPy, 4.23x vs C) & Tiled Causal SDPA (4.652 ms, 1.46x vs C)',
-      'Safetensors (1.25 GB/s), GGUF Q4_0/Q8_0 KV-cache, checkpoint migrations & CSR sparse tensors',
+      'BLAS GEMM MultiHeadAttentionLayer CPU forward/backward (~2,000x-3,100x speedup) & Tiled Causal SDPA (4.652 ms, 1.46x vs C)',
+      'SIMD Softmax (0.122 ms, 3.26x vs NumPy, 4.23x vs C), Safetensors (1.25 GB/s), GGUF Q4_0/Q8_0 KV-cache & CSR sparse tensors',
     ],
   },
 };
@@ -348,9 +348,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VSL',
     fullName: 'The V Scientific Library',
     domain: 'Numerical Methods & Compute',
-    version: 'v0.2.0-beta.8',
+    version: 'v0.2.0-beta.9',
     maturityTier: 'beta',
-    maturityLabel: 'beta · v0.2.0-beta.8',
+    maturityLabel: 'beta · v0.2.0-beta.9',
     tagline:
       'Pure-V BLIS AVX2+FMA BLAS, blocked LAPACK, zero-alloc SparseLU/CG/GMRES, PocketFFT, RK45, STFT, classical ML, and vsl.compute.',
     summary:
@@ -360,7 +360,7 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vsl/',
     apiPath: '/vsl/api/',
     repoUrl: 'https://github.com/vlang-science/vsl',
-    releasesUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0-beta.8',
+    releasesUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0-beta.9',
     projectNumber: '#2',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/2',
     dependencies: 'dependencies: []',
@@ -379,9 +379,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VTL',
     fullName: 'The V Tensor Library',
     domain: 'Tensors, Autograd & Deep Learning',
-    version: 'v0.2.0-beta.8',
+    version: 'v0.2.0-beta.9',
     maturityTier: 'beta',
-    maturityLabel: 'beta · v0.2.0-beta.8',
+    maturityLabel: 'beta · v0.2.0-beta.9',
     tagline:
       'Strided Tensor[T], reverse-mode & functional autograd, Tiled Causal SDPA + KVCache, RoPE/SwiGLU, and GGUF Q4_0/Q8_0 inference.',
     summary:
@@ -391,14 +391,14 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vtl/',
     apiPath: '/vtl/api/',
     repoUrl: 'https://github.com/vlang-science/vtl',
-    releasesUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0-beta.8',
+    releasesUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0-beta.9',
     projectNumber: '#1 / #3',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/1',
-    dependencies: "['vsl@v0.2.0-beta.8']",
+    dependencies: "['vsl@v0.2.0-beta.9']",
     installCmd: 'v install --git https://github.com/vlang-science/vtl',
     highlights: [
       '135.32 GFLOP/s f32 matmul, SIMD RMSNorm (0.066 ms, 15.80 GB/s, 2.42x vs NumPy, 1.06x vs C)',
-      'SIMD Softmax (0.122 ms, 8.57 GB/s, 3.26x vs NumPy, 4.23x vs C) & Tiled Causal SDPA (4.652 ms, 1.46x vs C)',
+      'BLAS GEMM MultiHeadAttentionLayer (~2,000x-3,100x speedup), SIMD Softmax (3.26x vs NumPy) & Tiled Causal SDPA (1.46x vs C)',
       'GGUF v2/v3 metadata reader, Q4_0/Q8_0 KV-cache bridge & Safetensors (1.25 GB/s)',
     ],
     safetyBadge: 'CPU Verified · GPU Hardware-Unverified',
@@ -932,8 +932,8 @@ export const ECOSYSTEM_RELEASES: EcosystemReleaseRow[] = [
     id: 'vsl',
     name: 'VSL',
     cssSlug: 'vsl',
-    version: 'v0.2.0-beta.8',
-    releaseUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0-beta.8',
+    version: 'v0.2.0-beta.9',
+    releaseUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0-beta.9',
     sitePath: '/vsl/',
     distribution: 'VPM (`v install vsl`) · GitHub Release',
     highlights: 'Recursive AVX2 dgesv (1.38x-1.55x vs NumPy OpenBLAS), BLIS dgemm (67.26 GFLOP/s), sparse CG & MT sgemm_f32',
@@ -942,11 +942,11 @@ export const ECOSYSTEM_RELEASES: EcosystemReleaseRow[] = [
     id: 'vtl',
     name: 'VTL',
     cssSlug: 'vtl',
-    version: 'v0.2.0-beta.8',
-    releaseUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0-beta.8',
+    version: 'v0.2.0-beta.9',
+    releaseUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0-beta.9',
     sitePath: '/vtl/',
     distribution: 'VPM (`v install vtl`) · GitHub Release',
-    highlights: '135.32 GFLOP/s f32 matmul, SIMD RMSNorm (2.42x vs NumPy) & Softmax (4.23x vs C), Tiled Causal SDPA & GGUF bridge',
+    highlights: 'BLAS GEMM MultiHeadAttentionLayer (~2,000x-3,100x speedup), 135.32 GFLOP/s f32 matmul, SIMD RMSNorm/Softmax & GGUF bridge',
   },
   {
     id: 'vdl',
@@ -1461,7 +1461,7 @@ export const SECURITY_AUDIT_ITEMS: SecurityAuditItem[] = [
 
 export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
   {
-    product: 'VSL (v0.2.0-beta.8)',
+    product: 'VSL (v0.2.0-beta.9)',
     href: '/vsl/',
     peerTargets: 'SciPy / GSL 2.9 / scikit-learn',
     maturity: 'beta',
@@ -1470,7 +1470,7 @@ export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
     honestCaveat: 'CUDA/Vulkan/OpenCL hardware-unverified locally; liblapacke tested in Ubuntu/macOS CI',
   },
   {
-    product: 'VTL (v0.2.0-beta.8)',
+    product: 'VTL (v0.2.0-beta.9)',
     href: '/vtl/',
     peerTargets: 'NumPy / PyTorch / Burn / Safetensors',
     maturity: 'beta',
