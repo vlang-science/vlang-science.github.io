@@ -39,7 +39,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'llama.v')!;
           </div>
         </div>
         <p class="hero-lede">
-          <code>llama.v</code> is a 1:1 <code>llama.cpp</code> drop-in CLI, OpenAI + native HTTP server, built-in <code>llama-bench</code>, and Pure-V <code>engine</code> module for GGUF v2/v3 text, vision, audio, and embedding inference built atop <a href="/vtl/">VTL</a> and <a href="/vsl/">VSL</a> across CPU, Vulkan, NVIDIA CUDA, Apple Metal, and OpenCL.
+          <code>llama.v</code> is a 1:1 <code>llama.cpp</code> drop-in CLI, OpenAI + native HTTP server, built-in <code>llama-bench</code>, and Pure-V <code>llama_v.engine</code> module for GGUF v2/v3 text, vision, audio, and embedding inference built atop <a href="/vtl/">VTL</a> and <a href="/vsl/">VSL</a> across CPU, Vulkan, NVIDIA CUDA, Apple Metal, and OpenCL.
         </p>
         <div class="hero-actions">
           <a class="btn btn-llamav" href="#install">Install v0.2.0</a>
@@ -154,9 +154,9 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'llama.v')!;
     <div class="container">
       <div class="section-header">
         <span class="eyebrow eyebrow-llamav">Quick Start &amp; V Engine API</span>
-        <h2 id="llamav-quick-heading">Run the CLI / Server or Embed <code>import engine</code> in Pure V</h2>
+        <h2 id="llamav-quick-heading">Run the CLI / Server or Embed <code>import llama_v.engine</code> in Pure V</h2>
         <p>
-          Tested with {LLAMAV_META.vVersion}. Install prebuilt binaries via Homebrew, AUR, or release tarballs, or compile from source and verify immediately against the bundled <code>models/stories260K.gguf</code> checkpoint (~1.2 MB).
+          Tested with {LLAMAV_META.vVersion}. Install prebuilt binaries via Homebrew, AUR, or release tarballs, or install the V module with <code>v install --git https://github.com/vlang-science/llama.v</code> to embed <code>import llama_v.engine</code> in your own V programs.
         </p>
       </div>
 

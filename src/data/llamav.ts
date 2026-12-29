@@ -54,7 +54,10 @@ export const LLAMAV_META = {
 export const LLAMAV_QUICKSTART_CLI = `# Install prebuilt binary (macOS & Linux Homebrew)
 brew install vlang-science/tap/llama-v
 
-# Or build from source with V 0.5.3
+# Or install as a V module for embedding import llama_v.engine
+v install --git https://github.com/vlang-science/llama.v
+
+# Or build the CLI binary from source with V 0.5.3
 git clone https://github.com/vlang-science/llama.v.git && cd llama.v
 v install --locked && v -prod -o llama-v .
 
@@ -63,7 +66,8 @@ llama-v -m models/stories260K.gguf -p 'Once upon a time' -n 64
 llama-v server -m models/stories260K.gguf --port 8080 --api-key "$LLAMA_API_KEY"
 llama-v bench -m models/stories260K.gguf -o md`;
 
-export const LLAMAV_ENGINE_SNIPPET = `import engine
+export const LLAMAV_ENGINE_SNIPPET = `// Install module: v install --git https://github.com/vlang-science/llama.v
+import llama_v.engine
 import os
 
 fn main() {

@@ -247,8 +247,12 @@ tar -xzf llama-v-v0.2.0-*.tar.gz`,
       {
         id: 'source',
         label: 'Build from Source',
-        title: 'Compile llama.v v0.2.0 from GitHub (V 0.5.3)',
-        code: `git clone https://github.com/vlang-science/llama.v.git
+        title: 'Install V module or compile llama.v v0.2.0 from GitHub (V 0.5.3)',
+        code: `# Install as a V library module (import llama_v.engine)
+v install --git https://github.com/vlang-science/llama.v
+
+# Or build the standalone CLI + server + llama-bench binary
+git clone https://github.com/vlang-science/llama.v.git
 cd llama.v
 v install --locked
 v -prod -o llama-v .
