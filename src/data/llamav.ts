@@ -54,7 +54,10 @@ export const LLAMAV_META = {
 export const LLAMAV_QUICKSTART_CLI = `# Install prebuilt binary (macOS & Linux Homebrew)
 brew install vlang-science/tap/llama-v
 
-# Or build from source with V 0.5.3
+# Or install as a V module for embedding import llama_v.engine
+v install --git https://github.com/vlang-science/llama.v
+
+# Or build the CLI binary from source with V 0.5.3
 git clone https://github.com/vlang-science/llama.v.git && cd llama.v
 v install --locked && v -prod -o llama-v .
 
@@ -63,7 +66,8 @@ llama-v -m models/stories260K.gguf -p 'Once upon a time' -n 64
 llama-v server -m models/stories260K.gguf --port 8080 --api-key "$LLAMA_API_KEY"
 llama-v bench -m models/stories260K.gguf -o md`;
 
-export const LLAMAV_ENGINE_SNIPPET = `import engine
+export const LLAMAV_ENGINE_SNIPPET = `// Install module: v install --git https://github.com/vlang-science/llama.v
+import llama_v.engine
 import os
 
 fn main() {
@@ -87,15 +91,15 @@ export const LLAMAV_BENCHMARK_HIGHLIGHTS = [
     detail: 'Same-host stories260K.gguf, greedy --temp 0, exact 512-token SHA256 parity; 6.06 ms load+prompt (37.8x faster than llama.cpp 229 ms).',
   },
   {
-    kicker: 'Wave 3 Batched Prefill GEMM',
+    kicker: 'Batched Prefill GEMM',
     metric: '60,425 t/s (pp32)',
-    delta: '6.79x to 12.63x vs Wave-2',
+    delta: '6.79x to 12.63x vs prior main baseline',
     detail: 'llama-bench on stories260K.gguf: pp32 60,425 t/s (12.63x), pp64 45,945 t/s (9.78x), pp128 29,309 t/s (7.35x), pp256 25,392 t/s (6.79x).',
   },
   {
     kicker: 'Shared Prefix KV Cache TTFT',
     metric: '1.12 ms warm TTFT',
-    delta: '47.6x vs Wave-2 cold · 13.29x warm/cold',
+    delta: '47.6x vs prior cold baseline · 13.29x warm/cold',
     detail: 'llama-server with 237 cached prefix tokens: cold TTFT 53.42 ms -> 9.23 ms (5.79x), warm prefix-hit 4.22 ms -> 1.12 ms (13.29x single-version warm vs cold on 397 cached tokens).',
   },
   {
@@ -112,7 +116,7 @@ export const LLAMAV_BENCHMARK_ROWS: LlamaVBenchmarkRow[] = [
     workload: 'CPU Generation (stories260K.gguf, greedy --temp 0)',
     llamaV: '12,214.5 tok/s',
     comparison: '1.92x faster than llama.cpp (6,370 tok/s)',
-    notes: 'Wave 1+2 same-host run with exact 512-token SHA256 output parity.',
+    notes: 'Same-host v0.2.0 run with exact 512-token SHA256 output parity.',
   },
   {
     category: 'Head-to-Head vs llama.cpp',
@@ -122,35 +126,35 @@ export const LLAMAV_BENCHMARK_ROWS: LlamaVBenchmarkRow[] = [
     notes: 'mmap page hints (+ --no-mmap / --mlock support) and zero-alloc project_logits.',
   },
   {
-    category: 'Wave 3 Batched Prefill GEMM',
+    category: 'Batched Prefill GEMM',
     workload: 'llama-bench pp32 / pp64 (stories260K.gguf)',
     llamaV: '60,425 t/s · 45,945 t/s',
-    comparison: '12.63x (pp32) · 9.78x (pp64) vs Wave-2',
+    comparison: '12.63x (pp32) · 9.78x (pp64) vs prior main baseline',
     notes: 'Ryzen 9 5900X, -O3 -march=native, exact 512-token SHA256 parity.',
   },
   {
-    category: 'Wave 3 Batched Prefill GEMM',
+    category: 'Batched Prefill GEMM',
     workload: 'llama-bench pp128 / pp256 (stories260K.gguf)',
     llamaV: '29,309 t/s · 25,392 t/s',
-    comparison: '7.35x (pp128) · 6.79x (pp256) vs Wave-2',
+    comparison: '7.35x (pp128) · 6.79x (pp256) vs prior main baseline',
     notes: 'Batched Prefill GEMM + Online FlashAttention with GQA head grouping.',
   },
   {
-    category: 'Wave 3 Shared Prefix KV Cache',
+    category: 'Shared Prefix KV Cache',
     workload: 'llama-server Cold TTFT (237 cached prefix tokens)',
     llamaV: '9.23 ms',
-    comparison: '5.79x faster than Wave-2 cold (53.42 ms)',
+    comparison: '5.79x faster than prior cold baseline (53.42 ms)',
     notes: 'Multi-turn shared prefix KV cache with lock-free atomic work-stealing ProjectionPool.',
   },
   {
-    category: 'Wave 3 Shared Prefix KV Cache',
+    category: 'Shared Prefix KV Cache',
     workload: 'llama-server Warm Prefix-Hit TTFT (237 / 397 cached tokens)',
     llamaV: '1.12 ms (237 cached)',
-    comparison: '47.6x vs Wave-2 cold (4.22 ms -> 1.12 ms) · 13.29x single-version warm vs cold (397 cached)',
+    comparison: '47.6x vs prior cold baseline (4.22 ms -> 1.12 ms) · 13.29x single-version warm vs cold (397 cached)',
     notes: 'Reuses prefix KV blocks without recomputing shared system/conversation turns.',
   },
   {
-    category: 'Wave 3 Direct INT8 Kernels',
+    category: 'Direct INT8 Kernels',
     workload: 'Quantized GEMM (1024x1024, batch=16): Q5_K / Q4_K / Q6_K / Q4_0',
     llamaV: '7.44x / 3.60x / 3.05x / 1.51x',
     comparison: '64 KiB lock-free f16_lut + vlib/simd Q8_K integer inner products',
@@ -175,7 +179,7 @@ export const LLAMAV_DROPIN_SURFACES: LlamaVDropInSurface[] = [
     details: 'Runs reproducible prompt-processing (pp32/pp64/pp128/pp256) and token-generation sweeps with Markdown, JSON, and CSV output.',
   },
   {
-    surface: 'Wave 3 Engine Architecture',
+    surface: 'v0.2.0 Engine Architecture',
     dispatch: 'FlashAttention GQA · sync.stdatomic ProjectionPool · mmap / --no-mmap / --mlock',
     details: 'Combines Online FlashAttention with GQA head grouping, lock-free atomic work-stealing ProjectionPool, zero-alloc project_logits, mmap page hints, and 7 native prebuilt release targets.',
   },
