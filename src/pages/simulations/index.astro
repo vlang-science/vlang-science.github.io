@@ -18,7 +18,7 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
     <div class="container">
       <div class="card sim-hero-card">
         <div class="sim-hero-top">
-          <span class="eyebrow eyebrow-vsl">Pure-V WebAssembly · Blood-Inspired Freestanding SoA Engineering</span>
+          <span class="eyebrow eyebrow-vsl">Pure-V WebAssembly · Freestanding Data-Oriented SoA Engineering</span>
           <div class="sim-badges">
             <span class="badge badge-vsl">0 Host Imports (Standalone)</span>
             <span class="badge badge-v">0 Heap Allocs / Step</span>
@@ -32,7 +32,7 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
         <div class="sim-actions">
           <a class="btn btn-vsl" href="#lab">Interactive Fluid Lab</a>
           <a class="btn" href="#benchmarks">WASM Benchmarks</a>
-          <a class="btn" href="#architecture">Blood-Inspired Architecture</a>
+          <a class="btn" href="#architecture">WASM Architecture</a>
           <a class="btn" href="#source-viewer">Pure-V Source Code</a>
           <a class="btn" href="/vsim/">VSim Robotics &amp; Physics →</a>
         </div>
@@ -102,13 +102,13 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
     </div>
   </section>
 
-  <section id="architecture" class="section-tight" aria-labelledby="blood-arch-heading">
+  <section id="architecture" class="section-tight" aria-labelledby="wasm-arch-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow">Engineering Reference · anomalyco/blood → vlang/v</span>
-        <h2 id="blood-arch-heading">Blood-Inspired Freestanding WASM Patterns</h2>
+        <span class="eyebrow">Systems Engineering · Pure V → WebAssembly</span>
+        <h2 id="wasm-arch-heading">Freestanding WASM Architecture Patterns</h2>
         <p>
-          Modeled on Blood&apos;s freestanding WASM benchmark discipline (<code>bench/wasm/blood/bench.blood</code>, <code>std/rt/arena.blood</code>, <code>std/soa.blood</code>), both V kernels enforce strict data-oriented invariants for deterministic browser execution.
+          Both pure-V fluid kernels enforce strict data-oriented invariants (zero host imports, single-init Structure-of-Arrays memory layouts, and branchless hot loops) for deterministic, real-time browser execution.
         </p>
       </div>
 
