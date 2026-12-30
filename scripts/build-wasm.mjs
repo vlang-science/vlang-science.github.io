@@ -51,7 +51,6 @@ const MODULES = [
 function resolveCompiler() {
   const candidates = [
     process.env.V_WASM,
-    '/home/ulisesjcf/teamwork_projects/vlang_blood_analysis/v_wasm',
     'v',
   ].filter(Boolean);
 
