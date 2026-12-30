@@ -44,10 +44,13 @@ const REQUIRED_BRAND_ASSETS = [
   'images/studio/03-reactive-notebook-dark.webp',
   'images/studio/04-mcp-terminal-dark.webp',
   'images/studio/05-light-theme-notebook.webp',
+  'wasm/fluid_ns.wasm',
+  'wasm/fluid_lbm.wasm',
 ];
 
 const REQUIRED_ROUTES = [
   'index.html',
+  'simulations/index.html',
   'vsl/index.html',
   'vsl/getting-started/index.html',
   'vtl/index.html',

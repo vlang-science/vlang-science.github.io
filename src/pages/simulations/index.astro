@@ -1,0 +1,318 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import FluidSimLab from '../../components/FluidSimLab.astro';
+import wasmManifest from '../../data/wasm-simulations.json';
+
+const nsSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_ns.v'), 'utf8');
+const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lbm.v'), 'utf8');
+---
+
+<BaseLayout
+  title="Pure-V WebAssembly Fluid Dynamics Lab: Vlang Science"
+  description="Interactive 2D Navier-Stokes and Lattice Boltzmann (D2Q9 BGK) fluid simulations compiled directly from pure V to freestanding WebAssembly with zero host imports and zero per-step heap allocations."
+>
+  <section class="section sim-hero">
+    <div class="container">
+      <div class="card sim-hero-card">
+        <div class="sim-hero-top">
+          <span class="eyebrow eyebrow-vsl">Pure-V WebAssembly · Blood-Inspired Freestanding SoA Engineering</span>
+          <div class="sim-badges">
+            <span class="badge badge-vsl">0 Host Imports (Standalone)</span>
+            <span class="badge badge-v">0 Heap Allocs / Step</span>
+            <span class="badge badge-vtl">V 0.5.3 -b wasm -prod</span>
+          </div>
+        </div>
+        <h1>Interactive Vlang → WebAssembly Fluid Dynamics Lab</h1>
+        <p class="sim-lede">
+          Two complete 2D CFD solvers—<strong>Eulerian Navier-Stokes</strong> (semi-Lagrangian advection, Red-Black Gauss-Seidel Poisson projection, vorticity confinement) and <strong>Lattice Boltzmann D2Q9 BGK</strong> (9-velocity SoA populations with half-way bounce-back)—compiled directly from pure V to freestanding WebAssembly with zero WASI/JS imports and constant linear memory across 10,000+ steps.
+        </p>
+        <div class="sim-actions">
+          <a class="btn btn-vsl" href="#lab">Interactive Fluid Lab</a>
+          <a class="btn" href="#benchmarks">WASM Benchmarks</a>
+          <a class="btn" href="#architecture">Blood-Inspired Architecture</a>
+          <a class="btn" href="#source-viewer">Pure-V Source Code</a>
+          <a class="btn" href="/vsim/">VSim Robotics &amp; Physics →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lab" class="section-tight" aria-label="Interactive WebAssembly Fluid Dynamics Simulator">
+    <div class="container">
+      <FluidSimLab variant="full" initialSolver="fluid_ns" />
+    </div>
+  </section>
+
+  <section id="benchmarks" class="section-tight" aria-labelledby="wasm-bench-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsl">Reproducible Node.js &amp; Chromium Telemetry</span>
+        <h2 id="wasm-bench-heading">Verified Freestanding WASM Artifact &amp; Step Benchmarks</h2>
+        <p>
+          Compiled reproducibly via <code>node scripts/build-wasm.mjs</code> (<code>{wasmManifest.compilerFlags}</code>) and measured via <code>node scripts/bench-wasm.mjs</code> (50 warmup steps + 200 timed steps + zero-allocation stability verification).
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Solver Module</th>
+              <th>Grid</th>
+              <th>Binary Size (Raw / Gzip)</th>
+              <th>Host Imports</th>
+              <th>Median / p95 Step</th>
+              <th>Sustained FPS</th>
+              <th>Linear Memory &amp; Alloc Delta</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              wasmManifest.modules.map((m) => (
+                <tr>
+                  <td>
+                    <strong>{m.name}</strong>
+                    <div class="mono sim-sha">sha256:{m.sha256.slice(0, 16)}…</div>
+                  </td>
+                  <td class="mono">{m.defaultWidth}×{m.defaultHeight}</td>
+                  <td class="mono">
+                    {(m.rawBytes / 1024).toFixed(1)} KB / {(m.gzipBytes / 1024).toFixed(1)} KB
+                  </td>
+                  <td>
+                    <span class="status-pill status-yes">{m.importsCount} imports</span>
+                  </td>
+                  <td class="mono">
+                    <strong>{m.benchmark?.medianStepMs ?? '--'} ms</strong> / {m.benchmark?.p95StepMs ?? '--'} ms
+                  </td>
+                  <td class="mono">
+                    <strong>{m.benchmark?.sustainedFpsMedian ?? '--'} FPS</strong>
+                  </td>
+                  <td class="mono">
+                    {m.linearMemoryPages} pages · delta {m.benchmark?.memoryDeltaBytes ?? 0} B
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture" class="section-tight" aria-labelledby="blood-arch-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Engineering Reference · anomalyco/blood → vlang/v</span>
+        <h2 id="blood-arch-heading">Blood-Inspired Freestanding WASM Patterns</h2>
+        <p>
+          Modeled on Blood&apos;s freestanding WASM benchmark discipline (<code>bench/wasm/blood/bench.blood</code>, <code>std/rt/arena.blood</code>, <code>std/soa.blood</code>), both V kernels enforce strict data-oriented invariants for deterministic browser execution.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card arch-note-card">
+          <span class="eyebrow eyebrow-vsl">01 · Zero Host Imports</span>
+          <h3>Standalone <code>WebAssembly.instantiate(bytes, &#123;&#125;)</code></h3>
+          <p>
+            No WASI shims, no <code>println</code> imports, no C-backed math calls, and <code>@[direct_array_access]</code> with explicitly clamped coordinates so <code>__ssa_bounds_panic</code> is never emitted. <code>WebAssembly.Module.imports(mod).length === 0</code>.
+          </p>
+        </article>
+
+        <article class="card arch-note-card">
+          <span class="eyebrow eyebrow-vtl">02 · Zero-Alloc SoA Loops</span>
+          <h3>Single-Init Structure-of-Arrays</h3>
+          <p>
+            All velocity, pressure, vorticity, dye, obstacle mask, D2Q9 distribution (<code>f0..f8</code>), and RGBA8888 framebuffer slices are allocated once in <code>sim_init</code>. Calling <code>sim_step</code> across 10,000+ steps triggers zero allocations (<code>Δbytes === 0</code>).
+          </p>
+        </article>
+
+        <article class="card arch-note-card">
+          <span class="eyebrow">03 · Branchless Hot Kernels</span>
+          <h3>Pointer Hoisting &amp; Mask Arithmetic</h3>
+          <p>
+            Inner Red-Black Gauss-Seidel and D2Q9 collision/streaming loops hoist contiguous <code>&amp;f32</code> pointers and use multiplicative obstacle masks (<code>mask[idx]</code>) to eliminate inner-loop control-flow dispatch overhead in V&apos;s WASM SSA backend.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="source-viewer" class="section-tight" aria-labelledby="src-viewer-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsl">Inspectable Pure-V Kernels</span>
+        <h2 id="src-viewer-heading">Source Code &amp; Reproducible Build Commands</h2>
+        <p>
+          Every line compiled into the live WASM modules above lives in this repository under <code>src/wasm/</code>.
+        </p>
+      </div>
+
+      <div class="repro-grid">
+        <CodeBlock
+          title="Reproduce WASM Build & Benchmark Locally"
+          lang="sh"
+          code={`npm run build:wasm\nnpm run bench:wasm\nnpm run build:site && npm run check:links && npm run check:browser`}
+        />
+      </div>
+
+      <div class="source-tabs-wrap" data-source-tabs>
+        <div class="source-tab-bar" role="tablist" aria-label="Select pure-V WASM source file">
+          <button
+            type="button"
+            role="tab"
+            class="src-tab active"
+            aria-selected="true"
+            data-src-tab="ns"
+          >
+            src/wasm/fluid_ns.v ({nsSource.split('\n').length} lines)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="src-tab"
+            aria-selected="false"
+            data-src-tab="lbm"
+          >
+            src/wasm/fluid_lbm.v ({lbmSource.split('\n').length} lines)
+          </button>
+        </div>
+
+        <div data-src-panel="ns">
+          <CodeBlock title="src/wasm/fluid_ns.v" lang="v" code={nsSource} />
+        </div>
+        <div data-src-panel="lbm" hidden>
+          <CodeBlock title="src/wasm/fluid_lbm.v" lang="v" code={lbmSource} />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-source-tabs]').forEach((wrap) => {
+    if (wrap.dataset.srcBound === '1') return;
+    wrap.dataset.srcBound = '1';
+    const tabs = wrap.querySelectorAll<HTMLButtonElement>('[data-src-tab]');
+    const panels = wrap.querySelectorAll<HTMLElement>('[data-src-panel]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.srcTab;
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach((p) => {
+          p.hidden = p.dataset.srcPanel !== key;
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .sim-hero {
+    padding-top: 2.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .sim-hero-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.85rem;
+    border-top: 3px solid var(--accent-vsl);
+  }
+
+  .sim-hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .sim-hero-top .eyebrow {
+    margin-bottom: 0;
+  }
+
+  .sim-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .sim-lede {
+    max-width: 74ch;
+    font-size: 1.02rem;
+    margin-bottom: 0;
+  }
+
+  .sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .sim-sha {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    margin-top: 0.2rem;
+  }
+
+  .arch-note-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .arch-note-card .eyebrow {
+    margin-bottom: 0;
+  }
+
+  .arch-note-card h3 {
+    margin-bottom: 0;
+  }
+
+  .arch-note-card p {
+    margin-bottom: 0;
+    font-size: 0.91rem;
+  }
+
+  .repro-grid {
+    margin-bottom: 1.25rem;
+  }
+
+  .source-tabs-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .source-tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .src-tab {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+
+  .src-tab.active {
+    background-color: var(--accent-vsl-soft);
+    border-color: var(--accent-vsl);
+    color: var(--accent-vsl-hover);
+  }
+</style>

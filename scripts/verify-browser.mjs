@@ -22,6 +22,7 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.json': 'application/json; charset=utf-8',
+  '.wasm': 'application/wasm',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
@@ -41,6 +42,7 @@ const CORE_ROUTES = [
   { name: 'studio', path: '/studio/' },
   { name: 'science-mcp', path: '/science-mcp/' },
   { name: 'vsim', path: '/vsim/' },
+  { name: 'simulations', path: '/simulations/' },
   { name: 'llama-v', path: '/llama.v/' },
   { name: 'architecture', path: '/architecture/' },
   { name: 'vsl-api', path: '/vsl/api/' },
@@ -336,6 +338,76 @@ async function main() {
                 failures.push('/architecture/ benchmark filter "quantum-crypto" resulted in 0 visible rows');
               }
               await page.locator('[data-bench-filter="all"]').click();
+            }
+          }
+
+          // Test interactive Vlang->WASM Fluid Simulation Lab on /simulations/
+          if (route.path === '/simulations/') {
+            await page.waitForSelector('[data-fluid-lab][data-wasm-ready="true"]', { timeout: 15_000 });
+            await page.waitForTimeout(500);
+            const simCheck = await page.evaluate(() => {
+              const canvas = document.querySelector('[data-fluid-canvas]');
+              const stepEl = document.querySelector('[data-telemetry-steps]');
+              if (!canvas || !(canvas instanceof HTMLCanvasElement) || !stepEl) {
+                return { ok: false, reason: 'missing fluid canvas or telemetry step counter' };
+              }
+              const ctx = canvas.getContext('2d');
+              if (!ctx) return { ok: false, reason: 'missing 2d canvas context' };
+              const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+              let minSum = 9999;
+              let maxSum = -1;
+              for (let i = 0; i < img.length; i += 64) {
+                const s = img[i] + img[i + 1] + img[i + 2];
+                if (s < minSum) minSum = s;
+                if (s > maxSum) maxSum = s;
+              }
+              const steps = Number(stepEl.textContent?.replace(/,/g, '') || '0');
+              return {
+                ok: maxSum > minSum && maxSum > 0 && steps > 0,
+                steps,
+                minSum,
+                maxSum,
+              };
+            });
+            if (!simCheck.ok) {
+              failures.push(`/simulations/ [${vp.name}/${theme}] fluid canvas/steps check failed: ${JSON.stringify(simCheck)}`);
+            }
+
+            if (vp.name === 'desktop' && theme === 'light') {
+              const stepsBefore = Number(
+                (await page.locator('[data-telemetry-steps]').textContent())?.replace(/,/g, '') || '0',
+              );
+              await page.waitForTimeout(450);
+              const stepsAfter = Number(
+                (await page.locator('[data-telemetry-steps]').textContent())?.replace(/,/g, '') || '0',
+              );
+              if (!(stepsAfter > stepsBefore)) {
+                failures.push(`/simulations/ step counter did not advance continuously (${stepsBefore} -> ${stepsAfter})`);
+              }
+
+              // Switch to LBM D2Q9 solver
+              await page.locator('[data-solver-btn="fluid_lbm"]').click();
+              await page.waitForSelector('[data-fluid-lab][data-active-solver="fluid_lbm"][data-wasm-ready="true"]', {
+                timeout: 15_000,
+              });
+              await page.waitForTimeout(350);
+              const lbmSteps = Number(
+                (await page.locator('[data-telemetry-steps]').textContent())?.replace(/,/g, '') || '0',
+              );
+              if (!(lbmSteps > 0)) {
+                failures.push(`/simulations/ LBM D2Q9 solver did not advance steps (${lbmSteps})`);
+              }
+
+              // Switch preset and reset
+              await page.locator('[data-preset-select]').selectOption('1');
+              await page.waitForTimeout(250);
+              await page.locator('[data-reset-btn]').click();
+              await page.waitForTimeout(200);
+              await page.locator('[data-solver-btn="fluid_ns"]').click();
+              await page.waitForSelector('[data-fluid-lab][data-active-solver="fluid_ns"][data-wasm-ready="true"]', {
+                timeout: 15_000,
+              });
+              await page.evaluate(() => window.scrollTo(0, 0));
             }
           }
 

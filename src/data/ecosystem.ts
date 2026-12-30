@@ -196,6 +196,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'VQL', href: '/vql/', matchPrefix: '/vql/' },
   { label: 'VPQC', href: '/vpqc/', matchPrefix: '/vpqc/' },
   { label: 'LangChainV', href: '/langchainv/', matchPrefix: '/langchainv/' },
+  { label: 'Fluid Lab', href: '/simulations/', matchPrefix: '/simulations/' },
   { label: 'Architecture', href: '/architecture/', matchPrefix: '/architecture/' },
   { label: 'GitHub', href: ECOSYSTEM.githubOrgUrl, external: true },
 ];
@@ -209,6 +210,7 @@ export const DISTRIBUTION_REPOS = {
 } as const;
 
 export const MORE_PRODUCT_LINKS: NavItem[] = [
+  { label: 'Fluid Lab: Pure-V WASM CFD', href: '/simulations/', matchPrefix: '/simulations/' },
   { label: 'llama.v: Native GGUF Inference', href: '/llama.v/', matchPrefix: '/llama.v/' },
   { label: 'VDL: DataFrames & Arrow', href: '/vdl/', matchPrefix: '/vdl/' },
   { label: 'VSciML: PINNs & Neural ODEs', href: '/vsciml/', matchPrefix: '/vsciml/' },
@@ -1393,6 +1395,15 @@ export const ECOSYSTEM_BENCHMARKS: EcosystemBenchmarkItem[] = [
     measured: '1,386,411 steps/s · 604,683 env-steps/s',
     comparator: '17.09x vs NumPy 2.5.5 (81,130 steps/s) · 0.57x BatchEnv vs NumPy',
     notes: 'BatchEnv SIMD optimization noted honestly as future improvement target.',
+  },
+  {
+    category: 'sciml-sim',
+    product: 'WASM Fluid Lab',
+    productHref: '/simulations/#benchmarks',
+    workload: '2D Navier-Stokes & LBM D2Q9 BGK (160×100, Pure-V -> WASM)',
+    measured: '5.357 ms (186.7 FPS) · 3.972 ms (251.8 FPS)',
+    comparator: '50.8 KB / 54.5 KB raw (22.9 KB / 24.0 KB gzip) · 0 host imports · 0 B alloc delta',
+    notes: 'Blood-inspired SoA pointer hoisting & branchless masks compiled via -gc none -b wasm -prod.',
   },
 ];
 

@@ -92,6 +92,12 @@ jobs:
       - name: Ensure V markdown module is installed
         run: v install --git https://github.com/vlang/markdown
 
+      - name: Verify Vlang WASM fluid kernels & benchmark
+        working-directory: site
+        run: |
+          node --test scripts/wasm-regression.test.mjs
+          npm run bench:wasm
+
       - name: Build static site
         working-directory: site
         run: npm run build:site

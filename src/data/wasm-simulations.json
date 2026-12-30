@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "compilerFlags": "-enable-globals -gc none -b wasm -prod",
+  "compilerBinary": "v_wasm",
+  "generatedAt": "2026-12-30T05:09:52.891Z",
+  "modules": [
+    {
+      "id": "fluid_ns",
+      "name": "2D Eulerian Navier-Stokes (Stable Fluids)",
+      "sourcePath": "src/wasm/fluid_ns.v",
+      "wasmPath": "public/wasm/fluid_ns.wasm",
+      "publicPath": "/wasm/fluid_ns.wasm",
+      "defaultWidth": 160,
+      "defaultHeight": 100,
+      "rawBytes": 50846,
+      "gzipBytes": 22877,
+      "sha256": "f1d7688a1971d6bccba676638f84c25c761d75c8f63cd12e551338d6c8476096",
+      "importsCount": 0,
+      "linearMemoryBytes": 5111808,
+      "linearMemoryPages": 78,
+      "exports": [
+        "memory",
+        "sim_init",
+        "sim_reset",
+        "sim_step",
+        "sim_splat",
+        "sim_set_obstacle",
+        "sim_set_viz_mode",
+        "sim_fb_ptr",
+        "sim_width",
+        "sim_height",
+        "sim_step_count",
+        "sim_kinetic_energy",
+        "sim_max_speed",
+        "sim_checksum"
+      ],
+      "benchmark": {
+        "warmupSteps": 50,
+        "timedSteps": 200,
+        "stabilitySteps": 500,
+        "medianStepMs": 5.357,
+        "p95StepMs": 5.563,
+        "meanStepMs": 5.397,
+        "sustainedFpsMedian": 186.7,
+        "sustainedFpsMean": 185.3,
+        "memoryDeltaBytes": 0
+      }
+    },
+    {
+      "id": "fluid_lbm",
+      "name": "2D Lattice Boltzmann Method (D2Q9 BGK)",
+      "sourcePath": "src/wasm/fluid_lbm.v",
+      "wasmPath": "public/wasm/fluid_lbm.wasm",
+      "publicPath": "/wasm/fluid_lbm.wasm",
+      "defaultWidth": 160,
+      "defaultHeight": 100,
+      "rawBytes": 54465,
+      "gzipBytes": 23951,
+      "sha256": "f31da3a2183e2674cec1781f82c736601cbe96eb1f64987a5954f922bfb2cfe4",
+      "importsCount": 0,
+      "linearMemoryBytes": 9043968,
+      "linearMemoryPages": 138,
+      "exports": [
+        "memory",
+        "sim_init",
+        "sim_reset",
+        "sim_step",
+        "sim_splat",
+        "sim_set_obstacle",
+        "sim_set_viz_mode",
+        "sim_fb_ptr",
+        "sim_width",
+        "sim_height",
+        "sim_step_count",
+        "sim_kinetic_energy",
+        "sim_max_speed",
+        "sim_checksum"
+      ],
+      "benchmark": {
+        "warmupSteps": 50,
+        "timedSteps": 200,
+        "stabilitySteps": 500,
+        "medianStepMs": 3.972,
+        "p95StepMs": 4.108,
+        "meanStepMs": 3.981,
+        "sustainedFpsMedian": 251.8,
+        "sustainedFpsMean": 251.2,
+        "memoryDeltaBytes": 0
+      }
+    }
+  ]
+}
