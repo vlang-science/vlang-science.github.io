@@ -6,6 +6,8 @@
   "description": "Official portal and documentation hub for Vlang Science (VSL & VTL)",
   "scripts": {
     "dev": "astro dev",
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "bench:wasm": "node scripts/bench-wasm.mjs",
     "build:site": "astro build",
     "build:api": "node scripts/build-api-docs.mjs --out dist",
     "build": "npm run build:site && npm run build:api",

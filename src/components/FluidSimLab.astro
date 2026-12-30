@@ -1,0 +1,923 @@
+---
+import wasmManifest from '../data/wasm-simulations.json';
+
+interface Props {
+  variant?: 'full' | 'compact';
+  initialSolver?: 'fluid_ns' | 'fluid_lbm';
+}
+
+const { variant = 'full', initialSolver = 'fluid_ns' } = Astro.props;
+const nsMeta = wasmManifest.modules.find((m) => m.id === 'fluid_ns');
+const lbmMeta = wasmManifest.modules.find((m) => m.id === 'fluid_lbm');
+
+const metaBySolver = {
+  fluid_ns: {
+    id: 'fluid_ns',
+    label: 'Navier-Stokes (Eulerian)',
+    wasmPath: nsMeta?.publicPath ?? '/wasm/fluid_ns.wasm',
+    rawBytes: nsMeta?.rawBytes ?? 52433,
+    gzipBytes: nsMeta?.gzipBytes ?? 23310,
+    pages: nsMeta?.linearMemoryPages ?? 31,
+    width: nsMeta?.defaultWidth ?? 160,
+    height: nsMeta?.defaultHeight ?? 100,
+    summary:
+      'Semi-Lagrangian advection, Red-Black Gauss-Seidel pressure projection, and vorticity confinement on a branchless SoA grid.',
+  },
+  fluid_lbm: {
+    id: 'fluid_lbm',
+    label: 'Lattice Boltzmann (D2Q9 BGK)',
+    wasmPath: lbmMeta?.publicPath ?? '/wasm/fluid_lbm.wasm',
+    rawBytes: lbmMeta?.rawBytes ?? 56513,
+    gzipBytes: lbmMeta?.gzipBytes ?? 24899,
+    pages: lbmMeta?.linearMemoryPages ?? 46,
+    width: lbmMeta?.defaultWidth ?? 160,
+    height: lbmMeta?.defaultHeight ?? 100,
+    summary:
+      '9-velocity SoA population arrays (f0..f8, t0..t8), Zou-He wind-tunnel inflow, and branchless half-way bounce-back obstacles.',
+  },
+};
+
+const activeMeta = metaBySolver[initialSolver];
+const serializedMeta = JSON.stringify(metaBySolver);
+---
+
+<div
+  class:list={['fluid-lab card', { 'fluid-lab-compact': variant === 'compact' }]}
+  data-fluid-lab
+  data-active-solver={initialSolver}
+  data-wasm-ready="false"
+  data-solver-meta={serializedMeta}
+>
+  <div class="lab-toolbar">
+    <div class="solver-tabs" role="tablist" aria-label="Select pure-V WebAssembly fluid solver">
+      <button
+        type="button"
+        role="tab"
+        class:list={['solver-tab', { active: initialSolver === 'fluid_ns' }]}
+        aria-selected={initialSolver === 'fluid_ns' ? 'true' : 'false'}
+        data-solver-btn="fluid_ns"
+      >
+        <span>Navier-Stokes</span>
+        <small class="mono">{Math.round((metaBySolver.fluid_ns.gzipBytes / 1024) * 10) / 10} KB gz</small>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class:list={['solver-tab', { active: initialSolver === 'fluid_lbm' }]}
+        aria-selected={initialSolver === 'fluid_lbm' ? 'true' : 'false'}
+        data-solver-btn="fluid_lbm"
+      >
+        <span>LBM D2Q9 BGK</span>
+        <small class="mono">{Math.round((metaBySolver.fluid_lbm.gzipBytes / 1024) * 10) / 10} KB gz</small>
+      </button>
+    </div>
+
+    <div class="playback-group">
+      <button type="button" class="btn btn-primary lab-btn" data-play-btn aria-pressed="true">
+        Pause
+      </button>
+      <button type="button" class="btn lab-btn" data-step-btn>
+        Step +1
+      </button>
+      <button type="button" class="btn lab-btn" data-reset-btn>
+        Reset
+      </button>
+    </div>
+  </div>
+
+  <div class="lab-workspace">
+    <div class="viewport-col">
+      <div class="canvas-frame">
+        <canvas
+          class="fluid-canvas"
+          width={activeMeta.width}
+          height={activeMeta.height}
+          data-fluid-canvas
+          aria-label="Interactive pure-V WebAssembly 2D fluid dynamics simulation canvas"
+        ></canvas>
+        <div class="canvas-overlay-top mono">
+          <span class="overlay-chip" data-status-pill>LOADING WASM...</span>
+          <span class="overlay-chip">{activeMeta.width}×{activeMeta.height} SoA</span>
+          <span class="overlay-chip">0 Host Imports</span>
+        </div>
+        <div class="canvas-overlay-bottom">
+          <span class="mono">Drag on fluid to inject dye &amp; momentum · switch tool to paint obstacles</span>
+        </div>
+      </div>
+
+      <div class="telemetry-grid" aria-live="off">
+        <div class="telemetry-cell">
+          <span class="tele-label mono">Render Rate</span>
+          <strong class="tele-val mono" data-telemetry-fps>-- FPS</strong>
+        </div>
+        <div class="telemetry-cell">
+          <span class="tele-label mono">WASM Step</span>
+          <strong class="tele-val mono" data-telemetry-ms>-- ms</strong>
+        </div>
+        <div class="telemetry-cell">
+          <span class="tele-label mono">Step Count</span>
+          <strong class="tele-val mono" data-telemetry-steps>0</strong>
+        </div>
+        <div class="telemetry-cell">
+          <span class="tele-label mono">Kinetic Energy</span>
+          <strong class="tele-val mono" data-telemetry-ke>0.0000</strong>
+        </div>
+        <div class="telemetry-cell">
+          <span class="tele-label mono">Max Speed</span>
+          <strong class="tele-val mono" data-telemetry-speed>0.0000</strong>
+        </div>
+        <div class="telemetry-cell">
+          <span class="tele-label mono">Linear Memory</span>
+          <strong class="tele-val mono" data-telemetry-mem>{activeMeta.pages} pages · 0 alloc</strong>
+        </div>
+      </div>
+    </div>
+
+    <aside class="controls-col" aria-label="Simulation parameters and tools">
+      <div class="control-block">
+        <p class="solver-desc" data-solver-desc>{activeMeta.summary}</p>
+        <div class="binary-meta mono" data-telemetry-size>
+          WASM: {(activeMeta.rawBytes / 1024).toFixed(1)} KB raw ({(activeMeta.gzipBytes / 1024).toFixed(1)} KB gzip) · 0 imports
+        </div>
+      </div>
+
+      <div class="control-row-grid">
+        <label class="field-group">
+          <span class="field-label mono">Flow Preset</span>
+          <select class="lab-select" data-preset-select>
+            <option value="0" selected>0 · Kármán Vortex Street</option>
+            <option value="1">1 · Double Shear Layer</option>
+            <option value="2">2 · Four-Jet Vortex Mixer</option>
+            <option value="3">3 · Lid-Driven Cavity</option>
+          </select>
+        </label>
+
+        <label class="field-group">
+          <span class="field-label mono">Visualization</span>
+          <select class="lab-select" data-viz-select>
+            <option value="0" selected>0 · Dye + Curl Shimmer</option>
+            <option value="1">1 · Velocity Magnitude</option>
+            <option value="2">2 · Vorticity (Curl ω)</option>
+            <option value="3">3 · Pressure / Density</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label mono">Pointer Brush</span>
+        <div class="brush-group" role="group" aria-label="Pointer brush mode">
+          <button type="button" class="brush-btn active" data-brush-btn="dye">Dye &amp; Force</button>
+          <button type="button" class="brush-btn" data-brush-btn="obstacle">Draw Wall</button>
+          <button type="button" class="brush-btn" data-brush-btn="erase">Erase Wall</button>
+        </div>
+      </div>
+
+      <div class="sliders-stack">
+        <label class="slider-group">
+          <div class="slider-head">
+            <span class="field-label mono">Viscosity (ν)</span>
+            <span class="mono slider-val" data-visc-val>0.0001</span>
+          </div>
+          <input
+            type="range"
+            min="0.0001"
+            max="0.01"
+            step="0.0001"
+            value="0.0001"
+            data-visc-input
+          />
+        </label>
+
+        <label class="slider-group">
+          <div class="slider-head">
+            <span class="field-label mono">Vorticity Confinement</span>
+            <span class="mono slider-val" data-vort-val>2.2</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="5"
+            step="0.1"
+            value="2.2"
+            data-vort-input
+          />
+        </label>
+
+        <label class="slider-group">
+          <div class="slider-head">
+            <span class="field-label mono">Solver Substeps / Precision</span>
+            <span class="mono slider-val" data-substeps-val>1</span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="4"
+            step="1"
+            value="1"
+            data-substeps-input
+          />
+        </label>
+      </div>
+
+      <div class="quick-actions-row">
+        <button type="button" class="btn lab-btn-sm" data-pulse-btn>Inject Vortex Pulse</button>
+        {
+          variant === 'compact' && (
+            <a class="btn btn-vsl lab-btn-sm" href="/simulations/">
+              Full Fluid Lab →
+            </a>
+          )
+        }
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  interface SolverMeta {
+    id: 'fluid_ns' | 'fluid_lbm';
+    label: string;
+    wasmPath: string;
+    rawBytes: number;
+    gzipBytes: number;
+    pages: number;
+    width: number;
+    height: number;
+    summary: string;
+  }
+
+  interface FluidWasmExports extends WebAssembly.Exports {
+    memory: WebAssembly.Memory;
+    sim_init(w: number, h: number, preset: number): number;
+    sim_reset(preset: number): void;
+    sim_step(dt: number, viscosity: number, vorticity: number, substeps: number): void;
+    sim_splat(
+      nx: number,
+      ny: number,
+      vx: number,
+      vy: number,
+      r: number,
+      g: number,
+      b: number,
+      radius: number,
+    ): void;
+    sim_set_obstacle(nx: number, ny: number, radius: number, solid: number): void;
+    sim_set_viz_mode(mode: number): void;
+    sim_fb_ptr(): number;
+    sim_width(): number;
+    sim_height(): number;
+    sim_step_count(): number;
+    sim_kinetic_energy(): number;
+    sim_max_speed(): number;
+    sim_checksum(): number;
+  }
+
+  const DYE_PALETTE: [number, number, number][] = [
+    [0.14, 0.88, 0.96],
+    [0.98, 0.50, 0.22],
+    [0.54, 0.42, 0.98],
+    [0.22, 0.92, 0.62],
+  ];
+
+  function initFluidLab(root: HTMLElement) {
+    if (root.dataset.fluidBound === '1') return;
+    root.dataset.fluidBound = '1';
+
+    const metaMap: Record<string, SolverMeta> = JSON.parse(root.dataset.solverMeta || '{}');
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-fluid-canvas]');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const statusPill = root.querySelector<HTMLElement>('[data-status-pill]');
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-play-btn]');
+    const stepBtn = root.querySelector<HTMLButtonElement>('[data-step-btn]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset-btn]');
+    const pulseBtn = root.querySelector<HTMLButtonElement>('[data-pulse-btn]');
+    const presetSelect = root.querySelector<HTMLSelectElement>('[data-preset-select]');
+    const vizSelect = root.querySelector<HTMLSelectElement>('[data-viz-select]');
+    const solverDesc = root.querySelector<HTMLElement>('[data-solver-desc]');
+    const sizeEl = root.querySelector<HTMLElement>('[data-telemetry-size]');
+    const fpsEl = root.querySelector<HTMLElement>('[data-telemetry-fps]');
+    const msEl = root.querySelector<HTMLElement>('[data-telemetry-ms]');
+    const stepsEl = root.querySelector<HTMLElement>('[data-telemetry-steps]');
+    const keEl = root.querySelector<HTMLElement>('[data-telemetry-ke]');
+    const speedEl = root.querySelector<HTMLElement>('[data-telemetry-speed]');
+    const memEl = root.querySelector<HTMLElement>('[data-telemetry-mem]');
+    const viscInput = root.querySelector<HTMLInputElement>('[data-visc-input]');
+    const vortInput = root.querySelector<HTMLInputElement>('[data-vort-input]');
+    const substepsInput = root.querySelector<HTMLInputElement>('[data-substeps-input]');
+    const viscValEl = root.querySelector<HTMLElement>('[data-visc-val]');
+    const vortValEl = root.querySelector<HTMLElement>('[data-vort-val]');
+    const substepsValEl = root.querySelector<HTMLElement>('[data-substeps-val]');
+    const solverBtns = root.querySelectorAll<HTMLButtonElement>('[data-solver-btn]');
+    const brushBtns = root.querySelectorAll<HTMLButtonElement>('[data-brush-btn]');
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let running = !reducedMotion;
+    let activeSolverId = (root.dataset.activeSolver as 'fluid_ns' | 'fluid_lbm') || 'fluid_ns';
+    let brushMode: 'dye' | 'obstacle' | 'erase' = 'dye';
+    let preset = Number(presetSelect?.value || '0');
+    let vizMode = Number(vizSelect?.value || '0');
+    let viscosity = Number(viscInput?.value || '0.0001');
+    let vorticity = Number(vortInput?.value || '2.2');
+    let substeps = Number(substepsInput?.value || '1');
+
+    const moduleCache = new Map<string, Promise<WebAssembly.Module>>();
+    let ex: FluidWasmExports | null = null;
+    let imgData: ImageData | null = null;
+    let rafId = 0;
+    let initPages = 0;
+    let emaStepMs = 0;
+    let lastFrameAt = performance.now();
+    let emaFps = 60;
+    let paletteIdx = 0;
+    let isPointerDown = false;
+    let lastNx = 0.5;
+    let lastNy = 0.5;
+    let loadGeneration = 0;
+
+    function updatePlayUi() {
+      if (playBtn) {
+        playBtn.textContent = running ? 'Pause' : 'Resume';
+        playBtn.setAttribute('aria-pressed', String(running));
+      }
+      if (statusPill && ex) {
+        statusPill.textContent = running ? 'RUNNING · PURE-V WASM' : 'PAUSED · REDUCED/MANUAL';
+      }
+    }
+
+    function renderFrame(stepMs?: number) {
+      if (!ex || !imgData) return;
+      const w = ex.sim_width() | 0;
+      const h = ex.sim_height() | 0;
+      const fbPtr = ex.sim_fb_ptr() >>> 0;
+      if (w <= 0 || h <= 0 || fbPtr === 0) return;
+
+      // Always re-acquire Uint8ClampedArray from current memory.buffer to prevent detached buffer errors.
+      const view = new Uint8ClampedArray(ex.memory.buffer, fbPtr, w * h * 4);
+      imgData.data.set(view);
+      ctx.putImageData(imgData, 0, 0);
+
+      const now = performance.now();
+      const dtFrame = Math.max(1, now - lastFrameAt);
+      lastFrameAt = now;
+      emaFps = emaFps * 0.88 + (1000 / dtFrame) * 0.12;
+      if (typeof stepMs === 'number') {
+        emaStepMs = emaStepMs === 0 ? stepMs : emaStepMs * 0.85 + stepMs * 0.15;
+      }
+
+      if (fpsEl) fpsEl.textContent = `${running ? Math.round(emaFps) : 0} FPS`;
+      if (msEl) msEl.textContent = `${emaStepMs.toFixed(2)} ms`;
+      if (stepsEl) stepsEl.textContent = ex.sim_step_count().toLocaleString();
+      if (keEl) keEl.textContent = ex.sim_kinetic_energy().toFixed(4);
+      if (speedEl) speedEl.textContent = ex.sim_max_speed().toFixed(4);
+      if (memEl) {
+        const curPages = Math.round(ex.memory.buffer.byteLength / 65536);
+        const delta = curPages - initPages;
+        memEl.textContent = `${curPages} pages · ${delta === 0 ? '0 alloc/step' : `+${delta} pages`}`;
+      }
+    }
+
+    function stepOnce() {
+      if (!ex) return;
+      const t0 = performance.now();
+      ex.sim_step(0.016, viscosity, vorticity, substeps);
+      const t1 = performance.now();
+      renderFrame(t1 - t0);
+    }
+
+    function loop() {
+      if (running && ex) {
+        stepOnce();
+        rafId = window.requestAnimationFrame(loop);
+      } else {
+        rafId = 0;
+      }
+    }
+
+    function startLoopIfRunning() {
+      if (running && !rafId) {
+        lastFrameAt = performance.now();
+        rafId = window.requestAnimationFrame(loop);
+      }
+    }
+
+    async function loadWasmModule(solverId: 'fluid_ns' | 'fluid_lbm') {
+      const meta = metaMap[solverId];
+      if (!meta) return;
+      const gen = ++loadGeneration;
+      root.dataset.wasmReady = 'false';
+      root.dataset.activeSolver = solverId;
+      activeSolverId = solverId;
+
+      if (statusPill) statusPill.textContent = 'COMPILING/LOADING WASM...';
+      if (solverDesc) solverDesc.textContent = meta.summary;
+      if (sizeEl) {
+        sizeEl.textContent = `WASM: ${(meta.rawBytes / 1024).toFixed(1)} KB raw (${(meta.gzipBytes / 1024).toFixed(1)} KB gzip) · 0 imports`;
+      }
+
+      solverBtns.forEach((btn) => {
+        const isCurrent = btn.dataset.solverBtn === solverId;
+        btn.classList.toggle('active', isCurrent);
+        btn.setAttribute('aria-selected', String(isCurrent));
+      });
+
+      let modPromise = moduleCache.get(meta.wasmPath);
+      if (!modPromise) {
+        modPromise = fetch(meta.wasmPath)
+          .then((resp) => {
+            if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${meta.wasmPath}`);
+            return resp.arrayBuffer();
+          })
+          .then((buf) => WebAssembly.compile(buf));
+        moduleCache.set(meta.wasmPath, modPromise);
+      }
+
+      const mod = await modPromise;
+      if (gen !== loadGeneration) return;
+
+      const inst = await WebAssembly.instantiate(mod, {});
+      if (gen !== loadGeneration) return;
+
+      ex = inst.exports as FluidWasmExports;
+      canvas.width = meta.width;
+      canvas.height = meta.height;
+      imgData = ctx.createImageData(meta.width, meta.height);
+
+      const ok = ex.sim_init(meta.width, meta.height, preset);
+      if (ok !== 1) throw new Error(`sim_init failed for ${solverId}`);
+      ex.sim_set_viz_mode(vizMode);
+      initPages = Math.round(ex.memory.buffer.byteLength / 65536);
+      emaStepMs = 0;
+
+      // Advance 2 initial frames so telemetry + vortices are immediately lively
+      ex.sim_step(0.016, viscosity, vorticity, substeps);
+      ex.sim_step(0.016, viscosity, vorticity, substeps);
+      root.dataset.wasmReady = 'true';
+      updatePlayUi();
+      renderFrame(0);
+      startLoopIfRunning();
+    }
+
+    solverBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.solverBtn as 'fluid_ns' | 'fluid_lbm';
+        if (next && next !== activeSolverId) {
+          loadWasmModule(next).catch((err) => {
+            console.error(err);
+            if (statusPill) statusPill.textContent = 'WASM LOAD ERROR';
+          });
+        }
+      });
+    });
+
+    brushBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.brushBtn as 'dye' | 'obstacle' | 'erase';
+        if (!mode) return;
+        brushMode = mode;
+        brushBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    playBtn?.addEventListener('click', () => {
+      running = !running;
+      updatePlayUi();
+      if (running) {
+        startLoopIfRunning();
+      } else if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    });
+
+    stepBtn?.addEventListener('click', () => {
+      if (running) {
+        running = false;
+        updatePlayUi();
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      }
+      stepOnce();
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      if (!ex) return;
+      ex.sim_reset(preset);
+      ex.sim_set_viz_mode(vizMode);
+      ex.sim_step(0.016, viscosity, vorticity, substeps);
+      renderFrame();
+    });
+
+    pulseBtn?.addEventListener('click', () => {
+      if (!ex) return;
+      const [r, g, b] = DYE_PALETTE[paletteIdx % DYE_PALETTE.length];
+      paletteIdx += 1;
+      const angle = paletteIdx * 1.3;
+      ex.sim_splat(0.5, 0.5, Math.cos(angle) * 3.5, Math.sin(angle) * 3.5, r, g, b, 0.09);
+      renderFrame();
+    });
+
+    presetSelect?.addEventListener('change', () => {
+      preset = Number(presetSelect.value);
+      if (!ex) return;
+      ex.sim_reset(preset);
+      ex.sim_set_viz_mode(vizMode);
+      ex.sim_step(0.016, viscosity, vorticity, substeps);
+      renderFrame();
+    });
+
+    vizSelect?.addEventListener('change', () => {
+      vizMode = Number(vizSelect.value);
+      if (!ex) return;
+      ex.sim_set_viz_mode(vizMode);
+      renderFrame();
+    });
+
+    viscInput?.addEventListener('input', () => {
+      viscosity = Number(viscInput.value);
+      if (viscValEl) viscValEl.textContent = viscosity.toFixed(4);
+    });
+
+    vortInput?.addEventListener('input', () => {
+      vorticity = Number(vortInput.value);
+      if (vortValEl) vortValEl.textContent = vorticity.toFixed(1);
+    });
+
+    substepsInput?.addEventListener('input', () => {
+      substeps = Number(substepsInput.value);
+      if (substepsValEl) substepsValEl.textContent = String(substeps);
+    });
+
+    function applyPointerAt(ev: PointerEvent, isInitial: boolean) {
+      if (!ex) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+      const ny = Math.min(1, Math.max(0, (ev.clientY - rect.top) / rect.height));
+      if (brushMode === 'obstacle') {
+        ex.sim_set_obstacle(nx, ny, 0.055, 1);
+      } else if (brushMode === 'erase') {
+        ex.sim_set_obstacle(nx, ny, 0.07, 0);
+      } else {
+        const dx = isInitial ? 1.5 : (nx - lastNx) * 95;
+        const dy = isInitial ? 0.0 : (ny - lastNy) * 95;
+        const [r, g, b] = DYE_PALETTE[paletteIdx % DYE_PALETTE.length];
+        ex.sim_splat(nx, ny, dx, dy, r, g, b, 0.065);
+      }
+      lastNx = nx;
+      lastNy = ny;
+      renderFrame();
+    }
+
+    canvas.addEventListener('pointerdown', (ev) => {
+      isPointerDown = true;
+      paletteIdx += 1;
+      try {
+        canvas.setPointerCapture(ev.pointerId);
+      } catch {}
+      applyPointerAt(ev, true);
+    });
+
+    canvas.addEventListener('pointermove', (ev) => {
+      if (!isPointerDown) return;
+      applyPointerAt(ev, false);
+    });
+
+    const endPointer = (ev: PointerEvent) => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      try {
+        canvas.releasePointerCapture(ev.pointerId);
+      } catch {}
+    };
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+
+    loadWasmModule(activeSolverId).catch((err) => {
+      console.error(err);
+      if (statusPill) statusPill.textContent = 'WASM LOAD ERROR';
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-fluid-lab]').forEach(initFluidLab);
+</script>
+
+<style>
+  .fluid-lab {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding: 1.35rem;
+    border-top: 3px solid var(--accent-vsl);
+  }
+
+  .lab-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .solver-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .solver-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.48rem 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-muted);
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .solver-tab small {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+
+  .solver-tab.active {
+    background-color: var(--accent-vsl-soft);
+    border-color: var(--accent-vsl);
+    color: var(--ink-primary);
+  }
+
+  .solver-tab.active small {
+    color: var(--accent-vsl-hover);
+  }
+
+  .playback-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .lab-btn {
+    padding: 0.44rem 0.85rem;
+    font-size: 0.85rem;
+  }
+
+  .lab-btn-sm {
+    padding: 0.42rem 0.8rem;
+    font-size: 0.82rem;
+  }
+
+  .lab-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .lab-workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .viewport-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .canvas-frame {
+    position: relative;
+    width: 100%;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background-color: #09111a;
+    aspect-ratio: 16 / 10;
+  }
+
+  .fluid-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: auto;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .canvas-overlay-top {
+    position: absolute;
+    top: 0.55rem;
+    left: 0.55rem;
+    right: 0.55rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    pointer-events: none;
+  }
+
+  .overlay-chip {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.16rem 0.5rem;
+    border-radius: 9999px;
+    background: rgba(9, 17, 26, 0.76);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #e2e8f0;
+    backdrop-filter: blur(4px);
+  }
+
+  .canvas-overlay-bottom {
+    position: absolute;
+    bottom: 0.5rem;
+    left: 0.55rem;
+    right: 0.55rem;
+    pointer-events: none;
+  }
+
+  .canvas-overlay-bottom span {
+    display: inline-block;
+    font-size: 0.69rem;
+    padding: 0.14rem 0.5rem;
+    border-radius: 4px;
+    background: rgba(9, 17, 26, 0.72);
+    color: #cbd5e1;
+  }
+
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  @media (max-width: 560px) {
+    .telemetry-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .telemetry-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    padding: 0.52rem 0.7rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-muted);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  .tele-label {
+    font-size: 0.67rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+  }
+
+  .tele-val {
+    font-size: 0.86rem;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .controls-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  .control-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .solver-desc {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.48;
+    color: var(--ink-secondary);
+  }
+
+  .binary-meta {
+    font-size: 0.73rem;
+    color: var(--accent-vsl-hover);
+    font-weight: 600;
+  }
+
+  .control-row-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  @media (max-width: 520px) {
+    .control-row-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .field-group,
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+
+  .field-label {
+    font-size: 0.71rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+  }
+
+  .lab-select {
+    width: 100%;
+    padding: 0.44rem 0.55rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+  }
+
+  .brush-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .brush-btn {
+    padding: 0.4rem 0.45rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    color: var(--ink-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .brush-btn.active {
+    background-color: var(--accent-v-soft);
+    border-color: var(--accent-v);
+    color: var(--accent-v);
+  }
+
+  .sliders-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .slider-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .slider-val {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slider-group input[type='range'] {
+    width: 100%;
+    accent-color: var(--accent-vsl);
+    cursor: pointer;
+  }
+
+  .quick-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 0.35rem;
+  }
+</style>

@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BenchmarkDashboard from '../components/BenchmarkDashboard.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import EcosystemDiagram from '../components/EcosystemDiagram.astro';
+import FluidSimLab from '../components/FluidSimLab.astro';
 import InstallTabs from '../components/InstallTabs.astro';
 import MultiPlatformInstall from '../components/MultiPlatformInstall.astro';
 import StudioDownloadShowcase from '../components/StudioDownloadShowcase.astro';
@@ -57,6 +58,7 @@ y.backprop()!`;
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#install">Multi-Platform Install</a>
+            <a class="btn btn-vsl" href="/simulations/">Live WASM Fluid Lab →</a>
             <a class="btn" href="#benchmarks">Verified Benchmarks</a>
             <a class="btn" href="#releases">Live Releases (11)</a>
             <a class="btn" href="#ecosystem">Explore All 11 Projects</a>
@@ -84,6 +86,19 @@ y.backprop()!`;
           ))
         }
       </div>
+    </div>
+  </section>
+
+  <section id="fluid-lab" class="section-tight" aria-labelledby="home-fluid-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsl">Live in Browser · Pure V → Freestanding WebAssembly</span>
+        <h2 id="home-fluid-heading">Interactive Navier-Stokes &amp; Lattice Boltzmann Fluid Lab</h2>
+        <p>
+          Two Blood-inspired, zero-import, zero-step-allocation fluid solvers compiled directly from pure V (<code>src/wasm/</code>) running live in your browser at 120+ FPS. Drag across the fluid to inject dye and momentum, or <a href="/simulations/">open the full Fluid Lab</a> to inspect the source and benchmarks.
+        </p>
+      </div>
+      <FluidSimLab variant="compact" initialSolver="fluid_ns" />
     </div>
   </section>
 

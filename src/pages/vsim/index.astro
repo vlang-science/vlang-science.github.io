@@ -25,6 +25,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'vsim')!;
         <p class="hero-lede">{prod.summary}</p>
         <div class="hero-actions">
           <a class="btn btn-vsim" href="/vsim/api/">API Reference</a>
+          <a class="btn btn-vsl" href="/simulations/">Live WASM Fluid Lab →</a>
           <a class="btn" href={prod.releasesUrl} target="_blank" rel="noopener noreferrer">Release {prod.version}</a>
           <a class="btn" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #8)</a>
@@ -93,6 +94,21 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'vsim')!;
             </article>
           ))
         }
+      </div>
+    </div>
+  </section>
+
+  <section id="wasm-fluid-bridge" class="section-tight" aria-labelledby="vsim-wasm-heading">
+    <div class="container">
+      <div class="card callout-vsl" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+        <div style="max-width: 68ch;">
+          <span class="eyebrow eyebrow-vsl">Browser Physics · Pure-V WebAssembly</span>
+          <h2 id="vsim-wasm-heading" style="margin-bottom: 0.4rem;">Interactive 2D Navier-Stokes &amp; Lattice Boltzmann Fluid Lab</h2>
+          <p style="margin-bottom: 0;">
+            Explore Vlang Science&apos;s freestanding <code>-b wasm -prod</code> physics kernels in the browser with zero host imports, SoA buffers, and real-time vorticity &amp; obstacle interaction.
+          </p>
+        </div>
+        <a class="btn btn-vsl" href="/simulations/">Open Fluid Lab →</a>
       </div>
     </div>
   </section>
