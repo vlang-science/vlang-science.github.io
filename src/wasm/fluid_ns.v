@@ -3,6 +3,7 @@ module main
 import math
 
 const max_grid_cells = 65536
+const max_grid_dim = 4096
 const two_pi_f32 = f32(6.28318530718)
 
 struct NsFluidSim {
@@ -39,11 +40,19 @@ __global (
 )
 
 @[inline]
+fn finite_or(x f32, fallback f32) f32 {
+	if (x - x) == f32(0.0) {
+		return x
+	}
+	return fallback
+}
+
+@[inline]
 fn clamp_f32(x f32, lo f32, hi f32) f32 {
-	if x < lo {
+	if !(x >= lo) {
 		return lo
 	}
-	if x > hi {
+	if !(x <= hi) {
 		return hi
 	}
 	return x
@@ -608,9 +617,9 @@ fn advect_velocity_and_dye(dt f32, viscosity f32) {
 		min_xy := f32(0.501)
 		step_scale := dt * f32(55.0)
 		mut vel_damp := f32(1.0) - viscosity * f32(25.0) * dt
-		if vel_damp < f32(0.92) {
+		if !(vel_damp >= f32(0.92)) {
 			vel_damp = f32(0.92)
-		} else if vel_damp > f32(1.0) {
+		} else if !(vel_damp <= f32(1.0)) {
 			vel_damp = f32(1.0)
 		}
 		dye_decay := f32(0.996)
@@ -623,15 +632,15 @@ fn advect_velocity_and_dye(dt f32, viscosity f32) {
 				idx := int(row + x)
 				m := mask[idx]
 				mut bx := f32(x) - step_scale * u0[idx]
-				if bx < min_xy {
+				if !(bx >= min_xy) {
 					bx = min_xy
-				} else if bx > max_x {
+				} else if !(bx <= max_x) {
 					bx = max_x
 				}
 				mut by := f32(y) - step_scale * v0[idx]
-				if by < min_xy {
+				if !(by >= min_xy) {
 					by = min_xy
-				} else if by > max_y {
+				} else if !(by <= max_y) {
 					by = max_y
 				}
 				x0 := i32(bx)
@@ -900,30 +909,33 @@ fn render_and_measure() {
 
 @[export: 'sim_init']
 pub fn sim_init(w i32, h i32, preset i32) i32 {
-	if w < 16 || h < 16 || w * h > max_grid_cells {
+	if w < 16 || h < 16 || w > max_grid_dim || h > max_grid_dim {
 		return 0
 	}
-	n := int(w * h)
+	if i64(w) * i64(h) > i64(max_grid_cells) {
+		return 0
+	}
 	g_ns.w = w
 	g_ns.h = h
-	if g_ns.cap < n {
-		g_ns.u = []f32{len: n}
-		g_ns.v = []f32{len: n}
-		g_ns.u0 = []f32{len: n}
-		g_ns.v0 = []f32{len: n}
-		g_ns.p = []f32{len: n}
-		g_ns.div = []f32{len: n}
-		g_ns.curl = []f32{len: n}
-		g_ns.dr = []f32{len: n}
-		g_ns.dg = []f32{len: n}
-		g_ns.db = []f32{len: n}
-		g_ns.dr0 = []f32{len: n}
-		g_ns.dg0 = []f32{len: n}
-		g_ns.db0 = []f32{len: n}
-		g_ns.mask = []f32{len: n, init: f32(1.0)}
-		g_ns.solid = []u8{len: n}
-		g_ns.fb = []u32{len: n}
-		g_ns.cap = n
+	if g_ns.cap == 0 {
+		cap_n := max_grid_cells
+		g_ns.u = []f32{len: cap_n}
+		g_ns.v = []f32{len: cap_n}
+		g_ns.u0 = []f32{len: cap_n}
+		g_ns.v0 = []f32{len: cap_n}
+		g_ns.p = []f32{len: cap_n}
+		g_ns.div = []f32{len: cap_n}
+		g_ns.curl = []f32{len: cap_n}
+		g_ns.dr = []f32{len: cap_n}
+		g_ns.dg = []f32{len: cap_n}
+		g_ns.db = []f32{len: cap_n}
+		g_ns.dr0 = []f32{len: cap_n}
+		g_ns.dg0 = []f32{len: cap_n}
+		g_ns.db0 = []f32{len: cap_n}
+		g_ns.mask = []f32{len: cap_n, init: f32(1.0)}
+		g_ns.solid = []u8{len: cap_n}
+		g_ns.fb = []u32{len: cap_n}
+		g_ns.cap = i32(cap_n)
 	}
 	seed_preset(preset)
 	render_and_measure()
@@ -944,9 +956,9 @@ pub fn sim_step(dt f32, viscosity f32, vorticity f32, substeps i32) {
 	if g_ns.w <= 2 || g_ns.h <= 2 {
 		return
 	}
-	clamped_dt := clamp_f32(dt, f32(0.002), f32(0.04))
-	clamped_visc := clamp_f32(viscosity, 0.0, f32(0.05))
-	clamped_vort := clamp_f32(vorticity, 0.0, f32(8.0))
+	clamped_dt := clamp_f32(finite_or(dt, f32(0.016)), f32(0.002), f32(0.04))
+	clamped_visc := clamp_f32(finite_or(viscosity, f32(0.0001)), 0.0, f32(0.05))
+	clamped_vort := clamp_f32(finite_or(vorticity, f32(2.0)), 0.0, f32(8.0))
 	subs := clamp_i32(substeps, 1, 6)
 	proj_iters := clamp_i32(8 + subs * 4, 10, 28)
 
@@ -960,7 +972,15 @@ pub fn sim_step(dt f32, viscosity f32, vorticity f32, substeps i32) {
 
 @[export: 'sim_splat']
 pub fn sim_splat(nx f32, ny f32, vx f32, vy f32, r f32, g f32, b f32, radius f32) {
-	splat_disk(nx, ny, vx, vy, r, g, b, radius)
+	snx := clamp_f32(finite_or(nx, f32(0.5)), 0.0, 1.0)
+	sny := clamp_f32(finite_or(ny, f32(0.5)), 0.0, 1.0)
+	svx := clamp_f32(finite_or(vx, 0.0), f32(-8.0), f32(8.0))
+	svy := clamp_f32(finite_or(vy, 0.0), f32(-8.0), f32(8.0))
+	sr := clamp_f32(finite_or(r, 0.0), 0.0, f32(1.6))
+	sg := clamp_f32(finite_or(g, 0.0), 0.0, f32(1.6))
+	sb := clamp_f32(finite_or(b, 0.0), 0.0, f32(1.6))
+	srad := clamp_f32(finite_or(radius, f32(0.05)), f32(0.01), f32(0.35))
+	splat_disk(snx, sny, svx, svy, sr, sg, sb, srad)
 	render_and_measure()
 }
 
@@ -972,9 +992,12 @@ pub fn sim_set_obstacle(nx f32, ny f32, radius f32, solid_val i32) {
 	if w <= 2 || h <= 2 {
 		return
 	}
-	cx := clamp_f32(nx, 0.0, 1.0) * f32(w - 1)
-	cy := clamp_f32(ny, 0.0, 1.0) * f32(h - 1)
-	rad_px := clamp_f32(radius, f32(0.01), f32(0.3)) * f32(if w < h { w } else { h })
+	snx := clamp_f32(finite_or(nx, f32(0.5)), 0.0, 1.0)
+	sny := clamp_f32(finite_or(ny, f32(0.5)), 0.0, 1.0)
+	srad := clamp_f32(finite_or(radius, f32(0.05)), f32(0.01), f32(0.3))
+	cx := snx * f32(w - 1)
+	cy := sny * f32(h - 1)
+	rad_px := srad * f32(if w < h { w } else { h })
 	rad2 := rad_px * rad_px
 	min_x := clamp_i32(i32(cx - rad_px), 1, w - 2)
 	max_x := clamp_i32(i32(cx + rad_px), 1, w - 2)

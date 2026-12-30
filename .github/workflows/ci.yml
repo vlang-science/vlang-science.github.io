@@ -94,7 +94,9 @@ jobs:
 
       - name: Verify Vlang WASM fluid kernels & benchmark
         working-directory: site
-        run: npm run bench:wasm
+        run: |
+          node --test scripts/wasm-regression.test.mjs
+          npm run bench:wasm
 
       - name: Build static site
         working-directory: site

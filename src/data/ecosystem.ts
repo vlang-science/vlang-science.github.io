@@ -1401,8 +1401,8 @@ export const ECOSYSTEM_BENCHMARKS: EcosystemBenchmarkItem[] = [
     product: 'WASM Fluid Lab',
     productHref: '/simulations/#benchmarks',
     workload: '2D Navier-Stokes & LBM D2Q9 BGK (160×100, Pure-V -> WASM)',
-    measured: '5.935 ms (168.5 FPS) · 4.204 ms (237.8 FPS)',
-    comparator: '47.7 KB / 51.1 KB raw (21.6 KB / 22.8 KB gzip) · 0 host imports · 0 B alloc delta',
+    measured: '5.357 ms (186.7 FPS) · 3.972 ms (251.8 FPS)',
+    comparator: '50.8 KB / 54.5 KB raw (22.9 KB / 24.0 KB gzip) · 0 host imports · 0 B alloc delta',
     notes: 'Blood-inspired SoA pointer hoisting & branchless masks compiled via -gc none -b wasm -prod.',
   },
 ];

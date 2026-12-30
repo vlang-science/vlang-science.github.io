@@ -3,6 +3,7 @@ module main
 import math
 
 const max_grid_cells = 65536
+const max_grid_dim = 4096
 const two_pi_f32 = f32(6.28318530718)
 
 struct LbmFluidSim {
@@ -54,11 +55,19 @@ __global (
 )
 
 @[inline]
+fn finite_or(x f32, fallback f32) f32 {
+	if (x - x) == f32(0.0) {
+		return x
+	}
+	return fallback
+}
+
+@[inline]
 fn clamp_f32(x f32, lo f32, hi f32) f32 {
-	if x < lo {
+	if !(x >= lo) {
 		return lo
 	}
-	if x > hi {
+	if !(x <= hi) {
 		return hi
 	}
 	return x
@@ -467,9 +476,9 @@ fn lbm_collide_and_stream(omega f32) {
 				v8 := f8[idx]
 
 				mut r := v0 + v1 + v2 + v3 + v4 + v5 + v6 + v7 + v8
-				if r < f32(0.25) {
+				if !(r >= f32(0.25)) {
 					r = f32(0.25)
-				} else if r > f32(2.5) {
+				} else if !(r <= f32(2.5)) {
 					r = f32(2.5)
 				}
 				inv_r := f32(1.0) / r
@@ -478,10 +487,10 @@ fn lbm_collide_and_stream(omega f32) {
 
 				// Subsonic Mach clamp for unconditional D2Q9 stability
 				spd2 := u * u + v * v
-				if spd2 > f32(0.0256) {
-					scale := f32(0.16) / math.sqrtf(spd2)
-					u *= scale
-					v *= scale
+				if !(spd2 <= f32(0.0256)) {
+					scale := f32(0.16) / math.sqrtf(finite_or(spd2, f32(0.0256)))
+					u = finite_or(u, 0.0) * scale
+					v = finite_or(v, 0.0) * scale
 				}
 				ux_p[idx] = u
 				uy_p[idx] = v
@@ -703,15 +712,15 @@ fn advect_dye_and_curl() {
 				curl[idx] = f32(0.5) * ((uy[idx + 1] - uy[idx - 1]) - (ux[idx + wi] - ux[idx - wi])) * m
 
 				mut bx := f32(x) - adv_scale * ux[idx]
-				if bx < min_xy {
+				if !(bx >= min_xy) {
 					bx = min_xy
-				} else if bx > max_x {
+				} else if !(bx <= max_x) {
 					bx = max_x
 				}
 				mut by := f32(y) - adv_scale * uy[idx]
-				if by < min_xy {
+				if !(by >= min_xy) {
 					by = min_xy
-				} else if by > max_y {
+				} else if !(by <= max_y) {
 					by = max_y
 				}
 				x0 := i32(bx)
@@ -952,45 +961,48 @@ fn render_and_measure() {
 
 @[export: 'sim_init']
 pub fn sim_init(w i32, h i32, preset i32) i32 {
-	if w < 16 || h < 16 || w * h > max_grid_cells {
+	if w < 16 || h < 16 || w > max_grid_dim || h > max_grid_dim {
 		return 0
 	}
-	n := int(w * h)
+	if i64(w) * i64(h) > i64(max_grid_cells) {
+		return 0
+	}
 	g_lbm.w = w
 	g_lbm.h = h
-	if g_lbm.cap < n {
-		g_lbm.f0 = []f32{len: n}
-		g_lbm.f1 = []f32{len: n}
-		g_lbm.f2 = []f32{len: n}
-		g_lbm.f3 = []f32{len: n}
-		g_lbm.f4 = []f32{len: n}
-		g_lbm.f5 = []f32{len: n}
-		g_lbm.f6 = []f32{len: n}
-		g_lbm.f7 = []f32{len: n}
-		g_lbm.f8 = []f32{len: n}
-		g_lbm.t0 = []f32{len: n}
-		g_lbm.t1 = []f32{len: n}
-		g_lbm.t2 = []f32{len: n}
-		g_lbm.t3 = []f32{len: n}
-		g_lbm.t4 = []f32{len: n}
-		g_lbm.t5 = []f32{len: n}
-		g_lbm.t6 = []f32{len: n}
-		g_lbm.t7 = []f32{len: n}
-		g_lbm.t8 = []f32{len: n}
-		g_lbm.ux = []f32{len: n}
-		g_lbm.uy = []f32{len: n}
-		g_lbm.rho = []f32{len: n, init: f32(1.0)}
-		g_lbm.curl = []f32{len: n}
-		g_lbm.dr = []f32{len: n}
-		g_lbm.dg = []f32{len: n}
-		g_lbm.db = []f32{len: n}
-		g_lbm.dr0 = []f32{len: n}
-		g_lbm.dg0 = []f32{len: n}
-		g_lbm.db0 = []f32{len: n}
-		g_lbm.mask = []f32{len: n, init: f32(1.0)}
-		g_lbm.solid = []u8{len: n}
-		g_lbm.fb = []u32{len: n}
-		g_lbm.cap = n
+	if g_lbm.cap == 0 {
+		cap_n := max_grid_cells
+		g_lbm.f0 = []f32{len: cap_n}
+		g_lbm.f1 = []f32{len: cap_n}
+		g_lbm.f2 = []f32{len: cap_n}
+		g_lbm.f3 = []f32{len: cap_n}
+		g_lbm.f4 = []f32{len: cap_n}
+		g_lbm.f5 = []f32{len: cap_n}
+		g_lbm.f6 = []f32{len: cap_n}
+		g_lbm.f7 = []f32{len: cap_n}
+		g_lbm.f8 = []f32{len: cap_n}
+		g_lbm.t0 = []f32{len: cap_n}
+		g_lbm.t1 = []f32{len: cap_n}
+		g_lbm.t2 = []f32{len: cap_n}
+		g_lbm.t3 = []f32{len: cap_n}
+		g_lbm.t4 = []f32{len: cap_n}
+		g_lbm.t5 = []f32{len: cap_n}
+		g_lbm.t6 = []f32{len: cap_n}
+		g_lbm.t7 = []f32{len: cap_n}
+		g_lbm.t8 = []f32{len: cap_n}
+		g_lbm.ux = []f32{len: cap_n}
+		g_lbm.uy = []f32{len: cap_n}
+		g_lbm.rho = []f32{len: cap_n, init: f32(1.0)}
+		g_lbm.curl = []f32{len: cap_n}
+		g_lbm.dr = []f32{len: cap_n}
+		g_lbm.dg = []f32{len: cap_n}
+		g_lbm.db = []f32{len: cap_n}
+		g_lbm.dr0 = []f32{len: cap_n}
+		g_lbm.dg0 = []f32{len: cap_n}
+		g_lbm.db0 = []f32{len: cap_n}
+		g_lbm.mask = []f32{len: cap_n, init: f32(1.0)}
+		g_lbm.solid = []u8{len: cap_n}
+		g_lbm.fb = []u32{len: cap_n}
+		g_lbm.cap = i32(cap_n)
 	}
 	seed_preset(preset)
 	render_and_measure()
@@ -1013,7 +1025,7 @@ pub fn sim_step(dt f32, viscosity f32, vorticity f32, substeps i32) {
 	}
 	_ = dt
 	_ = vorticity
-	clamped_visc := clamp_f32(viscosity, f32(0.00005), f32(0.02))
+	clamped_visc := clamp_f32(finite_or(viscosity, f32(0.0001)), f32(0.00005), f32(0.02))
 	// Map user viscosity to stable BGK relaxation time tau in [0.545, 0.92]
 	tau := clamp_f32(f32(0.545) + clamped_visc * f32(18.0), f32(0.545), f32(0.92))
 	omega := f32(1.0) / tau
@@ -1032,7 +1044,15 @@ pub fn sim_step(dt f32, viscosity f32, vorticity f32, substeps i32) {
 
 @[export: 'sim_splat']
 pub fn sim_splat(nx f32, ny f32, vx f32, vy f32, r f32, g f32, b f32, radius f32) {
-	splat_disk(nx, ny, vx, vy, r, g, b, radius)
+	snx := clamp_f32(finite_or(nx, f32(0.5)), 0.0, 1.0)
+	sny := clamp_f32(finite_or(ny, f32(0.5)), 0.0, 1.0)
+	svx := clamp_f32(finite_or(vx, 0.0), f32(-8.0), f32(8.0))
+	svy := clamp_f32(finite_or(vy, 0.0), f32(-8.0), f32(8.0))
+	sr := clamp_f32(finite_or(r, 0.0), 0.0, f32(1.6))
+	sg := clamp_f32(finite_or(g, 0.0), 0.0, f32(1.6))
+	sb := clamp_f32(finite_or(b, 0.0), 0.0, f32(1.6))
+	srad := clamp_f32(finite_or(radius, f32(0.05)), f32(0.01), f32(0.35))
+	splat_disk(snx, sny, svx, svy, sr, sg, sb, srad)
 	render_and_measure()
 }
 
@@ -1044,9 +1064,12 @@ pub fn sim_set_obstacle(nx f32, ny f32, radius f32, solid_val i32) {
 	if w <= 2 || h <= 2 {
 		return
 	}
-	cx := clamp_f32(nx, 0.0, 1.0) * f32(w - 1)
-	cy := clamp_f32(ny, 0.0, 1.0) * f32(h - 1)
-	rad_px := clamp_f32(radius, f32(0.01), f32(0.3)) * f32(if w < h { w } else { h })
+	snx := clamp_f32(finite_or(nx, f32(0.5)), 0.0, 1.0)
+	sny := clamp_f32(finite_or(ny, f32(0.5)), 0.0, 1.0)
+	srad := clamp_f32(finite_or(radius, f32(0.05)), f32(0.01), f32(0.3))
+	cx := snx * f32(w - 1)
+	cy := sny * f32(h - 1)
+	rad_px := srad * f32(if w < h { w } else { h })
 	rad2 := rad_px * rad_px
 	min_x := clamp_i32(i32(cx - rad_px), 1, w - 2)
 	max_x := clamp_i32(i32(cx + rad_px), 1, w - 2)
