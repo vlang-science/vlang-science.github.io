@@ -34,8 +34,8 @@ const MODULES = [
     sourceRel: 'src/wasm/fluid_ns.v',
     outRel: 'public/wasm/fluid_ns.wasm',
     publicPath: '/wasm/fluid_ns.wasm',
-    defaultWidth: 160,
-    defaultHeight: 100,
+    defaultWidth: 224,
+    defaultHeight: 140,
   },
   {
     id: 'fluid_lbm',
@@ -43,8 +43,8 @@ const MODULES = [
     sourceRel: 'src/wasm/fluid_lbm.v',
     outRel: 'public/wasm/fluid_lbm.wasm',
     publicPath: '/wasm/fluid_lbm.wasm',
-    defaultWidth: 160,
-    defaultHeight: 100,
+    defaultWidth: 224,
+    defaultHeight: 140,
   },
 ];
 

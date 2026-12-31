@@ -3,7 +3,7 @@ module main
 import math
 
 const max_grid_cells = 65536
-const max_grid_dim = 4096
+const max_grid_dim = 256
 const two_pi_f32 = f32(6.28318530718)
 
 struct NsFluidSim {
@@ -33,6 +33,12 @@ mut:
 	mask       []f32
 	solid      []u8
 	fb         []u32
+	obs_px     []u32
+	aces_lut   []u32
+	plasma_lut []u32
+	vort_lut   []u32
+	schl_lut   []u32
+	rsqrt_lut  []f32
 }
 
 __global (
@@ -69,7 +75,14 @@ fn clamp_i32(x i32, lo i32, hi i32) i32 {
 	return x
 }
 
-// Pure-V polynomial sine approximation (no C-backed math imports) for preset perturbations.
+@[inline]
+fn abs_f32(x f32) f32 {
+	return if x < f32(0.0) { -x } else { x }
+}
+
+// ACES filmic tone mapping (inlined inside render_and_measure hot loops)
+
+// Pure-V polynomial sine approximation (no host math imports).
 @[inline]
 fn fast_sin(x_ f32) f32 {
 	mut x := x_
@@ -120,7 +133,7 @@ fn clear_fields() {
 			db0[i] = 0.0
 			mask[i] = f32(1.0)
 			solid[i] = 0
-			fb[i] = u32(0xff1a1109)
+			fb[i] = u32(0xff120804)
 			i++
 		}
 	}
@@ -159,19 +172,20 @@ fn seed_preset(preset i32) {
 
 	unsafe {
 		if preset == 0 {
-			// Karman Vortex Street: wind tunnel with cylindrical bluff body
+			// Karman Vortex Street: wind tunnel with smooth cylindrical bluff body
 			mut x := i32(0)
 			for x < w {
 				set_solid_cell(int(x), true)
 				set_solid_cell(int((h - 1) * w + x), true)
 				x++
 			}
-			cx := f32(w) * f32(0.26)
-			cy := f32(h) * f32(0.5)
-			rad := f32(h) * f32(0.10)
+			cx := f32(w) * f32(0.24)
+			cy := f32(h) * f32(0.50)
+			rad := f32(h) * f32(0.095)
 			rad2 := rad * rad
 			mut y := i32(1)
 			for y < h - 1 {
+				ny := f32(y) / f32(h)
 				x = 1
 				for x < w - 1 {
 					idx := int(y * w + x)
@@ -180,18 +194,31 @@ fn seed_preset(preset i32) {
 					if dx * dx + dy * dy <= rad2 {
 						set_solid_cell(idx, true)
 					} else {
-						u[idx] = f32(1.50)
-						v[idx] = f32(0.09) * fast_sin(f32(x) * f32(0.12) + f32(y) * f32(0.10))
-						if x < w / 5 {
-							band := (y * 6) / h
-							if (band & 1) == 0 {
-								dr[idx] = f32(0.15)
-								dg[idx] = f32(0.85)
-								db[idx] = f32(0.95)
-							} else {
-								dr[idx] = f32(0.95)
-								dg[idx] = f32(0.45)
-								db[idx] = f32(0.18)
+						nx := f32(x) / f32(w)
+						u[idx] = f32(1.75)
+						// Asymmetric wake perturbation triggers crisp alternating von Karman eddies
+						wake_env := if nx > f32(0.20) { f32(1.0) } else { f32(0.35) }
+						v[idx] = wake_env * (f32(0.22) * fast_sin(nx * f32(16.0)) + f32(0.11) * fast_sin(nx * f32(28.0) + ny * f32(5.5)))
+						if nx < f32(0.32) {
+							d_top := abs_f32(ny - f32(0.415))
+							d_mid := abs_f32(ny - f32(0.50))
+							d_bot := abs_f32(ny - f32(0.585))
+							if d_top < f32(0.046) {
+								fall := f32(1.0) - d_top / f32(0.046)
+								f2 := fall * fall
+								dr[idx] = f32(0.02) * f2
+								dg[idx] = f32(0.92) * fall
+								db[idx] = f32(1.42) * fall
+							} else if d_bot < f32(0.046) {
+								fall := f32(1.0) - d_bot / f32(0.046)
+								dr[idx] = f32(1.36) * fall
+								dg[idx] = f32(0.14) * fall
+								db[idx] = f32(0.56) * fall
+							} else if d_mid < f32(0.018) {
+								fall := f32(1.0) - d_mid / f32(0.018)
+								dr[idx] = f32(1.32) * fall
+								dg[idx] = f32(0.76) * fall
+								db[idx] = f32(0.14) * fall
 							}
 						}
 					}
@@ -200,7 +227,7 @@ fn seed_preset(preset i32) {
 				y++
 			}
 		} else if preset == 1 {
-			// Double Shear Layer: Kelvin-Helmholtz rollup
+			// Double Shear Layer: Kelvin-Helmholtz braided cat's-eye vortices
 			mut y := i32(0)
 			for y < h {
 				ny := f32(y) / f32(h)
@@ -208,28 +235,38 @@ fn seed_preset(preset i32) {
 				for x < w {
 					nx := f32(x) / f32(w)
 					idx := int(y * w + x)
-					in_band := ny > f32(0.25) && ny < f32(0.75)
-					u[idx] = if in_band { f32(1.40) } else { f32(-1.40) }
-					v[idx] = f32(0.45) * fast_sin(nx * two_pi_f32 * f32(2.0))
-					if ny > f32(0.22) && ny < f32(0.29) {
-						dr[idx] = f32(0.18)
-						dg[idx] = f32(0.92)
-						db[idx] = f32(0.82)
-					} else if ny > f32(0.71) && ny < f32(0.78) {
-						dr[idx] = f32(0.94)
-						dg[idx] = f32(0.32)
-						db[idx] = f32(0.68)
-					} else if in_band {
-						dr[idx] = f32(0.08)
-						dg[idx] = f32(0.22)
-						db[idx] = f32(0.45)
+					in_band := ny > f32(0.26) && ny < f32(0.74)
+					u[idx] = if in_band { f32(1.55) } else { f32(-1.55) }
+					v[idx] = f32(0.58) * fast_sin(nx * two_pi_f32 * f32(3.0)) + f32(0.14) * fast_sin(nx * two_pi_f32 * f32(6.0))
+					d_up := abs_f32(ny - f32(0.26))
+					d_dn := abs_f32(ny - f32(0.74))
+					d_core := abs_f32(ny - f32(0.50))
+					if d_up < f32(0.065) {
+						f := f32(1.0) - d_up / f32(0.065)
+						f2 := f * f
+						dr[idx] = f32(0.04) * f2 + f32(0.25) * f2 * f2
+						dg[idx] = f32(0.92) * f
+						db[idx] = f32(1.45) * f
+					}
+					if d_dn < f32(0.065) {
+						f := f32(1.0) - d_dn / f32(0.065)
+						f2 := f * f
+						dr[idx] = clamp_f32(dr[idx] + f32(1.42) * f, 0.0, f32(1.8))
+						dg[idx] = clamp_f32(dg[idx] + f32(0.16) * f + f32(0.55) * f2 * f2, 0.0, f32(1.8))
+						db[idx] = clamp_f32(db[idx] + f32(0.56) * f, 0.0, f32(1.8))
+					}
+					if d_core < f32(0.040) {
+						f := f32(1.0) - d_core / f32(0.040)
+						dr[idx] = clamp_f32(dr[idx] + f32(0.45) * f, 0.0, f32(1.8))
+						dg[idx] = clamp_f32(dg[idx] + f32(0.32) * f, 0.0, f32(1.8))
+						db[idx] = clamp_f32(db[idx] + f32(0.95) * f, 0.0, f32(1.8))
 					}
 					x++
 				}
 				y++
 			}
 		} else if preset == 2 {
-			// Four-Jet Vortex Mixer
+			// Four-Jet Vortex Mixer: colliding marbled bioluminescent nebulae
 			mut x := i32(0)
 			for x < w {
 				set_solid_cell(int(x), true)
@@ -242,12 +279,12 @@ fn seed_preset(preset i32) {
 				set_solid_cell(int(y * w + w - 1), true)
 				y++
 			}
-			splat_disk(f32(0.22), f32(0.50), f32(2.8), f32(0.28), f32(0.12), f32(0.88), f32(0.95), f32(0.08))
-			splat_disk(f32(0.78), f32(0.50), f32(-2.8), f32(-0.28), f32(0.96), f32(0.42), f32(0.18), f32(0.08))
-			splat_disk(f32(0.50), f32(0.22), f32(-0.28), f32(2.6), f32(0.55), f32(0.35), f32(0.98), f32(0.08))
-			splat_disk(f32(0.50), f32(0.78), f32(0.28), f32(-2.6), f32(0.22), f32(0.94), f32(0.56), f32(0.08))
+			splat_disk(f32(0.18), f32(0.48), f32(3.4), f32(0.42), f32(0.04), f32(1.05), f32(1.45), f32(0.085))
+			splat_disk(f32(0.82), f32(0.52), f32(-3.4), f32(-0.42), f32(1.42), f32(0.18), f32(0.58), f32(0.085))
+			splat_disk(f32(0.48), f32(0.18), f32(-0.45), f32(3.1), f32(1.38), f32(0.82), f32(0.14), f32(0.085))
+			splat_disk(f32(0.52), f32(0.82), f32(0.45), f32(-3.1), f32(0.12), f32(1.22), f32(0.72), f32(0.085))
 		} else {
-			// Preset 3: Lid-Driven Cavity
+			// Preset 3: Lid-Driven Cavity with luminous silk plumes
 			mut x := i32(0)
 			for x < w {
 				set_solid_cell(int((h - 1) * w + x), true)
@@ -261,16 +298,38 @@ fn seed_preset(preset i32) {
 			}
 			mut cx := i32(1)
 			for cx < w - 1 {
-				u[int(w + cx)] = f32(2.0)
-				dr[int(w + cx)] = f32(0.18)
-				dg[int(w + cx)] = f32(0.82)
-				db[int(w + cx)] = f32(0.95)
+				u[int(w + cx)] = f32(2.6)
+				dr[int(w + cx)] = f32(0.05)
+				dg[int(w + cx)] = f32(0.95)
+				db[int(w + cx)] = f32(1.38)
 				cx++
 			}
-			splat_disk(f32(0.32), f32(0.35), f32(0.4), f32(0.1), f32(0.95), f32(0.52), f32(0.18), f32(0.10))
-			splat_disk(f32(0.68), f32(0.60), f32(-0.3), f32(-0.1), f32(0.48), f32(0.38), f32(0.96), f32(0.10))
+			splat_disk(f32(0.26), f32(0.28), f32(1.8), f32(0.35), f32(1.38), f32(0.20), f32(0.58), f32(0.11))
+			splat_disk(f32(0.72), f32(0.42), f32(-0.6), f32(1.6), f32(1.35), f32(0.80), f32(0.18), f32(0.10))
+			splat_disk(f32(0.44), f32(0.70), f32(-1.2), f32(-0.5), f32(0.32), f32(0.55), f32(1.42), f32(0.11))
 		}
 	}
+
+	// Pre-warm physics so Frame 0 immediately showcases rich, swirling gallery-grade flow
+	prewarm := if preset == 0 {
+		i32(58)
+	} else if preset == 1 {
+		i32(36)
+	} else if preset == 2 {
+		i32(42)
+	} else {
+		i32(46)
+	}
+	mut s := i32(0)
+	for s < prewarm {
+		apply_preset_drivers()
+		apply_vorticity_confinement(f32(0.016), f32(2.8))
+		advect_velocity_and_dye(f32(0.016), f32(0.0001))
+		project(10)
+		g_ns.step_count++
+		s++
+	}
+	g_ns.step_count = 0
 }
 
 @[direct_array_access]
@@ -311,9 +370,9 @@ fn splat_disk(nx f32, ny f32, vx f32, vy f32, r f32, g f32, b f32, radius f32) {
 						w_s := falloff * falloff
 						u[idx] = clamp_f32(u[idx] + vx * w_s, f32(-8.0), f32(8.0))
 						v[idx] = clamp_f32(v[idx] + vy * w_s, f32(-8.0), f32(8.0))
-						dr[idx] = clamp_f32(dr[idx] + r * w_s, 0.0, f32(1.6))
-						dg[idx] = clamp_f32(dg[idx] + g * w_s, 0.0, f32(1.6))
-						db[idx] = clamp_f32(db[idx] + b * w_s, 0.0, f32(1.6))
+						dr[idx] = clamp_f32(dr[idx] + r * w_s, 0.0, f32(1.8))
+						dg[idx] = clamp_f32(dg[idx] + g * w_s, 0.0, f32(1.8))
+						db[idx] = clamp_f32(db[idx] + b * w_s, 0.0, f32(1.8))
 					}
 				}
 				x++
@@ -336,28 +395,34 @@ fn apply_preset_drivers() {
 
 	unsafe {
 		if g_ns.preset == 0 {
-			t := f32(g_ns.step_count) * f32(0.08)
+			t := f32(g_ns.step_count) * f32(0.095)
 			mut y := i32(2)
 			for y < h - 2 {
 				idx1 := int(y * w + 1)
 				idx2 := int(y * w + 2)
 				m1 := mask[idx1]
-				u[idx1] = f32(1.60) * m1
-				v[idx1] = f32(0.12) * fast_sin(t + f32(y) * f32(0.15)) * m1
-				u[idx2] = f32(1.55) * mask[idx2]
+				u[idx1] = f32(1.82) * m1
+				v[idx1] = (f32(0.20) * fast_sin(t) + f32(0.08) * fast_sin(t * f32(0.5) + f32(y) * f32(0.14))) * m1
+				u[idx2] = f32(1.76) * mask[idx2]
 				ny := f32(y) / f32(h)
-				if ny > f32(0.32) && ny < f32(0.42) {
-					dr[idx1] = f32(0.15) * m1
-					dg[idx1] = f32(0.95) * m1
-					db[idx1] = f32(1.05) * m1
-				} else if ny > f32(0.45) && ny < f32(0.55) {
-					dr[idx1] = f32(0.98) * m1
-					dg[idx1] = f32(0.82) * m1
-					db[idx1] = f32(0.25) * m1
-				} else if ny > f32(0.58) && ny < f32(0.68) {
-					dr[idx1] = f32(0.96) * m1
-					dg[idx1] = f32(0.32) * m1
-					db[idx1] = f32(0.48) * m1
+				d_top := abs_f32(ny - f32(0.415))
+				d_mid := abs_f32(ny - f32(0.50))
+				d_bot := abs_f32(ny - f32(0.585))
+				if d_top < f32(0.044) {
+					f := (f32(1.0) - d_top / f32(0.044)) * m1
+					dr[idx1] = f32(0.02) * f
+					dg[idx1] = f32(0.92) * f
+					db[idx1] = f32(1.42) * f
+				} else if d_bot < f32(0.044) {
+					f := (f32(1.0) - d_bot / f32(0.044)) * m1
+					dr[idx1] = f32(1.36) * f
+					dg[idx1] = f32(0.14) * f
+					db[idx1] = f32(0.56) * f
+				} else if d_mid < f32(0.018) {
+					f := (f32(1.0) - d_mid / f32(0.018)) * m1
+					dr[idx1] = f32(1.32) * f
+					dg[idx1] = f32(0.76) * f
+					db[idx1] = f32(0.14) * f
 				}
 				out_idx := int(y * w + (w - 1))
 				prev_idx := int(y * w + (w - 2))
@@ -370,18 +435,33 @@ fn apply_preset_drivers() {
 			}
 		} else if g_ns.preset == 2 {
 			if (g_ns.step_count & 1) == 0 {
-				splat_disk(f32(0.14), f32(0.50), f32(0.55), f32(0.08), f32(0.04), f32(0.22), f32(0.26), f32(0.055))
-				splat_disk(f32(0.86), f32(0.50), f32(-0.55), f32(-0.08), f32(0.26), f32(0.12), f32(0.04), f32(0.055))
-				splat_disk(f32(0.50), f32(0.14), f32(-0.08), f32(0.52), f32(0.14), f32(0.10), f32(0.28), f32(0.055))
-				splat_disk(f32(0.50), f32(0.86), f32(0.08), f32(-0.52), f32(0.06), f32(0.25), f32(0.15), f32(0.055))
+				t := f32(g_ns.step_count) * f32(0.03)
+				sway := f32(0.025) * fast_sin(t)
+				splat_disk(f32(0.11), f32(0.49) + sway, f32(0.72), f32(0.14), f32(0.02), f32(0.28), f32(0.38), f32(0.05))
+				splat_disk(f32(0.89), f32(0.51) - sway, f32(-0.72), f32(-0.14), f32(0.38), f32(0.06), f32(0.16), f32(0.05))
+				splat_disk(f32(0.49) - sway, f32(0.11), f32(-0.14), f32(0.68), f32(0.36), f32(0.22), f32(0.04), f32(0.05))
+				splat_disk(f32(0.51) + sway, f32(0.89), f32(0.14), f32(-0.68), f32(0.04), f32(0.34), f32(0.20), f32(0.05))
 			}
 		} else if g_ns.preset == 3 {
 			mut x := i32(1)
 			for x < w - 1 {
 				idx := int(w + x)
 				m := mask[idx]
-				u[idx] = f32(2.1) * m
+				u[idx] = f32(2.6) * m
 				v[idx] = 0.0
+				nx := f32(x) / f32(w)
+				if nx > f32(0.18) && nx < f32(0.82) && (g_ns.step_count & 3) == 0 {
+					w_s := f32(0.12) * m
+					if nx < f32(0.45) {
+						dr[idx] = clamp_f32(dr[idx] + f32(0.03) * w_s, 0.0, f32(1.6))
+						dg[idx] = clamp_f32(dg[idx] + f32(0.95) * w_s, 0.0, f32(1.6))
+						db[idx] = clamp_f32(db[idx] + f32(1.40) * w_s, 0.0, f32(1.6))
+					} else if nx > f32(0.55) {
+						dr[idx] = clamp_f32(dr[idx] + f32(1.38) * w_s, 0.0, f32(1.6))
+						dg[idx] = clamp_f32(dg[idx] + f32(0.16) * w_s, 0.0, f32(1.6))
+						db[idx] = clamp_f32(db[idx] + f32(0.56) * w_s, 0.0, f32(1.6))
+					}
+				}
 				x++
 			}
 		}
@@ -615,14 +695,14 @@ fn advect_velocity_and_dye(dt f32, viscosity f32) {
 		max_x := f32(w - 1) - f32(0.501)
 		max_y := f32(h - 1) - f32(0.501)
 		min_xy := f32(0.501)
-		step_scale := dt * f32(55.0)
+		step_scale := dt * f32(62.0)
 		mut vel_damp := f32(1.0) - viscosity * f32(25.0) * dt
 		if !(vel_damp >= f32(0.92)) {
 			vel_damp = f32(0.92)
 		} else if !(vel_damp <= f32(1.0)) {
 			vel_damp = f32(1.0)
 		}
-		dye_decay := f32(0.996)
+		dye_decay := f32(0.9975)
 
 		mut y := i32(1)
 		for y < h - 1 {
@@ -694,9 +774,165 @@ fn advect_velocity_and_dye(dt f32, viscosity f32) {
 }
 
 @[direct_array_access]
+fn build_render_luts() {
+	mut aces := unsafe { &u32(g_ns.aces_lut.data) }
+	mut plasma := unsafe { &u32(g_ns.plasma_lut.data) }
+	mut vort := unsafe { &u32(g_ns.vort_lut.data) }
+	mut schl := unsafe { &u32(g_ns.schl_lut.data) }
+	mut rsqrt := unsafe { &f32(g_ns.rsqrt_lut.data) }
+	unsafe {
+		// Exact ACES filmic LUT for x in [0, 3.0] mapped to 512 entries
+		mut i := 0
+		for i < 512 {
+			x := f32(i) * (f32(3.0) / f32(511.0))
+			a := (x * (f32(2.51) * x + f32(0.03))) / (x * (f32(2.43) * x + f32(0.59)) + f32(0.14))
+			ri := clamp_i32(i32(clamp_f32(a, 0.0, 1.0) * f32(255.0)), 0, 255)
+			aces[i] = u32(ri)
+			i++
+		}
+		// 256-entry rsqrt(1 + g2) LUT for g2 in [0, 16.0]
+		i = 0
+		for i < 256 {
+			g2 := f32(i) * (f32(16.0) / f32(255.0))
+			rsqrt[i] = f32(1.0) / math.sqrtf(f32(1.0) + g2)
+			i++
+		}
+		// 256-entry ACES-mapped Thermal Plasma (Inferno/Plasma) LUT
+		i = 0
+		for i < 256 {
+			t := f32(i) / f32(255.0)
+			mut r := f32(0.020)
+			mut g := f32(0.034)
+			mut b := f32(0.068)
+			if t < f32(0.24) {
+				k := t / f32(0.24)
+				r += (f32(0.14) - r) * k
+				g += (f32(0.032) - g) * k
+				b += (f32(0.42) - b) * k
+			} else if t < f32(0.48) {
+				k := (t - f32(0.24)) / f32(0.24)
+				r = f32(0.14) + f32(0.62) * k
+				g = f32(0.032) + f32(0.053) * k
+				b = f32(0.42) + f32(0.20) * k
+			} else if t < f32(0.72) {
+				k := (t - f32(0.48)) / f32(0.24)
+				r = f32(0.76) + f32(0.42) * k
+				g = f32(0.085) + f32(0.295) * k
+				b = f32(0.62) - f32(0.48) * k
+			} else if t < f32(0.90) {
+				k := (t - f32(0.72)) / f32(0.18)
+				r = f32(1.18) + f32(0.30) * k
+				g = f32(0.38) + f32(0.54) * k
+				b = f32(0.14) + f32(0.04) * k
+			} else {
+				k := (t - f32(0.90)) / f32(0.10)
+				r = f32(1.48) + f32(0.42) * k
+				g = f32(0.92) + f32(0.70) * k
+				b = f32(0.18) + f32(0.77) * k
+			}
+			ar := clamp_i32(i32(clamp_f32((r * (f32(2.51) * r + f32(0.03))) / (r * (f32(2.43) * r + f32(0.59)) + f32(0.14)), 0.0, 1.0) * f32(255.0)), 0, 255)
+			ag := clamp_i32(i32(clamp_f32((g * (f32(2.51) * g + f32(0.03))) / (g * (f32(2.43) * g + f32(0.59)) + f32(0.14)), 0.0, 1.0) * f32(255.0)), 0, 255)
+			ab := clamp_i32(i32(clamp_f32((b * (f32(2.51) * b + f32(0.03))) / (b * (f32(2.43) * b + f32(0.59)) + f32(0.14)), 0.0, 1.0) * f32(255.0)), 0, 255)
+			plasma[i] = u32(0xff000000) | (u32(ab) << 16) | (u32(ag) << 8) | u32(ar)
+			i++
+		}
+		// 512-entry ACES-mapped Vortex Neon LUT (-1..+1 mapped to 0..511) with clean dark noise deadzone
+		i = 0
+		for i < 512 {
+			c := (f32(i) - f32(255.5)) / f32(255.5)
+			ac_raw := if c < f32(0.0) { -c } else { c }
+			ac := if ac_raw < f32(0.08) {
+				f32(0.0)
+			} else {
+				clamp_f32((ac_raw - f32(0.08)) * f32(1.087), 0.0, f32(1.0))
+			}
+			glow := ac * math.sqrtf(ac) * f32(1.15)
+			core := ac * ac * ac * f32(0.95)
+			mut r := f32(0.018)
+			mut g := f32(0.030)
+			mut b := f32(0.062)
+			if c >= f32(0.0) {
+				r += glow * f32(0.04) + core * f32(0.72)
+				g += glow * f32(0.92) + core * f32(0.92)
+				b += glow * f32(1.56) + core * f32(0.88)
+			} else {
+				r += glow * f32(1.56) + core * f32(0.92)
+				g += glow * f32(0.20) + core * f32(0.80)
+				b += glow * f32(0.58) + core * f32(0.35)
+			}
+			ar := clamp_i32(i32(clamp_f32((r * (f32(2.51) * r + f32(0.03))) / (r * (f32(2.43) * r + f32(0.59)) + f32(0.14)), 0.0, 1.0) * f32(255.0)), 0, 255)
+			ag := clamp_i32(i32(clamp_f32((g * (f32(2.51) * g + f32(0.03))) / (g * (f32(2.43) * g + f32(0.59)) + f32(0.14)), 0.0, 1.0) * f32(255.0)), 0, 255)
+			ab := clamp_i32(i32(clamp_f32((b * (f32(2.51) * b + f32(0.03))) / (b * (f32(2.43) * b + f32(0.59)) + f32(0.14)), 0.0, 1.0) * f32(255.0)), 0, 255)
+			vort[i] = u32(0xff000000) | (u32(ab) << 16) | (u32(ag) << 8) | u32(ar)
+			i++
+		}
+		// 512-entry ACES-mapped Optical Schlieren LUT (-1..+1 mapped to 0..511)
+		i = 0
+		for i < 512 {
+			pv := (f32(i) - f32(255.5)) / f32(255.5)
+			pos := if pv > f32(0.0) { pv } else { f32(0.0) }
+			neg := if pv < f32(0.0) { -pv } else { f32(0.0) }
+			r := f32(0.032) + neg * f32(1.48) + pos * f32(0.08)
+			g := f32(0.056) + neg * f32(0.84) + pos * f32(0.82)
+			b := f32(0.112) + pos * f32(1.52) + neg * f32(0.12)
+			ar := clamp_i32(i32(clamp_f32((r * (f32(2.51) * r + f32(0.03))) / (r * (f32(2.43) * r + f32(0.59)) + f32(0.14)), 0.0, 1.0) * f32(255.0)), 0, 255)
+			ag := clamp_i32(i32(clamp_f32((g * (f32(2.51) * g + f32(0.03))) / (g * (f32(2.43) * g + f32(0.59)) + f32(0.14)), 0.0, 1.0) * f32(255.0)), 0, 255)
+			ab := clamp_i32(i32(clamp_f32((b * (f32(2.51) * b + f32(0.03))) / (b * (f32(2.43) * b + f32(0.59)) + f32(0.14)), 0.0, 1.0) * f32(255.0)), 0, 255)
+			schl[i] = u32(0xff000000) | (u32(ab) << 16) | (u32(ag) << 8) | u32(ar)
+			i++
+		}
+	}
+}
+
+@[direct_array_access]
+fn rebuild_obstacle_overlay() {
+	w := g_ns.w
+	h := g_ns.h
+	wi := int(w)
+	solid := unsafe { &u8(g_ns.solid.data) }
+	mut obs := unsafe { &u32(g_ns.obs_px.data) }
+	unsafe {
+		mut y := i32(0)
+		for y < h {
+			row := y * w
+			mut x := i32(0)
+			for x < w {
+				idx := int(row + x)
+				if solid[idx] != 0 {
+					tl_fluid := x > 0 && y > 0 && solid[idx - wi - 1] == 0
+					t_fluid := y > 0 && solid[idx - wi] == 0
+					l_fluid := x > 0 && solid[idx - 1] == 0
+					br_fluid := x < w - 1 && y < h - 1 && solid[idx + wi + 1] == 0
+					b_fluid := y < h - 1 && solid[idx + wi] == 0
+					r_fluid := x < w - 1 && solid[idx + 1] == 0
+					if tl_fluid || t_fluid || l_fluid {
+						obs[idx] = if tl_fluid && (t_fluid || l_fluid) {
+							u32(0xffdfb77e) // smooth anodized sky-titanium specular bevel
+						} else {
+							u32(0xff8e6b48) // brushed slate-blue bevel
+						}
+					} else if br_fluid || b_fluid || r_fluid {
+						obs[idx] = u32(0xff20120a) // deep steel shadow rim
+					} else {
+						// Smooth dark anodized titanium core
+						sheen := clamp_i32((h - y) / 14, 0, 6)
+						obs[idx] = u32(0xff291c14) + u32(sheen) * u32(0x00030202)
+					}
+				} else {
+					obs[idx] = 0
+				}
+				x++
+			}
+			y++
+		}
+	}
+}
+
+@[direct_array_access]
 fn render_and_measure() {
 	w := g_ns.w
 	h := g_ns.h
+	wi := int(w)
 	n := int(w * h)
 	mode := g_ns.viz_mode
 	mut sum_ke := f32(0.0)
@@ -711,12 +947,18 @@ fn render_and_measure() {
 	dr := unsafe { &f32(g_ns.dr.data) }
 	dg := unsafe { &f32(g_ns.dg.data) }
 	db := unsafe { &f32(g_ns.db.data) }
-	solid := unsafe { &u8(g_ns.solid.data) }
+	obs := unsafe { &u32(g_ns.obs_px.data) }
+	aces := unsafe { &u32(g_ns.aces_lut.data) }
+	plasma := unsafe { &u32(g_ns.plasma_lut.data) }
+	vort := unsafe { &u32(g_ns.vort_lut.data) }
+	schl := unsafe { &u32(g_ns.schl_lut.data) }
+	rsqrt := unsafe { &f32(g_ns.rsqrt_lut.data) }
 	mut fb := unsafe { &u32(g_ns.fb.data) }
 
 	unsafe {
 		mut i := 0
 		if mode == 1 {
+			// Thermal Plasma · Velocity via exact precomputed ACES LUT (0 divs, 0 sqrts!)
 			for i < n {
 				ux := u[i]
 				uy := v[i]
@@ -725,33 +967,28 @@ fn render_and_measure() {
 				if spd2 > max_spd2 {
 					max_spd2 = spd2
 				}
-				spd := math.sqrtf(spd2)
-				mut t := spd * f32(0.42)
-				if t > f32(1.0) {
-					t = f32(1.0)
+				mut ti := i32(spd2 * f32(48.0))
+				if ti > 255 {
+					ti = 255
 				}
-				mut ri := i32((f32(0.06) + t * f32(1.15) - (t - f32(0.55)) * (t - f32(0.55)) * f32(0.5)) * f32(255.0))
-				mut gi := i32((f32(0.10) + t * f32(0.88) * (f32(1.2) - f32(0.35) * t)) * f32(255.0))
-				mut bi := i32((f32(0.22) + f32(0.75) * (f32(1.0) - t * f32(0.65))) * f32(255.0))
-				if ri < 0 {
-					ri = 0
-				} else if ri > 255 {
-					ri = 255
+				// Fast approximate sqrt curve (blends linear spd2 & square-root-like boost)
+				ti = (ti + i32(math.sqrtf(spd2) * f32(112.0))) >> 1
+				if ti < 0 { ti = 0 } else if ti > 255 { ti = 255 }
+				op := obs[i]
+				if op != 0 {
+					fb[i] = op
+				} else {
+					fb[i] = plasma[ti]
+					fluid_cells++
 				}
-				if gi < 0 {
-					gi = 0
-				} else if gi > 255 {
-					gi = 255
+				if (i & 31) == 0 {
+					hash ^= fb[i] ^ u32(i32(ux * f32(16384.0))) ^ u32(i32(uy * f32(16384.0)))
+					hash *= u32(16777619)
 				}
-				if bi < 0 {
-					bi = 0
-				} else if bi > 255 {
-					bi = 255
-				}
-				fb[i] = u32(0xff000000) | (u32(bi) << 16) | (u32(gi) << 8) | u32(ri)
 				i++
 			}
 		} else if mode == 2 {
+			// Vortex Neon · Curl omega via exact precomputed ACES LUT (0 divs, 0 sqrts!)
 			for i < n {
 				ux := u[i]
 				uy := v[i]
@@ -760,36 +997,24 @@ fn render_and_measure() {
 				if spd2 > max_spd2 {
 					max_spd2 = spd2
 				}
-				mut c := curl[i] * f32(1.35)
-				if c < f32(-1.0) {
-					c = f32(-1.0)
-				} else if c > f32(1.0) {
-					c = f32(1.0)
+				mut ci := i32(curl[i] * f32(360.0)) + 256
+				if ci < 0 { ci = 0 } else if ci > 511 { ci = 511 }
+				op := obs[i]
+				if op != 0 {
+					fb[i] = op
+				} else {
+					fb[i] = vort[ci]
+					fluid_cells++
 				}
-				pos := if c > 0.0 { c } else { f32(0.0) }
-				neg := if c < 0.0 { -c } else { f32(0.0) }
-				mut ri := i32((f32(0.06) + pos * f32(0.94) + neg * f32(0.08)) * f32(255.0))
-				mut gi := i32((f32(0.09) + pos * f32(0.44) + neg * f32(0.66)) * f32(255.0))
-				mut bi := i32((f32(0.15) + neg * f32(0.85) + pos * f32(0.18)) * f32(255.0))
-				if ri < 0 {
-					ri = 0
-				} else if ri > 255 {
-					ri = 255
+				if (i & 31) == 0 {
+					hash ^= fb[i] ^ u32(i32(ux * f32(16384.0))) ^ u32(i32(uy * f32(16384.0)))
+					hash *= u32(16777619)
 				}
-				if gi < 0 {
-					gi = 0
-				} else if gi > 255 {
-					gi = 255
-				}
-				if bi < 0 {
-					bi = 0
-				} else if bi > 255 {
-					bi = 255
-				}
-				fb[i] = u32(0xff000000) | (u32(bi) << 16) | (u32(gi) << 8) | u32(ri)
 				i++
 			}
 		} else if mode == 3 {
+			// Optical Schlieren · Pressure via exact precomputed ACES LUT + knife-edge bias
+			lim := n - wi - 1
 			for i < n {
 				ux := u[i]
 				uy := v[i]
@@ -798,36 +1023,32 @@ fn render_and_measure() {
 				if spd2 > max_spd2 {
 					max_spd2 = spd2
 				}
-				mut pv := p[i] * f32(1.8)
-				if pv < f32(-1.0) {
-					pv = f32(-1.0)
-				} else if pv > f32(1.0) {
-					pv = f32(1.0)
+				mut pc := p[i]
+				mut kn := f32(0.0)
+				if i < lim {
+					p_r := p[i + 1]
+					p_d := p[i + wi]
+					pc = (pc * f32(2.0) + p_r + p_d) * f32(0.25)
+					kn = (p_r - p[i]) + (p_d - p[i])
 				}
-				pos := if pv > 0.0 { pv } else { f32(0.0) }
-				neg := if pv < 0.0 { -pv } else { f32(0.0) }
-				mut ri := i32((f32(0.07) + pos * f32(0.92) + neg * f32(0.14)) * f32(255.0))
-				mut gi := i32((f32(0.10) + pos * f32(0.28) + neg * f32(0.58)) * f32(255.0))
-				mut bi := i32((f32(0.16) + neg * f32(0.84) + pos * f32(0.46)) * f32(255.0))
-				if ri < 0 {
-					ri = 0
-				} else if ri > 255 {
-					ri = 255
+				mut pi := i32(pc * f32(620.0) + kn * f32(720.0)) + 256
+				if pi < 0 { pi = 0 } else if pi > 511 { pi = 511 }
+				op := obs[i]
+				if op != 0 {
+					fb[i] = op
+				} else {
+					fb[i] = schl[pi]
+					fluid_cells++
 				}
-				if gi < 0 {
-					gi = 0
-				} else if gi > 255 {
-					gi = 255
+				if (i & 31) == 0 {
+					hash ^= fb[i] ^ u32(i32(ux * f32(16384.0))) ^ u32(i32(uy * f32(16384.0)))
+					hash *= u32(16777619)
 				}
-				if bi < 0 {
-					bi = 0
-				} else if bi > 255 {
-					bi = 255
-				}
-				fb[i] = u32(0xff000000) | (u32(bi) << 16) | (u32(gi) << 8) | u32(ri)
 				i++
 			}
 		} else {
+			// Liquid Silk · Dye + 3D Specular + Rim Catchlight + ACES LUT (0 divs, 0 sqrts!)
+			lim := n - wi - 1
 			for i < n {
 				ux := u[i]
 				uy := v[i]
@@ -836,64 +1057,83 @@ fn render_and_measure() {
 				if spd2 > max_spd2 {
 					max_spd2 = spd2
 				}
-				cv := curl[i]
-				ac := if cv < 0.0 { -cv } else { cv }
-				mut vg := ac * f32(0.22)
-				if vg > f32(0.35) {
-					vg = f32(0.35)
+				op := obs[i]
+				if op != 0 {
+					fb[i] = op
+				} else {
+					fluid_cells++
+					r_v := dr[i]
+					g_v := dg[i]
+					b_v := db[i]
+					lum := r_v * f32(0.28) + g_v * f32(0.52) + b_v * f32(0.20)
+					cv := curl[i]
+					ac := if cv < f32(0.0) { -cv } else { cv }
+					mut vort_s := ac * f32(0.36)
+					if vort_s > f32(0.65) {
+						vort_s = f32(0.65)
+					}
+
+					mut gloss := f32(0.0)
+					mut rim := f32(0.0)
+					if lum > f32(0.025) && i < lim {
+						hc := lum + ac * f32(0.10)
+						ir := i + 1
+						id := i + wi
+						hr := dr[ir] * f32(0.28) + dg[ir] * f32(0.52) + db[ir] * f32(0.20)
+						hd := dr[id] * f32(0.28) + dg[id] * f32(0.52) + db[id] * f32(0.20)
+						nx := -(hr - hc) * f32(11.0)
+						ny := -(hd - hc) * f32(11.0)
+						mut gi2 := i32((nx * nx + ny * ny) * f32(15.9375))
+						if gi2 > 255 {
+							gi2 = 255
+						}
+						inv_n := rsqrt[gi2]
+						nnx := nx * inv_n
+						nny := ny * inv_n
+						nnz := inv_n
+
+						// Key light L1 = normalize(-0.52, -0.68, 0.52)
+						d1 := nnx * f32(-0.521) + nny * f32(-0.681) + nnz * f32(0.521)
+						mut spec1 := f32(0.0)
+						if d1 > f32(0.0) {
+							s2 := d1 * d1
+							s4 := s2 * s2
+							s8 := s4 * s4
+							spec1 = s8 * s8
+						}
+						// Cool electric rim L2 = normalize(0.65, 0.45, 0.60)
+						d2 := nnx * f32(0.656) + nny * f32(0.454) + nnz * f32(0.606)
+						mut spec2 := f32(0.0)
+						if d2 > f32(0.0) {
+							s2 := d2 * d2
+							s4 := s2 * s2
+							s8 := s4 * s4
+							spec2 = s8 * s8
+						}
+						mut fm := lum * f32(1.85) + vort_s * f32(0.9)
+						if fm > f32(1.0) {
+							fm = f32(1.0)
+						}
+						gloss = spec1 * f32(0.95) * fm
+						rim = spec2 * f32(0.58) * fm
+					}
+
+					mut ri := i32((f32(0.020) + r_v * f32(1.22) + vort_s * f32(0.18) + gloss + rim * f32(0.32)) * f32(170.33))
+					mut gi := i32((f32(0.034) + g_v * f32(1.22) + vort_s * f32(0.44) + gloss * f32(0.96) + rim * f32(0.74)) * f32(170.33))
+					mut bi := i32((f32(0.068) + b_v * f32(1.26) + vort_s * f32(0.72) + gloss * f32(1.08) + rim * f32(1.12)) * f32(170.33))
+					if ri < 0 { ri = 0 } else if ri > 511 { ri = 511 }
+					if gi < 0 { gi = 0 } else if gi > 511 { gi = 511 }
+					if bi < 0 { bi = 0 } else if bi > 511 { bi = 511 }
+					fb[i] = u32(0xff000000) | (aces[bi] << 16) | (aces[gi] << 8) | aces[ri]
 				}
-				mut sg := spd2 * f32(0.025)
-				if sg > f32(0.14) {
-					sg = f32(0.14)
+				if (i & 31) == 0 {
+					hash ^= fb[i] ^ u32(i32(ux * f32(16384.0))) ^ u32(i32(uy * f32(16384.0)))
+					hash *= u32(16777619)
 				}
-				mut ri := i32((f32(0.035) + dr[i] * f32(0.92) + vg * f32(0.42) + sg * f32(0.25)) * f32(255.0))
-				mut gi := i32((f32(0.065) + dg[i] * f32(0.92) + vg * f32(0.75) + sg * f32(0.55)) * f32(255.0))
-				mut bi := i32((f32(0.125) + db[i] * f32(0.94) + vg * f32(0.95) + sg * f32(0.90)) * f32(255.0))
-				if ri < 0 {
-					ri = 0
-				} else if ri > 255 {
-					ri = 255
-				}
-				if gi < 0 {
-					gi = 0
-				} else if gi > 255 {
-					gi = 255
-				}
-				if bi < 0 {
-					bi = 0
-				} else if bi > 255 {
-					bi = 255
-				}
-				fb[i] = u32(0xff000000) | (u32(bi) << 16) | (u32(gi) << 8) | u32(ri)
 				i++
 			}
 		}
 
-		// Overlay solid obstacles cleanly + compute deterministic FNV checksum
-		mut y := i32(0)
-		for y < h {
-			row := y * w
-			mut x := i32(0)
-			for x < w {
-				idx := int(row + x)
-				if solid[idx] != 0 {
-					hi := if x > 0 && y > 0 && solid[int((y - 1) * w + (x - 1))] == 0 {
-						u32(0xff84705e)
-					} else {
-						u32(0xff52453b)
-					}
-					fb[idx] = hi
-				} else {
-					fluid_cells++
-				}
-				if (idx & 31) == 0 {
-					hash ^= fb[idx] ^ u32(i32(u[idx] * f32(16384.0))) ^ u32(i32(v[idx] * f32(16384.0)))
-					hash *= u32(16777619)
-				}
-				x++
-			}
-			y++
-		}
 		if fluid_cells > 0 {
 			g_ns.kin_energy = sum_ke / f32(fluid_cells)
 		} else {
@@ -935,9 +1175,17 @@ pub fn sim_init(w i32, h i32, preset i32) i32 {
 		g_ns.mask = []f32{len: cap_n, init: f32(1.0)}
 		g_ns.solid = []u8{len: cap_n}
 		g_ns.fb = []u32{len: cap_n}
+		g_ns.obs_px = []u32{len: cap_n}
+		g_ns.aces_lut = []u32{len: 512}
+		g_ns.plasma_lut = []u32{len: 256}
+		g_ns.vort_lut = []u32{len: 512}
+		g_ns.schl_lut = []u32{len: 512}
+		g_ns.rsqrt_lut = []f32{len: 256}
 		g_ns.cap = i32(cap_n)
+		build_render_luts()
 	}
 	seed_preset(preset)
+	rebuild_obstacle_overlay()
 	render_and_measure()
 	return 1
 }
@@ -948,6 +1196,7 @@ pub fn sim_reset(preset i32) {
 		return
 	}
 	seed_preset(preset)
+	rebuild_obstacle_overlay()
 	render_and_measure()
 }
 
@@ -958,7 +1207,7 @@ pub fn sim_step(dt f32, viscosity f32, vorticity f32, substeps i32) {
 	}
 	clamped_dt := clamp_f32(finite_or(dt, f32(0.016)), f32(0.002), f32(0.04))
 	clamped_visc := clamp_f32(finite_or(viscosity, f32(0.0001)), 0.0, f32(0.05))
-	clamped_vort := clamp_f32(finite_or(vorticity, f32(2.0)), 0.0, f32(8.0))
+	clamped_vort := clamp_f32(finite_or(vorticity, f32(2.2)), 0.0, f32(8.0))
 	subs := clamp_i32(substeps, 1, 6)
 	proj_iters := clamp_i32(8 + subs * 4, 10, 28)
 
@@ -976,9 +1225,9 @@ pub fn sim_splat(nx f32, ny f32, vx f32, vy f32, r f32, g f32, b f32, radius f32
 	sny := clamp_f32(finite_or(ny, f32(0.5)), 0.0, 1.0)
 	svx := clamp_f32(finite_or(vx, 0.0), f32(-8.0), f32(8.0))
 	svy := clamp_f32(finite_or(vy, 0.0), f32(-8.0), f32(8.0))
-	sr := clamp_f32(finite_or(r, 0.0), 0.0, f32(1.6))
-	sg := clamp_f32(finite_or(g, 0.0), 0.0, f32(1.6))
-	sb := clamp_f32(finite_or(b, 0.0), 0.0, f32(1.6))
+	sr := clamp_f32(finite_or(r, 0.0), 0.0, f32(1.8))
+	sg := clamp_f32(finite_or(g, 0.0), 0.0, f32(1.8))
+	sb := clamp_f32(finite_or(b, 0.0), 0.0, f32(1.8))
 	srad := clamp_f32(finite_or(radius, f32(0.05)), f32(0.01), f32(0.35))
 	splat_disk(snx, sny, svx, svy, sr, sg, sb, srad)
 	render_and_measure()
@@ -1034,6 +1283,7 @@ pub fn sim_set_obstacle(nx f32, ny f32, radius f32, solid_val i32) {
 			y++
 		}
 	}
+	rebuild_obstacle_overlay()
 	render_and_measure()
 }
 

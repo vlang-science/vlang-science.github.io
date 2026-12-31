@@ -15,25 +15,25 @@ const metaBySolver = {
     id: 'fluid_ns',
     label: 'Navier-Stokes (Eulerian)',
     wasmPath: nsMeta?.publicPath ?? '/wasm/fluid_ns.wasm',
-    rawBytes: nsMeta?.rawBytes ?? 52433,
-    gzipBytes: nsMeta?.gzipBytes ?? 23310,
-    pages: nsMeta?.linearMemoryPages ?? 31,
-    width: nsMeta?.defaultWidth ?? 160,
-    height: nsMeta?.defaultHeight ?? 100,
+    rawBytes: nsMeta?.rawBytes ?? 73262,
+    gzipBytes: nsMeta?.gzipBytes ?? 32770,
+    pages: nsMeta?.linearMemoryPages ?? 78,
+    width: nsMeta?.defaultWidth ?? 224,
+    height: nsMeta?.defaultHeight ?? 140,
     summary:
-      'Semi-Lagrangian advection, Red-Black Gauss-Seidel pressure projection, and vorticity confinement on a branchless SoA grid.',
+      'Semi-Lagrangian advection, Red-Black Gauss-Seidel pressure projection, and vorticity confinement on a branchless SoA grid with ACES 3D liquid-silk shading.',
   },
   fluid_lbm: {
     id: 'fluid_lbm',
     label: 'Lattice Boltzmann (D2Q9 BGK)',
     wasmPath: lbmMeta?.publicPath ?? '/wasm/fluid_lbm.wasm',
-    rawBytes: lbmMeta?.rawBytes ?? 56513,
-    gzipBytes: lbmMeta?.gzipBytes ?? 24899,
-    pages: lbmMeta?.linearMemoryPages ?? 46,
-    width: lbmMeta?.defaultWidth ?? 160,
-    height: lbmMeta?.defaultHeight ?? 100,
+    rawBytes: lbmMeta?.rawBytes ?? 76307,
+    gzipBytes: lbmMeta?.gzipBytes ?? 33596,
+    pages: lbmMeta?.linearMemoryPages ?? 138,
+    width: lbmMeta?.defaultWidth ?? 224,
+    height: lbmMeta?.defaultHeight ?? 140,
     summary:
-      '9-velocity SoA population arrays (f0..f8, t0..t8), Zou-He wind-tunnel inflow, and branchless half-way bounce-back obstacles.',
+      '9-velocity SoA population arrays (f0..f8, t0..t8), Zou-He wind-tunnel inflow, and branchless half-way bounce-back obstacles with ACES 3D liquid-silk shading.',
   },
 };
 
@@ -87,21 +87,36 @@ const serializedMeta = JSON.stringify(metaBySolver);
 
   <div class="lab-workspace">
     <div class="viewport-col">
-      <div class="canvas-frame">
+      <div class="canvas-frame" data-canvas-frame>
         <canvas
           class="fluid-canvas"
-          width={activeMeta.width}
-          height={activeMeta.height}
+          width="896"
+          height="560"
           data-fluid-canvas
           aria-label="Interactive pure-V WebAssembly 2D fluid dynamics simulation canvas"
         ></canvas>
-        <div class="canvas-overlay-top mono">
-          <span class="overlay-chip" data-status-pill>LOADING WASM...</span>
-          <span class="overlay-chip">{activeMeta.width}×{activeMeta.height} SoA</span>
+        <div class="canvas-overlay-top mono" data-hud-overlay>
+          <span class="overlay-chip overlay-live" data-status-pill>LOADING WASM...</span>
+          <span class="overlay-chip" data-grid-pill>{activeMeta.width}×{activeMeta.height} SoA</span>
           <span class="overlay-chip">0 Host Imports</span>
         </div>
-        <div class="canvas-overlay-bottom">
-          <span class="mono">Drag on fluid to inject dye &amp; momentum · switch tool to paint obstacles</span>
+        <div class="canvas-overlay-bottom" data-hud-overlay>
+          <span class="mono">Drag to sculpt bioluminescent trails · switch brush to paint metallic walls</span>
+        </div>
+      </div>
+
+      <div class="quick-strip">
+        <div class="pill-strip" role="group" aria-label="Quick flow presets">
+          <button type="button" class="preset-pill active" data-preset-btn="0">Kármán Vortex</button>
+          <button type="button" class="preset-pill" data-preset-btn="1">Shear Billows</button>
+          <button type="button" class="preset-pill" data-preset-btn="2">Four-Jet Nebula</button>
+          <button type="button" class="preset-pill" data-preset-btn="3">Lid Cavity</button>
+        </div>
+        <div class="pill-strip viz-strip" role="group" aria-label="Quick optical shading modes">
+          <button type="button" class="viz-pill active" data-viz-btn="0">Liquid Silk</button>
+          <button type="button" class="viz-pill" data-viz-btn="1">Thermal Plasma</button>
+          <button type="button" class="viz-pill" data-viz-btn="2">Vortex Neon</button>
+          <button type="button" class="viz-pill" data-viz-btn="3">Optical Schlieren</button>
         </div>
       </div>
 
@@ -145,20 +160,20 @@ const serializedMeta = JSON.stringify(metaBySolver);
         <label class="field-group">
           <span class="field-label mono">Flow Preset</span>
           <select class="lab-select" data-preset-select>
-            <option value="0" selected>0 · Kármán Vortex Street</option>
-            <option value="1">1 · Double Shear Layer</option>
-            <option value="2">2 · Four-Jet Vortex Mixer</option>
-            <option value="3">3 · Lid-Driven Cavity</option>
+            <option value="0" selected>0 · Kármán Vortex</option>
+            <option value="1">1 · Shear Billows</option>
+            <option value="2">2 · Four-Jet Nebula</option>
+            <option value="3">3 · Lid Cavity</option>
           </select>
         </label>
 
         <label class="field-group">
-          <span class="field-label mono">Visualization</span>
+          <span class="field-label mono">Optical Mode</span>
           <select class="lab-select" data-viz-select>
-            <option value="0" selected>0 · Dye + Curl Shimmer</option>
-            <option value="1">1 · Velocity Magnitude</option>
-            <option value="2">2 · Vorticity (Curl ω)</option>
-            <option value="3">3 · Pressure / Density</option>
+            <option value="0" selected>0 · Liquid Silk</option>
+            <option value="1">1 · Thermal Plasma</option>
+            <option value="2">2 · Vortex Neon</option>
+            <option value="3">3 · Optical Schlieren</option>
           </select>
         </label>
       </div>
@@ -175,7 +190,7 @@ const serializedMeta = JSON.stringify(metaBySolver);
       <div class="sliders-stack">
         <label class="slider-group">
           <div class="slider-head">
-            <span class="field-label mono">Viscosity (ν)</span>
+            <span class="field-label mono">Viscosity (<span class="no-upper">ν</span>)</span>
             <span class="mono slider-val" data-visc-val>0.0001</span>
           </div>
           <input
@@ -191,14 +206,14 @@ const serializedMeta = JSON.stringify(metaBySolver);
         <label class="slider-group">
           <div class="slider-head">
             <span class="field-label mono">Vorticity Confinement</span>
-            <span class="mono slider-val" data-vort-val>2.2</span>
+            <span class="mono slider-val" data-vort-val>2.4</span>
           </div>
           <input
             type="range"
             min="0"
             max="5"
             step="0.1"
-            value="2.2"
+            value="2.4"
             data-vort-input
           />
         </label>
@@ -272,30 +287,55 @@ const serializedMeta = JSON.stringify(metaBySolver);
     sim_checksum(): number;
   }
 
+  // Smoothly rotating bioluminescent dye palette (electric cyan -> cobalt -> violet -> coral-magenta -> amber -> emerald)
   const DYE_PALETTE: [number, number, number][] = [
-    [0.14, 0.88, 0.96],
-    [0.98, 0.50, 0.22],
-    [0.54, 0.42, 0.98],
-    [0.22, 0.92, 0.62],
+    [0.04, 1.05, 1.48],
+    [0.24, 0.56, 1.50],
+    [0.72, 0.24, 1.46],
+    [1.45, 0.16, 0.60],
+    [1.42, 0.84, 0.14],
+    [0.14, 1.28, 0.72],
   ];
+
+  function sampleHue(phase: number): [number, number, number] {
+    const n = DYE_PALETTE.length;
+    const p = ((phase % n) + n) % n;
+    const i0 = Math.floor(p);
+    const i1 = (i0 + 1) % n;
+    const t = p - i0;
+    const a = DYE_PALETTE[i0];
+    const b = DYE_PALETTE[i1];
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  }
 
   function initFluidLab(root: HTMLElement) {
     if (root.dataset.fluidBound === '1') return;
     root.dataset.fluidBound = '1';
 
     const metaMap: Record<string, SolverMeta> = JSON.parse(root.dataset.solverMeta || '{}');
+    const canvasFrame = root.querySelector<HTMLElement>('[data-canvas-frame]');
     const canvas = root.querySelector<HTMLCanvasElement>('[data-fluid-canvas]');
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
+    // Offscreen simulation buffer + downsampled optical bloom buffer
+    const simCanvas = document.createElement('canvas');
+    const simCtx = simCanvas.getContext('2d');
+    const bloomCanvas = document.createElement('canvas');
+    const bloomCtx = bloomCanvas.getContext('2d');
+    if (!simCtx || !bloomCtx) return;
+
     const statusPill = root.querySelector<HTMLElement>('[data-status-pill]');
+    const gridPill = root.querySelector<HTMLElement>('[data-grid-pill]');
     const playBtn = root.querySelector<HTMLButtonElement>('[data-play-btn]');
     const stepBtn = root.querySelector<HTMLButtonElement>('[data-step-btn]');
     const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset-btn]');
     const pulseBtn = root.querySelector<HTMLButtonElement>('[data-pulse-btn]');
     const presetSelect = root.querySelector<HTMLSelectElement>('[data-preset-select]');
     const vizSelect = root.querySelector<HTMLSelectElement>('[data-viz-select]');
+    const presetBtns = root.querySelectorAll<HTMLButtonElement>('[data-preset-btn]');
+    const vizBtns = root.querySelectorAll<HTMLButtonElement>('[data-viz-btn]');
     const solverDesc = root.querySelector<HTMLElement>('[data-solver-desc]');
     const sizeEl = root.querySelector<HTMLElement>('[data-telemetry-size]');
     const fpsEl = root.querySelector<HTMLElement>('[data-telemetry-fps]');
@@ -320,7 +360,7 @@ const serializedMeta = JSON.stringify(metaBySolver);
     let preset = Number(presetSelect?.value || '0');
     let vizMode = Number(vizSelect?.value || '0');
     let viscosity = Number(viscInput?.value || '0.0001');
-    let vorticity = Number(vortInput?.value || '2.2');
+    let vorticity = Number(vortInput?.value || '2.4');
     let substeps = Number(substepsInput?.value || '1');
 
     const moduleCache = new Map<string, Promise<WebAssembly.Module>>();
@@ -331,11 +371,51 @@ const serializedMeta = JSON.stringify(metaBySolver);
     let emaStepMs = 0;
     let lastFrameAt = performance.now();
     let emaFps = 60;
-    let paletteIdx = 0;
+    let huePhase = 0;
     let isPointerDown = false;
     let lastNx = 0.5;
     let lastNy = 0.5;
     let loadGeneration = 0;
+    let vignetteGrad: CanvasGradient | null = null;
+    let vigW = 0;
+    let vigH = 0;
+
+    function syncDisplayCanvasSize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(320, Math.round((rect.width || 896) * dpr));
+      const targetH = Math.max(200, Math.round((rect.height || 560) * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+        vignetteGrad = null;
+      }
+    }
+
+    const resizeObserver = new ResizeObserver(() => {
+      syncDisplayCanvasSize();
+      if (ex && imgData) {
+        compositeToDisplay();
+      }
+    });
+    resizeObserver.observe(canvasFrame || canvas);
+    syncDisplayCanvasSize();
+
+    function syncPresetUi(val: number) {
+      preset = val;
+      if (presetSelect) presetSelect.value = String(val);
+      presetBtns.forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.presetBtn) === val);
+      });
+    }
+
+    function syncVizUi(val: number) {
+      vizMode = val;
+      if (vizSelect) vizSelect.value = String(val);
+      vizBtns.forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.vizBtn) === val);
+      });
+    }
 
     function updatePlayUi() {
       if (playBtn) {
@@ -343,8 +423,56 @@ const serializedMeta = JSON.stringify(metaBySolver);
         playBtn.setAttribute('aria-pressed', String(running));
       }
       if (statusPill && ex) {
-        statusPill.textContent = running ? 'RUNNING · PURE-V WASM' : 'PAUSED · REDUCED/MANUAL';
+        statusPill.textContent = running ? 'LIVE · PURE-V WASM' : 'PAUSED';
+        statusPill.classList.toggle('overlay-live', running);
       }
+    }
+
+    function compositeToDisplay() {
+      const dw = canvas.width;
+      const dh = canvas.height;
+      if (dw <= 0 || dh <= 0) return;
+
+      // Pass 1: Smooth HiDPI upscale of the WASM RGBA framebuffer
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.filter = 'none';
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(simCanvas, 0, 0, dw, dh);
+
+      // Pass 2: GPU-accelerated optical bloom via half-res screen composite
+      const bw = bloomCanvas.width;
+      const bh = bloomCanvas.height;
+      if (bw > 0 && bh > 0) {
+        bloomCtx.globalCompositeOperation = 'source-over';
+        bloomCtx.imageSmoothingEnabled = true;
+        bloomCtx.imageSmoothingQuality = 'medium';
+        bloomCtx.clearRect(0, 0, bw, bh);
+        bloomCtx.drawImage(simCanvas, 0, 0, bw, bh);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = 0.28;
+        ctx.filter = 'blur(8px)';
+        ctx.drawImage(bloomCanvas, 0, 0, dw, dh);
+        ctx.restore();
+      }
+
+      // Pass 3: Subtle outer-corner cinema vignette
+      if (!vignetteGrad || vigW !== dw || vigH !== dh) {
+        vigW = dw;
+        vigH = dh;
+        const cx = dw * 0.5;
+        const cy = dh * 0.5;
+        const rOuter = Math.hypot(cx, cy);
+        vignetteGrad = ctx.createRadialGradient(cx, cy, rOuter * 0.68, cx, cy, rOuter);
+        vignetteGrad.addColorStop(0, 'rgba(2, 4, 10, 0)');
+        vignetteGrad.addColorStop(1, 'rgba(2, 4, 10, 0.32)');
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = vignetteGrad;
+      ctx.fillRect(0, 0, dw, dh);
     }
 
     function renderFrame(stepMs?: number) {
@@ -357,7 +485,8 @@ const serializedMeta = JSON.stringify(metaBySolver);
       // Always re-acquire Uint8ClampedArray from current memory.buffer to prevent detached buffer errors.
       const view = new Uint8ClampedArray(ex.memory.buffer, fbPtr, w * h * 4);
       imgData.data.set(view);
-      ctx.putImageData(imgData, 0, 0);
+      simCtx.putImageData(imgData, 0, 0);
+      compositeToDisplay();
 
       const now = performance.now();
       const dtFrame = Math.max(1, now - lastFrameAt);
@@ -375,7 +504,7 @@ const serializedMeta = JSON.stringify(metaBySolver);
       if (memEl) {
         const curPages = Math.round(ex.memory.buffer.byteLength / 65536);
         const delta = curPages - initPages;
-        memEl.textContent = `${curPages} pages · ${delta === 0 ? '0 alloc/step' : `+${delta} pages`}`;
+        memEl.textContent = `${curPages} pg · ${delta === 0 ? '0 alloc' : `+${delta} pg`}`;
       }
     }
 
@@ -411,7 +540,8 @@ const serializedMeta = JSON.stringify(metaBySolver);
       root.dataset.activeSolver = solverId;
       activeSolverId = solverId;
 
-      if (statusPill) statusPill.textContent = 'COMPILING/LOADING WASM...';
+      if (statusPill) statusPill.textContent = 'LOADING WASM...';
+      if (gridPill) gridPill.textContent = `${meta.width}×${meta.height} SoA`;
       if (solverDesc) solverDesc.textContent = meta.summary;
       if (sizeEl) {
         sizeEl.textContent = `WASM: ${(meta.rawBytes / 1024).toFixed(1)} KB raw (${(meta.gzipBytes / 1024).toFixed(1)} KB gzip) · 0 imports`;
@@ -441,9 +571,12 @@ const serializedMeta = JSON.stringify(metaBySolver);
       if (gen !== loadGeneration) return;
 
       ex = inst.exports as FluidWasmExports;
-      canvas.width = meta.width;
-      canvas.height = meta.height;
-      imgData = ctx.createImageData(meta.width, meta.height);
+      simCanvas.width = meta.width;
+      simCanvas.height = meta.height;
+      bloomCanvas.width = Math.max(64, meta.width >> 1);
+      bloomCanvas.height = Math.max(40, meta.height >> 1);
+      imgData = simCtx.createImageData(meta.width, meta.height);
+      syncDisplayCanvasSize();
 
       const ok = ex.sim_init(meta.width, meta.height, preset);
       if (ok !== 1) throw new Error(`sim_init failed for ${solverId}`);
@@ -451,7 +584,7 @@ const serializedMeta = JSON.stringify(metaBySolver);
       initPages = Math.round(ex.memory.buffer.byteLength / 65536);
       emaStepMs = 0;
 
-      // Advance 2 initial frames so telemetry + vortices are immediately lively
+      // Advance 2 crisp frames so telemetry & checksum advance cleanly on Frame 0
       ex.sim_step(0.016, viscosity, vorticity, substeps);
       ex.sim_step(0.016, viscosity, vorticity, substeps);
       root.dataset.wasmReady = 'true';
@@ -478,6 +611,28 @@ const serializedMeta = JSON.stringify(metaBySolver);
         if (!mode) return;
         brushMode = mode;
         brushBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = Number(btn.dataset.presetBtn);
+        syncPresetUi(next);
+        if (!ex) return;
+        ex.sim_reset(preset);
+        ex.sim_set_viz_mode(vizMode);
+        ex.sim_step(0.016, viscosity, vorticity, substeps);
+        renderFrame();
+      });
+    });
+
+    vizBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = Number(btn.dataset.vizBtn);
+        syncVizUi(next);
+        if (!ex) return;
+        ex.sim_set_viz_mode(vizMode);
+        renderFrame();
       });
     });
 
@@ -514,15 +669,28 @@ const serializedMeta = JSON.stringify(metaBySolver);
 
     pulseBtn?.addEventListener('click', () => {
       if (!ex) return;
-      const [r, g, b] = DYE_PALETTE[paletteIdx % DYE_PALETTE.length];
-      paletteIdx += 1;
-      const angle = paletteIdx * 1.3;
-      ex.sim_splat(0.5, 0.5, Math.cos(angle) * 3.5, Math.sin(angle) * 3.5, r, g, b, 0.09);
+      for (let k = 0; k < 3; k += 1) {
+        const [r, g, b] = sampleHue(huePhase + k * 1.9);
+        const angle = huePhase * 1.2 + (k * Math.PI * 2) / 3;
+        const px = 0.5 + Math.cos(angle) * 0.14;
+        const py = 0.5 + Math.sin(angle) * 0.14;
+        ex.sim_splat(
+          px,
+          py,
+          -Math.sin(angle) * 4.2 + Math.cos(angle) * 1.4,
+          Math.cos(angle) * 4.2 + Math.sin(angle) * 1.4,
+          r,
+          g,
+          b,
+          0.075,
+        );
+      }
+      huePhase += 1.3;
       renderFrame();
     });
 
     presetSelect?.addEventListener('change', () => {
-      preset = Number(presetSelect.value);
+      syncPresetUi(Number(presetSelect.value));
       if (!ex) return;
       ex.sim_reset(preset);
       ex.sim_set_viz_mode(vizMode);
@@ -531,7 +699,7 @@ const serializedMeta = JSON.stringify(metaBySolver);
     });
 
     vizSelect?.addEventListener('change', () => {
-      vizMode = Number(vizSelect.value);
+      syncVizUi(Number(vizSelect.value));
       if (!ex) return;
       ex.sim_set_viz_mode(vizMode);
       renderFrame();
@@ -558,15 +726,36 @@ const serializedMeta = JSON.stringify(metaBySolver);
       if (rect.width <= 0 || rect.height <= 0) return;
       const nx = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
       const ny = Math.min(1, Math.max(0, (ev.clientY - rect.top) / rect.height));
-      if (brushMode === 'obstacle') {
-        ex.sim_set_obstacle(nx, ny, 0.055, 1);
-      } else if (brushMode === 'erase') {
-        ex.sim_set_obstacle(nx, ny, 0.07, 0);
+
+      if (brushMode === 'obstacle' || brushMode === 'erase') {
+        const solidVal = brushMode === 'obstacle' ? 1 : 0;
+        const rad = brushMode === 'obstacle' ? 0.05 : 0.07;
+        if (isInitial) {
+          ex.sim_set_obstacle(nx, ny, rad, solidVal);
+        } else {
+          const dist = Math.hypot(nx - lastNx, ny - lastNy);
+          const steps = Math.max(1, Math.min(16, Math.ceil(dist / 0.02)));
+          for (let i = 1; i <= steps; i += 1) {
+            const t = i / steps;
+            ex.sim_set_obstacle(lastNx + (nx - lastNx) * t, lastNy + (ny - lastNy) * t, rad, solidVal);
+          }
+        }
       } else {
-        const dx = isInitial ? 1.5 : (nx - lastNx) * 95;
-        const dy = isInitial ? 0.0 : (ny - lastNy) * 95;
-        const [r, g, b] = DYE_PALETTE[paletteIdx % DYE_PALETTE.length];
-        ex.sim_splat(nx, ny, dx, dy, r, g, b, 0.065);
+        // Interpolated calligraphic dye stream in steps of ~0.012
+        const dxTotal = isInitial ? 0.016 : nx - lastNx;
+        const dyTotal = isInitial ? -0.004 : ny - lastNy;
+        const dist = Math.hypot(nx - lastNx, ny - lastNy);
+        const steps = isInitial ? 1 : Math.max(1, Math.min(20, Math.ceil(dist / 0.012)));
+        const vx = Math.max(-7, Math.min(7, dxTotal * 88));
+        const vy = Math.max(-7, Math.min(7, dyTotal * 88));
+        for (let i = 1; i <= steps; i += 1) {
+          const t = isInitial ? 1 : i / steps;
+          const sx = isInitial ? nx : lastNx + (nx - lastNx) * t;
+          const sy = isInitial ? ny : lastNy + (ny - lastNy) * t;
+          const [r, g, b] = sampleHue(huePhase);
+          huePhase += isInitial ? 0.25 : 0.055;
+          ex.sim_splat(sx, sy, vx, vy, r * 0.85, g * 0.85, b * 0.85, 0.058);
+        }
       }
       lastNx = nx;
       lastNy = ny;
@@ -575,7 +764,8 @@ const serializedMeta = JSON.stringify(metaBySolver);
 
     canvas.addEventListener('pointerdown', (ev) => {
       isPointerDown = true;
-      paletteIdx += 1;
+      canvasFrame?.classList.add('is-dragging');
+      huePhase += 0.65;
       try {
         canvas.setPointerCapture(ev.pointerId);
       } catch {}
@@ -590,6 +780,7 @@ const serializedMeta = JSON.stringify(metaBySolver);
     const endPointer = (ev: PointerEvent) => {
       if (!isPointerDown) return;
       isPointerDown = false;
+      canvasFrame?.classList.remove('is-dragging');
       try {
         canvas.releasePointerCapture(ev.pointerId);
       } catch {}
@@ -642,7 +833,7 @@ const serializedMeta = JSON.stringify(metaBySolver);
     font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   }
 
   .solver-tab small {
@@ -654,6 +845,7 @@ const serializedMeta = JSON.stringify(metaBySolver);
     background-color: var(--accent-vsl-soft);
     border-color: var(--accent-vsl);
     color: var(--ink-primary);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
   }
 
   .solver-tab.active small {
@@ -678,7 +870,7 @@ const serializedMeta = JSON.stringify(metaBySolver);
 
   .lab-workspace {
     display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.52fr) minmax(0, 0.95fr);
     gap: 1.25rem;
     align-items: start;
   }
@@ -692,85 +884,159 @@ const serializedMeta = JSON.stringify(metaBySolver);
   .viewport-col {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.72rem;
     min-width: 0;
   }
 
+  /* Elevated deep obsidian glass bezel */
   .canvas-frame {
     position: relative;
     width: 100%;
-    border-radius: var(--radius-md);
+    border-radius: 14px;
     overflow: hidden;
-    border: 1px solid var(--border-strong);
-    background-color: #09111a;
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    background: radial-gradient(circle at 50% 45%, #060d1f 0%, #02040a 100%);
     aspect-ratio: 16 / 10;
+    box-shadow:
+      0 18px 42px -18px rgba(2, 6, 23, 0.72),
+      0 0 0 1px rgba(14, 165, 233, 0.14),
+      0 0 36px -14px rgba(56, 189, 248, 0.22);
   }
 
   .fluid-canvas {
     display: block;
     width: 100%;
     height: 100%;
-    image-rendering: auto;
     cursor: crosshair;
     touch-action: none;
   }
 
-  .canvas-overlay-top {
+  .canvas-overlay-top,
+  .canvas-overlay-bottom {
     position: absolute;
-    top: 0.55rem;
-    left: 0.55rem;
-    right: 0.55rem;
+    left: 0.65rem;
+    right: 0.65rem;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  .canvas-overlay-top {
+    top: 0.65rem;
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
-    pointer-events: none;
-  }
-
-  .overlay-chip {
-    font-size: 0.68rem;
-    font-weight: 600;
-    padding: 0.16rem 0.5rem;
-    border-radius: 9999px;
-    background: rgba(9, 17, 26, 0.76);
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    color: #e2e8f0;
-    backdrop-filter: blur(4px);
   }
 
   .canvas-overlay-bottom {
-    position: absolute;
-    bottom: 0.5rem;
-    left: 0.55rem;
-    right: 0.55rem;
-    pointer-events: none;
+    bottom: 0.58rem;
+  }
+
+  .canvas-frame.is-dragging .canvas-overlay-top,
+  .canvas-frame.is-dragging .canvas-overlay-bottom {
+    opacity: 0.25;
+  }
+
+  .overlay-chip {
+    font-size: 0.67rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 0.18rem 0.56rem;
+    border-radius: 9999px;
+    background: rgba(4, 10, 22, 0.64);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    color: #e2e8f0;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .overlay-live {
+    border-color: rgba(56, 189, 248, 0.48);
+    color: #bae6fd;
   }
 
   .canvas-overlay-bottom span {
     display: inline-block;
-    font-size: 0.69rem;
-    padding: 0.14rem 0.5rem;
-    border-radius: 4px;
-    background: rgba(9, 17, 26, 0.72);
-    color: #cbd5e1;
+    font-size: 0.67rem;
+    padding: 0.18rem 0.56rem;
+    border-radius: 9999px;
+    background: rgba(4, 10, 22, 0.58);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    color: rgba(226, 232, 240, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .quick-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+
+  .pill-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .preset-pill,
+  .viz-pill {
+    padding: 0.32rem 0.66rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-muted);
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .preset-pill:hover,
+  .viz-pill:hover {
+    border-color: var(--accent-vsl);
+    color: var(--ink-primary);
+  }
+
+  .preset-pill.active {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(56, 189, 248, 0.08));
+    border-color: var(--accent-vsl);
+    color: var(--ink-primary);
+  }
+
+  .viz-pill.active {
+    background: linear-gradient(135deg, rgba(236, 72, 153, 0.18), rgba(99, 102, 241, 0.12));
+    border-color: rgba(236, 72, 153, 0.65);
+    color: var(--ink-primary);
   }
 
   .telemetry-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.55rem;
+    gap: 0.5rem;
   }
 
   @media (max-width: 560px) {
     .telemetry-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .fluid-lab {
+      padding: 0.9rem;
+    }
+    .canvas-overlay-bottom {
+      display: none;
+    }
   }
 
   .telemetry-cell {
     display: flex;
     flex-direction: column;
-    gap: 0.12rem;
-    padding: 0.52rem 0.7rem;
+    gap: 0.1rem;
+    padding: 0.48rem 0.68rem;
     border-radius: var(--radius-sm);
     background-color: var(--bg-muted);
     border: 1px solid var(--border-hairline);
@@ -778,14 +1044,14 @@ const serializedMeta = JSON.stringify(metaBySolver);
   }
 
   .tele-label {
-    font-size: 0.67rem;
+    font-size: 0.65rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--ink-muted);
   }
 
   .tele-val {
-    font-size: 0.86rem;
+    font-size: 0.84rem;
     color: var(--ink-primary);
     font-variant-numeric: tabular-nums;
     overflow: hidden;
@@ -796,7 +1062,7 @@ const serializedMeta = JSON.stringify(metaBySolver);
   .controls-col {
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: 0.88rem;
     padding: 1rem;
     border-radius: var(--radius-md);
     background-color: var(--bg-canvas);
@@ -814,13 +1080,13 @@ const serializedMeta = JSON.stringify(metaBySolver);
 
   .solver-desc {
     margin: 0;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     line-height: 1.48;
     color: var(--ink-secondary);
   }
 
   .binary-meta {
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     color: var(--accent-vsl-hover);
     font-weight: 600;
   }
@@ -828,7 +1094,7 @@ const serializedMeta = JSON.stringify(metaBySolver);
   .control-row-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
+    gap: 0.6rem;
   }
 
   @media (max-width: 520px) {
@@ -841,27 +1107,31 @@ const serializedMeta = JSON.stringify(metaBySolver);
   .slider-group {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: 0.28rem;
     min-width: 0;
   }
 
   .field-label {
-    font-size: 0.71rem;
+    font-size: 0.7rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--ink-muted);
   }
 
+  .no-upper {
+    text-transform: none;
+  }
+
   .lab-select {
     width: 100%;
-    padding: 0.44rem 0.55rem;
+    padding: 0.42rem 0.52rem;
     border-radius: var(--radius-sm);
     border: 1px solid var(--border-strong);
     background-color: var(--bg-surface);
     color: var(--ink-primary);
     font-family: var(--font-sans);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
   }
 
   .brush-group {
@@ -876,10 +1146,11 @@ const serializedMeta = JSON.stringify(metaBySolver);
     border: 1px solid var(--border-strong);
     background-color: var(--bg-surface);
     color: var(--ink-secondary);
-    font-size: 0.78rem;
+    font-size: 0.77rem;
     font-weight: 600;
     cursor: pointer;
     text-align: center;
+    transition: all 0.14s ease;
   }
 
   .brush-btn.active {
@@ -891,7 +1162,7 @@ const serializedMeta = JSON.stringify(metaBySolver);
   .sliders-stack {
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.62rem;
   }
 
   .slider-head {
@@ -902,7 +1173,7 @@ const serializedMeta = JSON.stringify(metaBySolver);
   }
 
   .slider-val {
-    font-size: 0.78rem;
+    font-size: 0.77rem;
     font-weight: 600;
     color: var(--ink-primary);
     font-variant-numeric: tabular-nums;
@@ -918,6 +1189,6 @@ const serializedMeta = JSON.stringify(metaBySolver);
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    padding-top: 0.35rem;
+    padding-top: 0.3rem;
   }
 </style>
