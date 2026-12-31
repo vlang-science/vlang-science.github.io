@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SubSiteNav from '../../components/SubSiteNav.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import ExampleTabs from '../../components/ExampleTabs.astro';
+import ScienceWasmLab from '../../components/ScienceWasmLab.astro';
 import VslPlotFigure from '../../components/VslPlotFigure.astro';
 import { PROJECTS } from '../../data/ecosystem';
 import {
@@ -164,6 +165,19 @@ const vsl = PROJECTS.vsl;
     </div>
   </section>
 
+  <section id="wasm-fft-lab" class="section-tight" aria-labelledby="vsl-fft-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsl">Live in Browser · Pure-V WebAssembly DSP</span>
+        <h2 id="vsl-fft-heading">Interactive 256-Point Radix-2 FFT &amp; Waterfall Spectrogram</h2>
+        <p>
+          Compiled straight from pure V (<code>src/wasm/vsl_fft.v</code>) with zero host imports and zero per-step heap allocations. Drag across the analyzer to sweep carrier frequency and harmonic modulation in real time.
+        </p>
+      </div>
+      <ScienceWasmLab kind="fft" fullLabHref="/simulations/#fft-lab" />
+    </div>
+  </section>
+
   <section id="benchmarks" class="section-tight" aria-labelledby="vsl-bench-heading">
     <div class="container">
       <div class="section-header">
@@ -216,7 +230,7 @@ const vsl = PROJECTS.vsl;
 
       <div class="callout callout-vsl bench-note">
         <p>
-          <strong>Verified OpenBLAS &amp; GSL 2.9 Comparisons (<code>vsl#918</code>, <code>c8372407</code>):</strong> VSL <code>dgesv</code> beats <code>NumPy 2.5.5 OpenBLAS</code> across <code>128x128</code> (<code>1.55x</code>), <code>256x256</code> (<code>1.38x</code>), and <code>512x512</code> (<code>1.43x</code>), with up to <code>3.88x</code> speedup over previous VSL. Fused sparse <code>CG</code> (<code>1.68x-1.97x</code>), <code>CSR SpMV</code> (<code>1.57x</code>), and zero-alloc <code>solve_rk45_into</code> (<code>1.30x</code>) beat native C <code>GSL 2.9</code>, while 2-thread <code>sgemm_f32</code> reaches <code>1.005 ms</code> (best <code>0.999 ms</code>, <code>1.94x</code> scaling, parity with <code>SciPy 1.18.1 OpenBLAS</code> <code>0.987 ms</code>). See <a href={vsl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vsl/benchmarks</code></a> and <a href="https://github.com/vlang-science/vsl/blob/main/benchmarks/README.md" target="_blank" rel="noopener noreferrer"><code>benchmarks/README.md</code></a>.
+          <strong>Fresh Pure-V Zero-CBLAS Kernels (<code>vsl#930</code>, <code>V 0.5.3 -prod -gc none</code> vs NumPy 2.6.0):</strong> <code>dot_100k</code> runs in <code>0.0119 ms</code> (<strong>5.37× vs NumPy</strong>), <code>matvec_512</code> in <code>0.0421 ms</code> (<strong>3.91× vs NumPy</strong>), <code>stats_100k</code> (2-pass shifted) in <code>0.0641 ms</code> (<strong>3.39× vs NumPy</strong>), and <code>axpy_100k</code> in <code>0.0158 ms</code> (<strong>1.90× vs NumPy</strong>). Prior OpenBLAS &amp; GSL 2.9 baselines (<code>vsl#918</code>, <code>c8372407</code>): VSL <code>dgesv</code> beats <code>NumPy 2.5.5 OpenBLAS</code> across <code>128x128</code> (<code>1.55x</code>), <code>256x256</code> (<code>1.38x</code>), and <code>512x512</code> (<code>1.43x</code>). See <a href={vsl.benchmarksUrl} target="_blank" rel="noopener noreferrer"><code>vsl/benchmarks</code></a>.
         </p>
       </div>
     </div>

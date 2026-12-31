@@ -4,15 +4,18 @@ import path from 'node:path';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import FluidSimLab from '../../components/FluidSimLab.astro';
+import ScienceWasmLab from '../../components/ScienceWasmLab.astro';
 import wasmManifest from '../../data/wasm-simulations.json';
 
 const nsSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_ns.v'), 'utf8');
 const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lbm.v'), 'utf8');
+const chaosSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/vsim_chaos.v'), 'utf8');
+const fftSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/vsl_fft.v'), 'utf8');
 ---
 
 <BaseLayout
-  title="Pure-V WebAssembly Fluid Dynamics Lab: Vlang Science"
-  description="Interactive 2D Navier-Stokes and Lattice Boltzmann (D2Q9 BGK) fluid simulations compiled directly from pure V to freestanding WebAssembly with zero host imports and zero per-step heap allocations."
+  title="Pure-V WebAssembly Scientific Simulation Labs: Vlang Science"
+  description="Interactive 2D Navier-Stokes, Lattice Boltzmann D2Q9 BGK, Chaotic Double-Pendulum & N-Body Ensemble, and Real-Time Radix-2 FFT Spectrogram compiled directly from pure V to freestanding WebAssembly with zero host imports and zero per-step heap allocations."
 >
   <section class="section sim-hero">
     <div class="container">
@@ -22,19 +25,19 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
           <div class="sim-badges">
             <span class="badge badge-vsl">0 Host Imports (Standalone)</span>
             <span class="badge badge-v">0 Heap Allocs / Step</span>
-            <span class="badge badge-vtl">V 0.5.3 -b wasm -prod</span>
+            <span class="badge badge-vtl">4 Live Pure-V Kernels</span>
           </div>
         </div>
-        <h1>Interactive Vlang → WebAssembly Fluid Dynamics Lab</h1>
+        <h1>Interactive Vlang → WebAssembly Scientific Labs</h1>
         <p class="sim-lede">
-          Two complete 2D CFD solvers—<strong>Eulerian Navier-Stokes</strong> (semi-Lagrangian advection, Red-Black Gauss-Seidel Poisson projection, vorticity confinement) and <strong>Lattice Boltzmann D2Q9 BGK</strong> (9-velocity SoA populations with half-way bounce-back)—compiled directly from pure V to freestanding WebAssembly with zero WASI/JS imports and constant linear memory across 10,000+ steps.
+          Four freestanding scientific kernels compiled directly from pure V (<code>-b wasm -prod -gc none</code>) with zero WASI/JS imports and constant linear memory across thousands of steps: <strong>Eulerian Navier-Stokes</strong>, <strong>Lattice Boltzmann D2Q9 BGK</strong>, <strong>VSim Chaotic Double-Pendulum &amp; N-Body Galaxy Merger</strong>, and <strong>VSL Real-Time 256-pt Radix-2 FFT Spectrogram</strong>.
         </p>
         <div class="sim-actions">
-          <a class="btn btn-vsl" href="#lab">Interactive Fluid Lab</a>
+          <a class="btn btn-vsl" href="#lab">Fluid Dynamics Lab</a>
+          <a class="btn btn-vsim" href="#chaos-lab">Chaos &amp; N-Body Lab</a>
+          <a class="btn btn-vsl" href="#fft-lab">FFT Spectrogram Lab</a>
           <a class="btn" href="#benchmarks">WASM Benchmarks</a>
-          <a class="btn" href="#architecture">WASM Architecture</a>
           <a class="btn" href="#source-viewer">Pure-V Source Code</a>
-          <a class="btn" href="/vsim/">VSim Robotics &amp; Physics →</a>
         </div>
       </div>
     </div>
@@ -42,7 +45,40 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
 
   <section id="lab" class="section-tight" aria-label="Interactive WebAssembly Fluid Dynamics Simulator">
     <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsl">01 · Computational Fluid Dynamics (CFD)</span>
+        <h2>2D Navier-Stokes &amp; Lattice Boltzmann D2Q9 BGK</h2>
+        <p>
+          Two full CFD solvers running on <code>224×140</code> SoA grids with vorticity confinement, bounce-back walls, ACES liquid-silk shading, and interactive dye/obstacle brushes.
+        </p>
+      </div>
       <FluidSimLab variant="full" initialSolver="fluid_ns" />
+    </div>
+  </section>
+
+  <section id="chaos-lab" class="section-tight" aria-label="Interactive VSim Chaotic Physics and N-Body Lab">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsim">02 · VSim Deterministic Chaos &amp; Astrophysics</span>
+        <h2>Chaotic Double-Pendulum Ensemble, Galaxy Merger &amp; Magnetic Basin</h2>
+        <p>
+          Pure-V RK4 &amp; Velocity-Verlet solvers (<code>240×150</code> HDR trail buffer) running 48 double pendulums differing by <code>0.0002 rad</code>, a 120-body softened gravitational galaxy merger, or a 64-trajectory magnetic basin with live pointer gravity wells.
+        </p>
+      </div>
+      <ScienceWasmLab kind="chaos" />
+    </div>
+  </section>
+
+  <section id="fft-lab" class="section-tight" aria-label="Interactive VSL Real-Time Radix-2 FFT Spectrogram Lab">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsl">03 · VSL Digital Signal Processing (DSP)</span>
+        <h2>Real-Time 256-Point Radix-2 FFT &amp; Optical Waterfall Spectrogram</h2>
+        <p>
+          Executes a pure-V in-place Cooley-Tukey FFT every frame with Hann windowing, peak-hold harmonic bars, glowing oscilloscope trace, and scrolling Plasma waterfall spectrogram. Drag horizontally to sweep frequency and vertically for modulation depth.
+        </p>
+      </div>
+      <ScienceWasmLab kind="fft" />
     </div>
   </section>
 
@@ -52,7 +88,7 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
         <span class="eyebrow eyebrow-vsl">Reproducible Node.js &amp; Chromium Telemetry</span>
         <h2 id="wasm-bench-heading">Verified Freestanding WASM Artifact &amp; Step Benchmarks</h2>
         <p>
-          Compiled reproducibly via <code>node scripts/build-wasm.mjs</code> (<code>{wasmManifest.compilerFlags}</code>) and measured via <code>node scripts/bench-wasm.mjs</code> (50 warmup steps + 200 timed steps + zero-allocation stability verification).
+          Compiled reproducibly via <code>node scripts/build-wasm.mjs</code> (<code>{wasmManifest.compilerFlags}</code>) and measured via <code>node scripts/bench-wasm.mjs</code> (50 warmup steps + 200 timed steps + 500-step zero-allocation stability verification).
         </p>
       </div>
 
@@ -60,7 +96,7 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
         <table class="data-table">
           <thead>
             <tr>
-              <th>Solver Module</th>
+              <th>Kernel Module</th>
               <th>Grid</th>
               <th>Binary Size (Raw / Gzip)</th>
               <th>Host Imports</th>
@@ -108,7 +144,7 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
         <span class="eyebrow">Systems Engineering · Pure V → WebAssembly</span>
         <h2 id="wasm-arch-heading">Freestanding WASM Architecture Patterns</h2>
         <p>
-          Both pure-V fluid kernels enforce strict data-oriented invariants (zero host imports, single-init Structure-of-Arrays memory layouts, and branchless hot loops) for deterministic, real-time browser execution.
+          All four pure-V scientific kernels enforce strict data-oriented invariants (zero host imports, single-init Structure-of-Arrays memory layouts, and branchless hot loops) for deterministic, real-time browser execution.
         </p>
       </div>
 
@@ -117,7 +153,7 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
           <span class="eyebrow eyebrow-vsl">01 · Zero Host Imports</span>
           <h3>Standalone <code>WebAssembly.instantiate(bytes, &#123;&#125;)</code></h3>
           <p>
-            No WASI shims, no <code>println</code> imports, no C-backed math calls, and <code>@[direct_array_access]</code> with explicitly clamped coordinates so <code>__ssa_bounds_panic</code> is never emitted. <code>WebAssembly.Module.imports(mod).length === 0</code>.
+            No WASI shims, no <code>println</code> imports, no C-backed math calls, and <code>@[direct_array_access]</code> with explicitly clamped coordinates so bounds panics are never emitted. <code>WebAssembly.Module.imports(mod).length === 0</code>.
           </p>
         </article>
 
@@ -125,15 +161,15 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
           <span class="eyebrow eyebrow-vtl">02 · Zero-Alloc SoA Loops</span>
           <h3>Single-Init Structure-of-Arrays</h3>
           <p>
-            All velocity, pressure, vorticity, dye, obstacle mask, D2Q9 distribution (<code>f0..f8</code>), and RGBA8888 framebuffer slices are allocated once in <code>sim_init</code>. Calling <code>sim_step</code> across 10,000+ steps triggers zero allocations (<code>Δbytes === 0</code>).
+            All simulation fields, FFT twiddle tables, trail HDR accumulators, D2Q9 populations, and RGBA8888 framebuffers are allocated once in <code>sim_init</code>. Calling <code>sim_step</code> triggers zero allocations (<code>Δbytes === 0</code>).
           </p>
         </article>
 
         <article class="card arch-note-card">
-          <span class="eyebrow">03 · Branchless Hot Kernels</span>
-          <h3>Pointer Hoisting &amp; Mask Arithmetic</h3>
+          <span class="eyebrow">03 · ACES LUT &amp; Pointer Hoisting</span>
+          <h3>Inlined Hot Kernels &amp; Filmic Tone Mapping</h3>
           <p>
-            Inner Red-Black Gauss-Seidel and D2Q9 collision/streaming loops hoist contiguous <code>&amp;f32</code> pointers and use multiplicative obstacle masks (<code>mask[idx]</code>) to eliminate inner-loop control-flow dispatch overhead in V&apos;s WASM SSA backend.
+            Inner solver and butterfly loops hoist contiguous <code>&amp;f32</code> pointers and map HDR intensities through precomputed ACES/Plasma lookup tables paired with HiDPI GPU-composited optical bloom.
           </p>
         </article>
       </div>
@@ -154,7 +190,7 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
         <CodeBlock
           title="Reproduce WASM Build & Benchmark Locally"
           lang="sh"
-          code={`npm run build:wasm\nnpm run bench:wasm\nnpm run build:site && npm run check:links && npm run check:browser`}
+          code={`npm run build:wasm\nnpm run bench:wasm\nnode --test scripts/wasm-regression.test.mjs\nnpm run build:site && npm run check:links && npm run check:browser`}
         />
       </div>
 
@@ -167,7 +203,7 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
             aria-selected="true"
             data-src-tab="ns"
           >
-            src/wasm/fluid_ns.v ({nsSource.split('\n').length} lines)
+            fluid_ns.v ({nsSource.split('\n').length} lines)
           </button>
           <button
             type="button"
@@ -176,7 +212,25 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
             aria-selected="false"
             data-src-tab="lbm"
           >
-            src/wasm/fluid_lbm.v ({lbmSource.split('\n').length} lines)
+            fluid_lbm.v ({lbmSource.split('\n').length} lines)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="src-tab"
+            aria-selected="false"
+            data-src-tab="chaos"
+          >
+            vsim_chaos.v ({chaosSource.split('\n').length} lines)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="src-tab"
+            aria-selected="false"
+            data-src-tab="fft"
+          >
+            vsl_fft.v ({fftSource.split('\n').length} lines)
           </button>
         </div>
 
@@ -185,6 +239,12 @@ const lbmSource = fs.readFileSync(path.resolve(process.cwd(), 'src/wasm/fluid_lb
         </div>
         <div data-src-panel="lbm" hidden>
           <CodeBlock title="src/wasm/fluid_lbm.v" lang="v" code={lbmSource} />
+        </div>
+        <div data-src-panel="chaos" hidden>
+          <CodeBlock title="src/wasm/vsim_chaos.v" lang="v" code={chaosSource} />
+        </div>
+        <div data-src-panel="fft" hidden>
+          <CodeBlock title="src/wasm/vsl_fft.v" lang="v" code={fftSource} />
         </div>
       </div>
     </div>

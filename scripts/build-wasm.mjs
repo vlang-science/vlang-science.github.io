@@ -10,7 +10,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-const REQUIRED_EXPORTS = [
+const FLUID_EXPORTS = [
   'memory',
   'sim_init',
   'sim_reset',
@@ -27,32 +27,89 @@ const REQUIRED_EXPORTS = [
   'sim_checksum',
 ];
 
+const CHAOS_EXPORTS = [
+  'memory',
+  'sim_init',
+  'sim_reset',
+  'sim_step',
+  'sim_interact',
+  'sim_fb_ptr',
+  'sim_width',
+  'sim_height',
+  'sim_step_count',
+  'sim_energy',
+  'sim_spread',
+  'sim_checksum',
+];
+
+const FFT_EXPORTS = [
+  'memory',
+  'sim_init',
+  'sim_reset',
+  'sim_step',
+  'sim_interact',
+  'sim_fb_ptr',
+  'sim_width',
+  'sim_height',
+  'sim_step_count',
+  'sim_peak_hz',
+  'sim_peak_mag',
+  'sim_checksum',
+];
+
 const MODULES = [
   {
     id: 'fluid_ns',
+    kind: 'fluid',
     name: '2D Eulerian Navier-Stokes (Stable Fluids)',
     sourceRel: 'src/wasm/fluid_ns.v',
     outRel: 'public/wasm/fluid_ns.wasm',
     publicPath: '/wasm/fluid_ns.wasm',
     defaultWidth: 224,
     defaultHeight: 140,
+    requiredExports: FLUID_EXPORTS,
+    stepArgs: [0.016, 0.0001, 2.0, 1],
   },
   {
     id: 'fluid_lbm',
+    kind: 'fluid',
     name: '2D Lattice Boltzmann Method (D2Q9 BGK)',
     sourceRel: 'src/wasm/fluid_lbm.v',
     outRel: 'public/wasm/fluid_lbm.wasm',
     publicPath: '/wasm/fluid_lbm.wasm',
     defaultWidth: 224,
     defaultHeight: 140,
+    requiredExports: FLUID_EXPORTS,
+    stepArgs: [0.016, 0.0001, 2.0, 1],
+  },
+  {
+    id: 'vsim_chaos',
+    kind: 'chaos',
+    name: 'VSim Chaotic Physics & N-Body Ensemble',
+    sourceRel: 'src/wasm/vsim_chaos.v',
+    outRel: 'public/wasm/vsim_chaos.wasm',
+    publicPath: '/wasm/vsim_chaos.wasm',
+    defaultWidth: 240,
+    defaultHeight: 150,
+    requiredExports: CHAOS_EXPORTS,
+    stepArgs: [0.016, 1.0, 0.002, 2],
+  },
+  {
+    id: 'vsl_fft',
+    kind: 'fft',
+    name: 'VSL Real-Time Radix-2 FFT & Spectrogram',
+    sourceRel: 'src/wasm/vsl_fft.v',
+    outRel: 'public/wasm/vsl_fft.wasm',
+    publicPath: '/wasm/vsl_fft.wasm',
+    defaultWidth: 224,
+    defaultHeight: 140,
+    requiredExports: FFT_EXPORTS,
+    stepArgs: [0.016, 1.0, 1.0, 1],
   },
 ];
 
 function resolveCompiler() {
-  const candidates = [
-    process.env.V_WASM,
-    'v',
-  ].filter(Boolean);
+  const candidates = [process.env.V_WASM, 'v'].filter(Boolean);
 
   for (const bin of candidates) {
     try {
@@ -106,7 +163,7 @@ function main() {
     }
 
     const exportNames = WebAssembly.Module.exports(mod).map((e) => e.name);
-    for (const req of REQUIRED_EXPORTS) {
+    for (const req of spec.requiredExports) {
       if (!exportNames.includes(req)) {
         throw new Error(`Missing required export "${req}" in ${spec.outRel}`);
       }
@@ -121,7 +178,7 @@ function main() {
     const memInit = ex.memory.buffer.byteLength;
     const c0 = ex.sim_checksum() >>> 0;
     for (let i = 0; i < 5; i += 1) {
-      ex.sim_step(0.016, 0.0001, 2.0, 1);
+      ex.sim_step(...spec.stepArgs);
     }
     const memAfter = ex.memory.buffer.byteLength;
     const c1 = ex.sim_checksum() >>> 0;
@@ -137,6 +194,7 @@ function main() {
 
     manifestModules.push({
       id: spec.id,
+      kind: spec.kind,
       name: spec.name,
       sourcePath: spec.sourceRel,
       wasmPath: spec.outRel,
@@ -149,7 +207,7 @@ function main() {
       importsCount: imports.length,
       linearMemoryBytes: memAfter,
       linearMemoryPages: memAfter / 65536,
-      exports: REQUIRED_EXPORTS,
+      exports: spec.requiredExports,
     });
 
     console.log(
@@ -163,7 +221,7 @@ function main() {
     : {};
 
   const nextManifest = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     compilerFlags: '-enable-globals -gc none -b wasm -prod',
     compilerBinary: path.basename(compiler),
     generatedAt: new Date().toISOString(),

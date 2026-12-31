@@ -1,0 +1,952 @@
+---
+import wasmManifest from '../data/wasm-simulations.json';
+
+interface Props {
+  kind: 'chaos' | 'fft';
+  compact?: boolean;
+  fullLabHref?: string;
+}
+
+const { kind, compact = false, fullLabHref } = Astro.props;
+const moduleId = kind === 'chaos' ? 'vsim_chaos' : 'vsl_fft';
+const modMeta = wasmManifest.modules.find((m) => m.id === moduleId);
+
+const config =
+  kind === 'chaos'
+    ? {
+        id: 'vsim_chaos',
+        kind: 'chaos' as const,
+        accent: 'vsim',
+        title: 'VSim Chaotic Physics & N-Body Lab',
+        badge: 'RK4 + Velocity Verlet · SoA',
+        wasmPath: modMeta?.publicPath ?? '/wasm/vsim_chaos.wasm',
+        rawBytes: modMeta?.rawBytes ?? 84489,
+        gzipBytes: modMeta?.gzipBytes ?? 38323,
+        pages: modMeta?.linearMemoryPages ?? 45,
+        width: modMeta?.defaultWidth ?? 240,
+        height: modMeta?.defaultHeight ?? 150,
+        summary:
+          'Freestanding pure-V RK4 double-pendulum ensemble (0.0002 rad divergence), 120-body softened gravitational galaxy merger, and 64-trajectory magnetic basin with ACES filmic HDR trail bloom.',
+        hint: 'Drag or hold on canvas to create a live gravitational attractor well',
+        presets: [
+          { id: 0, label: 'Butterfly Ensemble' },
+          { id: 1, label: 'Galaxy Merger' },
+          { id: 2, label: 'Magnetic Basin' },
+        ],
+        p1Label: 'Gravity / Pull Scale',
+        p1Min: 0.4,
+        p1Max: 2.0,
+        p1Step: 0.05,
+        p1Default: 1.0,
+        p2Label: 'Damping',
+        p2Min: 0.0,
+        p2Max: 0.03,
+        p2Step: 0.001,
+        p2Default: 0.002,
+        subLabel: 'RK4 / Verlet Substeps',
+        subMin: 1,
+        subMax: 4,
+        subDefault: 2,
+        metric1Label: 'Mean Energy',
+        metric2Label: 'Ensemble Spread',
+        ariaLabel: 'Interactive pure-V WebAssembly chaotic physics and N-body simulation canvas',
+        bloomAlpha: 0.26,
+        bloomBlur: 'blur(7px)',
+      }
+    : {
+        id: 'vsl_fft',
+        kind: 'fft' as const,
+        accent: 'vsl',
+        title: 'VSL Real-Time Radix-2 FFT & Spectrogram Lab',
+        badge: '256-pt Cooley-Tukey FFT · Pure V',
+        wasmPath: modMeta?.publicPath ?? '/wasm/vsl_fft.wasm',
+        rawBytes: modMeta?.rawBytes ?? 61792,
+        gzipBytes: modMeta?.gzipBytes ?? 27653,
+        pages: modMeta?.linearMemoryPages ?? 23,
+        width: modMeta?.defaultWidth ?? 224,
+        height: modMeta?.defaultHeight ?? 140,
+        summary:
+          'Executes a real in-place 256-point Radix-2 Cooley-Tukey FFT every frame in pure V with Hann windowing, peak-hold harmonic bars, phosphor oscilloscope waveform, and scrolling Plasma waterfall spectrogram.',
+        hint: 'Drag horizontally to sweep frequency (Hz) · vertically for modulation depth',
+        presets: [
+          { id: 0, label: 'Harmonic Chirp' },
+          { id: 1, label: 'Dual-Tone Beating' },
+          { id: 2, label: 'Resonant Ring-Down' },
+        ],
+        p1Label: 'Modulation / Resonance',
+        p1Min: 0.2,
+        p1Max: 2.2,
+        p1Step: 0.05,
+        p1Default: 1.0,
+        p2Label: 'Signal Drive',
+        p2Min: 0.4,
+        p2Max: 1.8,
+        p2Step: 0.05,
+        p2Default: 1.0,
+        subLabel: 'Waterfall Scroll Speed',
+        subMin: 1,
+        subMax: 3,
+        subDefault: 1,
+        metric1Label: 'Peak Frequency',
+        metric2Label: 'Peak Magnitude',
+        ariaLabel: 'Interactive pure-V WebAssembly real-time FFT spectrum and waterfall spectrogram canvas',
+        bloomAlpha: 0.24,
+        bloomBlur: 'blur(6px)',
+      };
+
+const serializedConfig = JSON.stringify(config);
+---
+
+<div
+  class:list={['sci-wasm-lab card', `accent-${config.accent}`, { 'sci-wasm-compact': compact }]}
+  data-sci-wasm-lab
+  data-lab-kind={config.kind}
+  data-lab-id={config.id}
+  data-wasm-ready="false"
+  data-lab-config={serializedConfig}
+>
+  <div class="sci-lab-toolbar">
+    <div class="sci-lab-heading">
+      <strong class="sci-lab-title">{config.title}</strong>
+      <span class="sci-lab-badge mono">{config.badge}</span>
+    </div>
+
+    <div class="sci-playback">
+      <button type="button" class="btn btn-primary sci-btn" data-sci-play aria-pressed="true">
+        Pause
+      </button>
+      <button type="button" class="btn sci-btn" data-sci-step>Step +1</button>
+      <button type="button" class="btn sci-btn" data-sci-reset>Reset</button>
+    </div>
+  </div>
+
+  <div class="sci-workspace">
+    <div class="sci-viewport-col">
+      <div class="sci-canvas-frame" data-sci-frame>
+        <canvas
+          class="sci-canvas"
+          width={config.width * 4}
+          height={config.height * 4}
+          data-sci-canvas
+          aria-label={config.ariaLabel}
+        ></canvas>
+        <div class="sci-overlay-top mono">
+          <span class="sci-chip sci-chip-live" data-sci-status>LOADING WASM...</span>
+          <span class="sci-chip">{config.width}×{config.height} SoA</span>
+          <span class="sci-chip sci-chip-desktop">0 Host Imports</span>
+        </div>
+        <div class="sci-overlay-bottom">
+          <span class="mono">{config.hint}</span>
+        </div>
+      </div>
+
+      <div class="sci-pill-strip" role="group" aria-label="Simulation presets">
+        {
+          config.presets.map((p, idx) => (
+            <button
+              type="button"
+              class:list={['sci-preset-pill', { active: idx === 0 }]}
+              data-sci-preset={p.id}
+            >
+              {p.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="sci-telemetry-grid" aria-live="off">
+        <div class="sci-tele-cell">
+          <span class="sci-tele-label mono">Render Rate</span>
+          <strong class="sci-tele-val mono" data-sci-fps>-- FPS</strong>
+        </div>
+        <div class="sci-tele-cell">
+          <span class="sci-tele-label mono">WASM Step</span>
+          <strong class="sci-tele-val mono" data-sci-ms>-- ms</strong>
+        </div>
+        <div class="sci-tele-cell">
+          <span class="sci-tele-label mono">Step Count</span>
+          <strong class="sci-tele-val mono" data-sci-steps>0</strong>
+        </div>
+        <div class="sci-tele-cell">
+          <span class="sci-tele-label mono">{config.metric1Label}</span>
+          <strong class="sci-tele-val mono" data-sci-m1>--</strong>
+        </div>
+        <div class="sci-tele-cell">
+          <span class="sci-tele-label mono">{config.metric2Label}</span>
+          <strong class="sci-tele-val mono" data-sci-m2>--</strong>
+        </div>
+        <div class="sci-tele-cell">
+          <span class="sci-tele-label mono">Linear Memory</span>
+          <strong class="sci-tele-val mono" data-sci-mem>{config.pages} pg · 0 alloc</strong>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sci-controls-col" aria-label="Simulation parameters">
+      <div class="sci-ctrl-block">
+        <p class="sci-desc">{config.summary}</p>
+        <div class="sci-bin-meta mono">
+          WASM: {(config.rawBytes / 1024).toFixed(1)} KB raw ({(config.gzipBytes / 1024).toFixed(1)} KB gzip) · 0 imports
+        </div>
+      </div>
+
+      <div class="sci-sliders">
+        <label class="sci-slider-group">
+          <div class="sci-slider-head">
+            <span class="sci-field-label mono">{config.p1Label}</span>
+            <span class="mono sci-slider-val" data-sci-p1-val>{config.p1Default}</span>
+          </div>
+          <input
+            type="range"
+            min={config.p1Min}
+            max={config.p1Max}
+            step={config.p1Step}
+            value={config.p1Default}
+            data-sci-p1
+          />
+        </label>
+
+        <label class="sci-slider-group">
+          <div class="sci-slider-head">
+            <span class="sci-field-label mono">{config.p2Label}</span>
+            <span class="mono sci-slider-val" data-sci-p2-val>{config.p2Default}</span>
+          </div>
+          <input
+            type="range"
+            min={config.p2Min}
+            max={config.p2Max}
+            step={config.p2Step}
+            value={config.p2Default}
+            data-sci-p2
+          />
+        </label>
+
+        <label class="sci-slider-group">
+          <div class="sci-slider-head">
+            <span class="sci-field-label mono">{config.subLabel}</span>
+            <span class="mono sci-slider-val" data-sci-sub-val>{config.subDefault}</span>
+          </div>
+          <input
+            type="range"
+            min={config.subMin}
+            max={config.subMax}
+            step="1"
+            value={config.subDefault}
+            data-sci-sub
+          />
+        </label>
+      </div>
+
+      <div class="sci-actions">
+        <button type="button" class="btn sci-btn-sm" data-sci-impulse>
+          {config.kind === 'chaos' ? 'Trigger Impulse Wave' : 'Sweep High Harmonic'}
+        </button>
+        {
+          fullLabHref && (
+            <a class="btn sci-btn-sm" href={fullLabHref}>
+              All WASM Labs →
+            </a>
+          )
+        }
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+  interface SciLabConfig {
+    id: string;
+    kind: 'chaos' | 'fft';
+    wasmPath: string;
+    width: number;
+    height: number;
+    p1Default: number;
+    p2Default: number;
+    subDefault: number;
+    bloomAlpha: number;
+    bloomBlur: string;
+  }
+
+  interface SciWasmExports extends WebAssembly.Exports {
+    memory: WebAssembly.Memory;
+    sim_init(w: number, h: number, preset: number): number;
+    sim_reset(preset: number): void;
+    sim_step(dt: number, p1: number, p2: number, substeps: number): void;
+    sim_interact(nx: number, ny: number, strength: number): void;
+    sim_fb_ptr(): number;
+    sim_width(): number;
+    sim_height(): number;
+    sim_step_count(): number;
+    sim_checksum(): number;
+    sim_energy?: () => number;
+    sim_spread?: () => number;
+    sim_peak_hz?: () => number;
+    sim_peak_mag?: () => number;
+  }
+
+  const sciModuleCache = new Map<string, Promise<WebAssembly.Module>>();
+
+  function initScienceWasmLab(root: HTMLElement) {
+    if (root.dataset.sciBound === '1') return;
+    root.dataset.sciBound = '1';
+
+    const cfg: SciLabConfig = JSON.parse(root.dataset.labConfig || '{}');
+    const frame = root.querySelector<HTMLElement>('[data-sci-frame]');
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-sci-canvas]');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+
+    const simCanvas = document.createElement('canvas');
+    const simCtx = simCanvas.getContext('2d');
+    const bloomCanvas = document.createElement('canvas');
+    const bloomCtx = bloomCanvas.getContext('2d');
+    if (!simCtx || !bloomCtx) return;
+
+    const statusPill = root.querySelector<HTMLElement>('[data-sci-status]');
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-sci-play]');
+    const stepBtn = root.querySelector<HTMLButtonElement>('[data-sci-step]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-sci-reset]');
+    const impulseBtn = root.querySelector<HTMLButtonElement>('[data-sci-impulse]');
+    const presetBtns = root.querySelectorAll<HTMLButtonElement>('[data-sci-preset]');
+    const fpsEl = root.querySelector<HTMLElement>('[data-sci-fps]');
+    const msEl = root.querySelector<HTMLElement>('[data-sci-ms]');
+    const stepsEl = root.querySelector<HTMLElement>('[data-sci-steps]');
+    const m1El = root.querySelector<HTMLElement>('[data-sci-m1]');
+    const m2El = root.querySelector<HTMLElement>('[data-sci-m2]');
+    const memEl = root.querySelector<HTMLElement>('[data-sci-mem]');
+    const p1Input = root.querySelector<HTMLInputElement>('[data-sci-p1]');
+    const p2Input = root.querySelector<HTMLInputElement>('[data-sci-p2]');
+    const subInput = root.querySelector<HTMLInputElement>('[data-sci-sub]');
+    const p1Val = root.querySelector<HTMLElement>('[data-sci-p1-val]');
+    const p2Val = root.querySelector<HTMLElement>('[data-sci-p2-val]');
+    const subVal = root.querySelector<HTMLElement>('[data-sci-sub-val]');
+
+    let ex: SciWasmExports | null = null;
+    let imgData: ImageData | null = null;
+    let running = true;
+    let rafId = 0;
+    let preset = 0;
+    let p1 = cfg.p1Default;
+    let p2 = cfg.p2Default;
+    let substeps = cfg.subDefault;
+    let initPages = 0;
+    let lastFrameAt = performance.now();
+    let emaFps = 60;
+    let emaStepMs = 0;
+    let isDown = false;
+    let vigGrad: CanvasGradient | null = null;
+    let vigW = 0;
+    let vigH = 0;
+
+    function syncDisplaySize() {
+      const rect = frame?.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const tw = Math.max(320, Math.round(rect.width * dpr));
+      const th = Math.max(200, Math.round(rect.height * dpr));
+      if (canvas.width !== tw || canvas.height !== th) {
+        canvas.width = tw;
+        canvas.height = th;
+        vigGrad = null;
+      }
+    }
+
+    if (typeof ResizeObserver !== 'undefined' && frame) {
+      const ro = new ResizeObserver(() => {
+        syncDisplaySize();
+        if (ex && !running) renderFrame();
+      });
+      ro.observe(frame);
+    }
+
+    function updatePlayUi() {
+      if (playBtn) {
+        playBtn.textContent = running ? 'Pause' : 'Resume';
+        playBtn.setAttribute('aria-pressed', String(running));
+      }
+      if (statusPill && ex) {
+        statusPill.textContent = running ? 'LIVE · PURE-V WASM' : 'PAUSED';
+        statusPill.classList.toggle('sci-chip-live', running);
+      }
+    }
+
+    function composite() {
+      const dw = canvas.width;
+      const dh = canvas.height;
+      if (dw <= 0 || dh <= 0) return;
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      ctx.filter = 'none';
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(simCanvas, 0, 0, dw, dh);
+
+      const bw = bloomCanvas.width;
+      const bh = bloomCanvas.height;
+      if (bw > 0 && bh > 0) {
+        bloomCtx.globalCompositeOperation = 'source-over';
+        bloomCtx.imageSmoothingEnabled = true;
+        bloomCtx.imageSmoothingQuality = 'medium';
+        bloomCtx.clearRect(0, 0, bw, bh);
+        bloomCtx.drawImage(simCanvas, 0, 0, bw, bh);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = cfg.bloomAlpha;
+        ctx.filter = cfg.bloomBlur;
+        ctx.drawImage(bloomCanvas, 0, 0, dw, dh);
+        ctx.restore();
+      }
+
+      if (!vigGrad || vigW !== dw || vigH !== dh) {
+        vigW = dw;
+        vigH = dh;
+        const cx = dw * 0.5;
+        const cy = dh * 0.5;
+        const rOut = Math.hypot(cx, cy);
+        vigGrad = ctx.createRadialGradient(cx, cy, rOut * 0.72, cx, cy, rOut);
+        vigGrad.addColorStop(0, 'rgba(2, 4, 12, 0)');
+        vigGrad.addColorStop(1, 'rgba(2, 4, 12, 0.28)');
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = vigGrad;
+      ctx.fillRect(0, 0, dw, dh);
+    }
+
+    function renderFrame(stepMs?: number) {
+      if (!ex || !imgData) return;
+      const w = ex.sim_width() | 0;
+      const h = ex.sim_height() | 0;
+      const ptr = ex.sim_fb_ptr() >>> 0;
+      if (w <= 0 || h <= 0 || ptr === 0) return;
+
+      const view = new Uint8ClampedArray(ex.memory.buffer, ptr, w * h * 4);
+      imgData.data.set(view);
+      simCtx.putImageData(imgData, 0, 0);
+      composite();
+
+      const now = performance.now();
+      const dtF = Math.max(1, now - lastFrameAt);
+      lastFrameAt = now;
+      emaFps = emaFps * 0.88 + (1000 / dtF) * 0.12;
+      if (typeof stepMs === 'number') {
+        emaStepMs = emaStepMs === 0 ? stepMs : emaStepMs * 0.85 + stepMs * 0.15;
+      }
+
+      if (fpsEl) fpsEl.textContent = `${running ? Math.round(emaFps) : 0} FPS`;
+      if (msEl) msEl.textContent = `${emaStepMs.toFixed(2)} ms`;
+      if (stepsEl) stepsEl.textContent = ex.sim_step_count().toLocaleString();
+      if (cfg.kind === 'chaos') {
+        if (m1El && ex.sim_energy) m1El.textContent = ex.sim_energy().toFixed(2);
+        if (m2El && ex.sim_spread) m2El.textContent = `${(ex.sim_spread() * 100).toFixed(1)}%`;
+      } else {
+        if (m1El && ex.sim_peak_hz) m1El.textContent = `${ex.sim_peak_hz().toFixed(0)} Hz`;
+        if (m2El && ex.sim_peak_mag) m2El.textContent = ex.sim_peak_mag().toFixed(3);
+      }
+      if (memEl) {
+        const curPages = Math.round(ex.memory.buffer.byteLength / 65536);
+        const delta = curPages - initPages;
+        memEl.textContent = `${curPages} pg · ${delta === 0 ? '0 alloc' : `+${delta} pg`}`;
+      }
+    }
+
+    function stepOnce() {
+      if (!ex) return;
+      const t0 = performance.now();
+      ex.sim_step(0.016, p1, p2, substeps);
+      const t1 = performance.now();
+      renderFrame(t1 - t0);
+    }
+
+    function loop() {
+      if (running && ex) {
+        stepOnce();
+        rafId = window.requestAnimationFrame(loop);
+      } else {
+        rafId = 0;
+      }
+    }
+
+    function startLoop() {
+      if (running && !rafId) {
+        lastFrameAt = performance.now();
+        rafId = window.requestAnimationFrame(loop);
+      }
+    }
+
+    async function load() {
+      let modPromise = sciModuleCache.get(cfg.wasmPath);
+      if (!modPromise) {
+        modPromise = fetch(cfg.wasmPath)
+          .then((r) => {
+            if (!r.ok) throw new Error(`HTTP ${r.status} loading ${cfg.wasmPath}`);
+            return r.arrayBuffer();
+          })
+          .then((buf) => WebAssembly.compile(buf));
+        sciModuleCache.set(cfg.wasmPath, modPromise);
+      }
+      const mod = await modPromise;
+      const inst = await WebAssembly.instantiate(mod, {});
+      ex = inst.exports as SciWasmExports;
+
+      simCanvas.width = cfg.width;
+      simCanvas.height = cfg.height;
+      bloomCanvas.width = Math.max(64, cfg.width >> 1);
+      bloomCanvas.height = Math.max(40, cfg.height >> 1);
+      imgData = simCtx.createImageData(cfg.width, cfg.height);
+      syncDisplaySize();
+
+      const ok = ex.sim_init(cfg.width, cfg.height, preset);
+      if (ok !== 1) throw new Error(`sim_init failed for ${cfg.id}`);
+      initPages = Math.round(ex.memory.buffer.byteLength / 65536);
+
+      ex.sim_step(0.016, p1, p2, substeps);
+      ex.sim_step(0.016, p1, p2, substeps);
+      root.dataset.wasmReady = 'true';
+      updatePlayUi();
+      renderFrame(0);
+      startLoop();
+    }
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = Number(btn.dataset.sciPreset ?? '0');
+        preset = next;
+        presetBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        if (!ex) return;
+        ex.sim_reset(preset);
+        ex.sim_step(0.016, p1, p2, substeps);
+        renderFrame();
+      });
+    });
+
+    playBtn?.addEventListener('click', () => {
+      running = !running;
+      updatePlayUi();
+      if (running) startLoop();
+      else if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    });
+
+    stepBtn?.addEventListener('click', () => {
+      if (!ex) return;
+      running = false;
+      updatePlayUi();
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      stepOnce();
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      if (!ex) return;
+      ex.sim_reset(preset);
+      ex.sim_step(0.016, p1, p2, substeps);
+      renderFrame();
+    });
+
+    impulseBtn?.addEventListener('click', () => {
+      if (!ex) return;
+      if (cfg.kind === 'chaos') {
+        ex.sim_interact(0.5 + (Math.random() - 0.5) * 0.4, 0.45 + (Math.random() - 0.5) * 0.35, 1.8);
+      } else {
+        ex.sim_interact(0.68, 0.9, 1.0);
+      }
+      for (let i = 0; i < 4; i += 1) {
+        ex.sim_step(0.016, p1, p2, substeps);
+      }
+      renderFrame();
+    });
+
+    p1Input?.addEventListener('input', () => {
+      p1 = Number(p1Input.value);
+      if (p1Val) p1Val.textContent = p1.toFixed(2);
+    });
+    p2Input?.addEventListener('input', () => {
+      p2 = Number(p2Input.value);
+      if (p2Val) p2Val.textContent = cfg.kind === 'chaos' ? p2.toFixed(3) : p2.toFixed(2);
+    });
+    subInput?.addEventListener('input', () => {
+      substeps = Number(subInput.value);
+      if (subVal) subVal.textContent = String(substeps);
+    });
+
+    function pointerInteract(ev: PointerEvent) {
+      if (!ex) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const nx = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
+      ex.sim_interact(nx, ny, cfg.kind === 'chaos' ? 1.5 : 1.0);
+      if (!running) {
+        ex.sim_step(0.016, p1, p2, substeps);
+        renderFrame();
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (ev) => {
+      isDown = true;
+      frame?.classList.add('is-dragging');
+      try {
+        canvas.setPointerCapture(ev.pointerId);
+      } catch {}
+      pointerInteract(ev);
+    });
+    canvas.addEventListener('pointermove', (ev) => {
+      if (!isDown) return;
+      pointerInteract(ev);
+    });
+    const endPtr = (ev: PointerEvent) => {
+      if (!isDown) return;
+      isDown = false;
+      frame?.classList.remove('is-dragging');
+      try {
+        canvas.releasePointerCapture(ev.pointerId);
+      } catch {}
+    };
+    canvas.addEventListener('pointerup', endPtr);
+    canvas.addEventListener('pointercancel', endPtr);
+
+    load().catch((err) => {
+      console.error(err);
+      if (statusPill) statusPill.textContent = 'WASM LOAD ERROR';
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-sci-wasm-lab]').forEach(initScienceWasmLab);
+</script>
+
+<style>
+  .sci-wasm-lab {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+    padding: 1.35rem;
+  }
+
+  .sci-wasm-lab.accent-vsim {
+    border-top: 3px solid var(--accent-vsim);
+  }
+
+  .sci-wasm-lab.accent-vsl {
+    border-top: 3px solid var(--accent-vsl);
+  }
+
+  .sci-lab-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .sci-lab-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+
+  .sci-lab-title {
+    font-size: 1.02rem;
+    color: var(--ink-primary);
+  }
+
+  .sci-lab-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.18rem 0.55rem;
+    border-radius: 9999px;
+    background-color: var(--bg-muted);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-secondary);
+  }
+
+  .sci-playback {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+  }
+
+  .sci-btn {
+    padding: 0.42rem 0.82rem;
+    font-size: 0.84rem;
+  }
+
+  .sci-btn-sm {
+    padding: 0.42rem 0.8rem;
+    font-size: 0.82rem;
+  }
+
+  .sci-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.92fr);
+    gap: 1.2rem;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .sci-workspace {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .sci-viewport-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.68rem;
+    min-width: 0;
+  }
+
+  .sci-canvas-frame {
+    position: relative;
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: radial-gradient(circle at 50% 45%, #070d20 0%, #02040a 100%);
+    aspect-ratio: 16 / 10;
+    box-shadow:
+      0 18px 42px -18px rgba(2, 6, 23, 0.74),
+      0 0 0 1px rgba(56, 189, 248, 0.12),
+      0 0 36px -14px rgba(129, 140, 248, 0.22);
+  }
+
+  .sci-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .sci-overlay-top,
+  .sci-overlay-bottom {
+    position: absolute;
+    left: 0.65rem;
+    right: 0.65rem;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  .sci-overlay-top {
+    top: 0.65rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .sci-overlay-bottom {
+    bottom: 0.56rem;
+  }
+
+  .sci-canvas-frame.is-dragging .sci-overlay-top,
+  .sci-canvas-frame.is-dragging .sci-overlay-bottom {
+    opacity: 0.25;
+  }
+
+  .sci-chip {
+    font-size: 0.67rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 0.18rem 0.54rem;
+    border-radius: 9999px;
+    background: rgba(4, 10, 22, 0.68);
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    color: #e2e8f0;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .sci-chip-live {
+    border-color: rgba(56, 189, 248, 0.52);
+    color: #bae6fd;
+  }
+
+  .sci-overlay-bottom span {
+    display: inline-block;
+    font-size: 0.67rem;
+    padding: 0.18rem 0.56rem;
+    border-radius: 9999px;
+    background: rgba(4, 10, 22, 0.62);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    color: rgba(226, 232, 240, 0.9);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .sci-pill-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+  }
+
+  .sci-preset-pill {
+    padding: 0.34rem 0.72rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-muted);
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .sci-preset-pill:hover {
+    border-color: var(--accent-vsl);
+    color: var(--ink-primary);
+  }
+
+  .sci-preset-pill.active {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(99, 102, 241, 0.12));
+    border-color: var(--accent-vsl);
+    color: var(--ink-primary);
+  }
+
+  .accent-vsim .sci-preset-pill.active {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(236, 72, 153, 0.1));
+    border-color: var(--accent-vsim);
+  }
+
+  .sci-telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.48rem;
+  }
+
+  @media (max-width: 560px) {
+    .sci-telemetry-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sci-wasm-lab {
+      padding: 0.9rem;
+    }
+    .sci-overlay-bottom,
+    .sci-chip-desktop {
+      display: none;
+    }
+  }
+
+  .sci-tele-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.46rem 0.66rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-muted);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  .sci-tele-label {
+    font-size: 0.64rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+  }
+
+  .sci-tele-val {
+    font-size: 0.84rem;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sci-controls-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.88rem;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  .sci-ctrl-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .sci-desc {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.48;
+    color: var(--ink-secondary);
+  }
+
+  .sci-bin-meta {
+    font-size: 0.72rem;
+    color: var(--accent-vsl-hover);
+    font-weight: 600;
+  }
+
+  .accent-vsim .sci-bin-meta {
+    color: var(--accent-vsim);
+  }
+
+  .sci-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .sci-slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .sci-slider-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .sci-field-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+  }
+
+  .sci-slider-val {
+    font-size: 0.77rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sci-slider-group input[type='range'] {
+    width: 100%;
+    accent-color: var(--accent-vsl);
+    cursor: pointer;
+  }
+
+  .accent-vsim .sci-slider-group input[type='range'] {
+    accent-color: var(--accent-vsim);
+  }
+
+  .sci-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+  }
+</style>

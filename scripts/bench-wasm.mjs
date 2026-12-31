@@ -8,7 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-const REQUIRED_EXPORTS = [
+const FLUID_EXPORTS = [
   'memory',
   'sim_init',
   'sim_reset',
@@ -25,9 +25,77 @@ const REQUIRED_EXPORTS = [
   'sim_checksum',
 ];
 
+const CHAOS_EXPORTS = [
+  'memory',
+  'sim_init',
+  'sim_reset',
+  'sim_step',
+  'sim_interact',
+  'sim_fb_ptr',
+  'sim_width',
+  'sim_height',
+  'sim_step_count',
+  'sim_energy',
+  'sim_spread',
+  'sim_checksum',
+];
+
+const FFT_EXPORTS = [
+  'memory',
+  'sim_init',
+  'sim_reset',
+  'sim_step',
+  'sim_interact',
+  'sim_fb_ptr',
+  'sim_width',
+  'sim_height',
+  'sim_step_count',
+  'sim_peak_hz',
+  'sim_peak_mag',
+  'sim_checksum',
+];
+
 const TARGETS = [
-  { id: 'fluid_ns', wasmRel: 'public/wasm/fluid_ns.wasm', w: 224, h: 140 },
-  { id: 'fluid_lbm', wasmRel: 'public/wasm/fluid_lbm.wasm', w: 224, h: 140 },
+  {
+    id: 'fluid_ns',
+    kind: 'fluid',
+    wasmRel: 'public/wasm/fluid_ns.wasm',
+    w: 224,
+    h: 140,
+    presets: 4,
+    requiredExports: FLUID_EXPORTS,
+    stepArgs: [0.016, 0.0001, 2.0, 1],
+  },
+  {
+    id: 'fluid_lbm',
+    kind: 'fluid',
+    wasmRel: 'public/wasm/fluid_lbm.wasm',
+    w: 224,
+    h: 140,
+    presets: 4,
+    requiredExports: FLUID_EXPORTS,
+    stepArgs: [0.016, 0.0001, 2.0, 1],
+  },
+  {
+    id: 'vsim_chaos',
+    kind: 'chaos',
+    wasmRel: 'public/wasm/vsim_chaos.wasm',
+    w: 240,
+    h: 150,
+    presets: 3,
+    requiredExports: CHAOS_EXPORTS,
+    stepArgs: [0.016, 1.0, 0.002, 2],
+  },
+  {
+    id: 'vsl_fft',
+    kind: 'fft',
+    wasmRel: 'public/wasm/vsl_fft.wasm',
+    w: 224,
+    h: 140,
+    presets: 3,
+    requiredExports: FFT_EXPORTS,
+    stepArgs: [0.016, 1.0, 1.0, 1],
+  },
 ];
 
 function parseArgs(argv) {
@@ -56,6 +124,22 @@ function percentile(sorted, p) {
   return sorted[idx];
 }
 
+function assertFiniteTelemetry(spec, ex, preset) {
+  if (spec.kind === 'fluid') {
+    if (!Number.isFinite(ex.sim_kinetic_energy()) || !Number.isFinite(ex.sim_max_speed())) {
+      throw new Error(`${spec.id}: non-finite telemetry on preset ${preset}`);
+    }
+  } else if (spec.kind === 'chaos') {
+    if (!Number.isFinite(ex.sim_energy()) || !Number.isFinite(ex.sim_spread())) {
+      throw new Error(`${spec.id}: non-finite telemetry on preset ${preset}`);
+    }
+  } else if (spec.kind === 'fft') {
+    if (!Number.isFinite(ex.sim_peak_hz()) || !Number.isFinite(ex.sim_peak_mag())) {
+      throw new Error(`${spec.id}: non-finite telemetry on preset ${preset}`);
+    }
+  }
+}
+
 function benchOne(spec, opts) {
   const wasmPath = path.join(REPO_ROOT, spec.wasmRel);
   if (!fs.existsSync(wasmPath)) {
@@ -71,7 +155,7 @@ function benchOne(spec, opts) {
     throw new Error(`Expected 0 imports in ${spec.wasmRel}, found ${imports.length}`);
   }
   const exportNames = WebAssembly.Module.exports(mod).map((e) => e.name);
-  for (const req of REQUIRED_EXPORTS) {
+  for (const req of spec.requiredExports) {
     if (!exportNames.includes(req)) {
       throw new Error(`Missing export ${req} in ${spec.wasmRel}`);
     }
@@ -80,26 +164,30 @@ function benchOne(spec, opts) {
   const inst = new WebAssembly.Instance(mod, {});
   const ex = inst.exports;
 
-  // Verify presets, viz modes, splat & obstacle operations
-  for (let preset = 0; preset <= 3; preset += 1) {
+  // Verify presets & interactive entry points
+  for (let preset = 0; preset < spec.presets; preset += 1) {
     const ok = ex.sim_init(spec.w, spec.h, preset);
     if (ok !== 1) throw new Error(`${spec.id}: sim_init preset ${preset} failed`);
-    ex.sim_set_viz_mode(preset);
-    ex.sim_splat(0.5, 0.5, 1.2, -0.8, 0.9, 0.4, 0.2, 0.08);
-    ex.sim_set_obstacle(0.35, 0.5, 0.05, 1);
-    ex.sim_set_obstacle(0.35, 0.5, 0.05, 0);
-    ex.sim_step(0.016, 0.0001, 2.0, 1);
-    if (!Number.isFinite(ex.sim_kinetic_energy()) || !Number.isFinite(ex.sim_max_speed())) {
-      throw new Error(`${spec.id}: non-finite telemetry on preset ${preset}`);
+    if (spec.kind === 'fluid') {
+      ex.sim_set_viz_mode(preset);
+      ex.sim_splat(0.5, 0.5, 1.2, -0.8, 0.9, 0.4, 0.2, 0.08);
+      ex.sim_set_obstacle(0.35, 0.5, 0.05, 1);
+      ex.sim_set_obstacle(0.35, 0.5, 0.05, 0);
+    } else {
+      ex.sim_interact(0.42, 0.55, 0.8);
     }
+    ex.sim_step(...spec.stepArgs);
+    assertFiniteTelemetry(spec, ex, preset);
   }
 
-  // Re-initialize to canonical preset 0 (Karman Vortex Street) for timed benchmark
+  // Re-initialize to canonical preset 0 for timed benchmark
   ex.sim_init(spec.w, spec.h, 0);
-  ex.sim_set_viz_mode(0);
+  if (spec.kind === 'fluid') {
+    ex.sim_set_viz_mode(0);
+  }
 
   for (let i = 0; i < opts.warmupSteps; i += 1) {
-    ex.sim_step(0.016, 0.0001, 2.0, 1);
+    ex.sim_step(...spec.stepArgs);
   }
   const memBaseline = ex.memory.buffer.byteLength;
   const checksumBefore = ex.sim_checksum() >>> 0;
@@ -107,7 +195,7 @@ function benchOne(spec, opts) {
   const samples = [];
   for (let i = 0; i < opts.timedSteps; i += 1) {
     const t0 = performance.now();
-    ex.sim_step(0.016, 0.0001, 2.0, 1);
+    ex.sim_step(...spec.stepArgs);
     const t1 = performance.now();
     samples.push(t1 - t0);
   }
@@ -123,7 +211,7 @@ function benchOne(spec, opts) {
 
   // Zero-alloc stability loop across extra steps
   for (let i = 0; i < opts.stabilitySteps; i += 1) {
-    ex.sim_step(0.016, 0.0001, 2.0, 1);
+    ex.sim_step(...spec.stepArgs);
   }
   const memAfterStability = ex.memory.buffer.byteLength;
   if (memAfterStability !== memBaseline) {
@@ -167,8 +255,6 @@ function benchOne(spec, opts) {
     meanStepMs: Number(meanMs.toFixed(3)),
     sustainedFpsMedian: Number((1000 / Math.max(medianMs, 0.001)).toFixed(1)),
     sustainedFpsMean: Number((1000 / Math.max(meanMs, 0.001)).toFixed(1)),
-    kineticEnergy: Number(ex.sim_kinetic_energy().toFixed(4)),
-    maxSpeed: Number(ex.sim_max_speed().toFixed(4)),
     checksumBefore,
     checksumAfter,
   };
@@ -178,7 +264,7 @@ function main() {
   const opts = parseArgs(process.argv.slice(2));
   const results = TARGETS.map((t) => benchOne(t, opts));
 
-  console.log('\nVlang -> WASM Fluid Simulation Benchmark (0 host imports, 0 step allocations):');
+  console.log('\nVlang -> WASM Scientific Simulation Benchmark (0 host imports, 0 step allocations):');
   for (const r of results) {
     console.log(
       `  - ${r.id} (${r.grid}): median=${r.medianStepMs} ms (${r.sustainedFpsMedian} FPS), p95=${r.p95StepMs} ms, mean=${r.meanStepMs} ms (${r.sustainedFpsMean} FPS), raw=${r.rawBytes} B, gzip=${r.gzipBytes} B, mem=${r.memoryPages} pages (delta=${r.memoryDeltaBytes} B), steps=${r.totalStepsVerified}, checksum=${r.checksumBefore}->${r.checksumAfter}`,
