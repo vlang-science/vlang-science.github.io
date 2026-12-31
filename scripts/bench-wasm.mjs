@@ -26,8 +26,8 @@ const REQUIRED_EXPORTS = [
 ];
 
 const TARGETS = [
-  { id: 'fluid_ns', wasmRel: 'public/wasm/fluid_ns.wasm', w: 160, h: 100 },
-  { id: 'fluid_lbm', wasmRel: 'public/wasm/fluid_lbm.wasm', w: 160, h: 100 },
+  { id: 'fluid_ns', wasmRel: 'public/wasm/fluid_ns.wasm', w: 224, h: 140 },
+  { id: 'fluid_lbm', wasmRel: 'public/wasm/fluid_lbm.wasm', w: 224, h: 140 },
 ];
 
 function parseArgs(argv) {
