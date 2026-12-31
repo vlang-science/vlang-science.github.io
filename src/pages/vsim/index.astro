@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
+import ScienceWasmLab from '../../components/ScienceWasmLab.astro';
 import { ALL_PRODUCTS } from '../../data/ecosystem';
 import { VSIM_DATA } from '../../data/new-products';
 
@@ -25,13 +26,13 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'vsim')!;
         <p class="hero-lede">{prod.summary}</p>
         <div class="hero-actions">
           <a class="btn btn-vsim" href="/vsim/api/">API Reference</a>
-          <a class="btn btn-vsl" href="/simulations/">Live WASM Fluid Lab →</a>
+          <a class="btn btn-vsl" href="/simulations/">All WASM Labs →</a>
           <a class="btn" href={prod.releasesUrl} target="_blank" rel="noopener noreferrer">Release {prod.version}</a>
           <a class="btn" href={prod.repoUrl} target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           <a class="btn" href={prod.projectUrl} target="_blank" rel="noopener noreferrer">Roadmap (Project #8)</a>
           <a class="btn" href={`${prod.repoUrl}/tree/main/examples`} target="_blank" rel="noopener noreferrer">4 Runnable Examples</a>
           <a class="btn" href="#safety">Safety Interlock</a>
-          <a class="btn" href="#benchmarks">1.38M steps/s Benchmark</a>
+          <a class="btn" href="#benchmarks">13.09M env-steps/s</a>
         </div>
         <div class="hero-meta mono">
           <span><strong>Manifest:</strong> {prod.dependencies}</span>
@@ -98,28 +99,26 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'vsim')!;
     </div>
   </section>
 
-  <section id="wasm-fluid-bridge" class="section-tight" aria-labelledby="vsim-wasm-heading">
+  <section id="wasm-chaos-lab" class="section-tight" aria-labelledby="vsim-wasm-heading">
     <div class="container">
-      <div class="card callout-vsl" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
-        <div style="max-width: 68ch;">
-          <span class="eyebrow eyebrow-vsl">Browser Physics · Pure-V WebAssembly</span>
-          <h2 id="vsim-wasm-heading" style="margin-bottom: 0.4rem;">Interactive 2D Navier-Stokes &amp; Lattice Boltzmann Fluid Lab</h2>
-          <p style="margin-bottom: 0;">
-            Explore Vlang Science&apos;s freestanding <code>-b wasm -prod</code> physics kernels in the browser with zero host imports, SoA buffers, and real-time vorticity &amp; obstacle interaction.
-          </p>
-        </div>
-        <a class="btn btn-vsl" href="/simulations/">Open Fluid Lab →</a>
+      <div class="section-header">
+        <span class="eyebrow eyebrow-vsim">Live in Browser · Pure-V WebAssembly</span>
+        <h2 id="vsim-wasm-heading">Interactive Chaotic Physics &amp; N-Body Galaxy Merger Lab</h2>
+        <p>
+          Compiled straight from pure V (<code>src/wasm/vsim_chaos.v</code>) to freestanding WebAssembly with zero host imports, zero per-step heap allocations, RK4 double-pendulum ensemble divergence (<code>0.0002 rad</code>), and 120-body softened N-body orbital dynamics.
+        </p>
       </div>
+      <ScienceWasmLab kind="chaos" fullLabHref="/simulations/#chaos-lab" />
     </div>
   </section>
 
   <section id="benchmarks" class="section-tight" aria-labelledby="vsim-bench-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-vsim">2026-12-11 Pinned -prod Benchmarks</span>
-        <h2 id="vsim-bench-heading">CartPole RK4 &amp; Vectorized BatchEnv vs NumPy 2.5.5</h2>
+        <span class="eyebrow eyebrow-vsim">2026-12-31 Freshly Measured -prod Benchmarks (vsim#16)</span>
+        <h2 id="vsim-bench-heading">CartPole RK4 &amp; 4-Wide SoA BatchEnv vs NumPy 2.6.0</h2>
         <p>
-          Measured on AMD Ryzen 9 5900X (<code>taskset -c 0</code>, <code>V 0.5.3</code>, <code>-prod -no-prod-options -cc gcc -O3 -fno-lto</code>) against <code>Python 3.14.10 / NumPy 2.5.5</code>.
+          Measured on AMD Ryzen 9 5900X (<code>V 0.5.3 f6e6698</code>, <code>-prod -gc none</code>) against vectorized <code>Python 3.14.10 / NumPy 2.6.0</code> (64 envs × 4,000 steps RK4).
         </p>
       </div>
 
@@ -128,8 +127,8 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'vsim')!;
           <thead>
             <tr>
               <th>Workload</th>
-              <th>VSim {prod.version} (-prod)</th>
-              <th>NumPy 2.5.5 Comparison</th>
+              <th>VSim (-prod)</th>
+              <th>NumPy 2.6.0 Comparison</th>
               <th>Honest Notes</th>
             </tr>
           </thead>

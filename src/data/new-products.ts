@@ -158,6 +158,18 @@ export const VDL_DATA = {
   ] as ProductPackageRow[],
   benchmarks: [
     {
+      workload: 'Columnar mean+min+max (250,000 rows)',
+      measured: '0.276 ms',
+      comparator: 'Standalone pure-V columnar scan (vdl#44)',
+      notes: 'Ryzen 9 5900X, V 0.5.3 -prod -gc none; Pandas/Polars not installed locally.',
+    },
+    {
+      workload: 'SIMD filter_gt_f64 (250,000 rows)',
+      measured: '3.87 ms',
+      comparator: 'Standalone pure-V SIMD mask filter (vdl#44)',
+      notes: 'rolling_mean(16): 2.47 ms · filter+groupby+agg: 4.60 ms.',
+    },
+    {
       workload: 'CSV scan + type inference (100,000 rows)',
       measured: '8.129 ms',
       comparator: '14.7x speedup · 8.9x faster than Python csv (72.713 ms) · 10.7x faster than vlib/x/dataframe (87.106 ms)',
@@ -244,6 +256,12 @@ export const VSCIML_DATA = {
     },
   ] as ProductPackageRow[],
   benchmarks: [
+    {
+      workload: 'neural_ode_adjoint_vjp (analytical VJP)',
+      measured: '4.43 ms',
+      comparator: '46.8x speedup vs prior finite-diff / tape baseline (vsciml#14)',
+      notes: 'Reuses forward trajectory in fit with zero-alloc RK4 integration.',
+    },
     {
       workload: 'pinn_poisson_1d (200 epochs)',
       measured: '94.461 ms',
@@ -735,15 +753,15 @@ export const VSIM_DATA = {
   benchmarks: [
     {
       workload: 'CartPole RK4 (single env)',
-      measured: '1,386,411 steps/s',
-      comparator: 'NumPy 2.5.5: 81,130 steps/s (17.09x faster)',
-      notes: 'Ryzen 9 5900X single-core pinned (-prod -cc gcc -O3 -fno-lto).',
+      measured: '12,921,829 steps/s',
+      comparator: '1.60x faster than prior VSim (8,094,190 steps/s)',
+      notes: 'Ryzen 9 5900X, V 0.5.3 f6e6698, -prod -gc none (vsim#16).',
     },
     {
-      workload: 'CartPole BatchEnv (n=64, vtl.Tensor)',
-      measured: '604,683 env-steps/s',
-      comparator: 'NumPy 2.5.5: 1,065,791 env-steps/s (0.57x)',
-      notes: 'Honest baseline: batched SIMD tensor path is an active optimization target.',
+      workload: 'CartPole BatchEnv (64 envs x 4,000 steps, 4-wide SoA)',
+      measured: '13,092,773 env-steps/s',
+      comparator: 'NumPy 2.6.0: 1,128,819 env-steps/s (11.60x faster · 113.93x vs prior VSim)',
+      notes: 'Vectorized 4-wide SoA RK4 kernel replaces previous 604k env-steps/s (0.57x) baseline (vsim#16).',
     },
   ] as ProductBenchRow[],
   snippet: `import vsl.la
