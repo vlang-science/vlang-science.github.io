@@ -250,7 +250,7 @@ async function main() {
               );
             }
             await humansBtn.click();
-            await page.waitForSelector('[data-agent-panel][hidden]', { timeout: 5_000 });
+            await page.waitForSelector('[data-agent-panel]', { state: 'hidden', timeout: 5_000 });
           }
 
           const metrics = await page.evaluate(
