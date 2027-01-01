@@ -96,6 +96,7 @@ jobs:
         working-directory: site
         run: |
           node --test scripts/wasm-regression.test.mjs
+          node --test scripts/llms.test.mjs
           npm run bench:wasm
 
       - name: Build static site

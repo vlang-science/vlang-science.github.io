@@ -81,6 +81,24 @@ const REQUIRED_ROUTES = [
   'vsciml/api/search_index.js',
   'vsim/api/index.html',
   'vsim/api/search_index.js',
+  'llms.txt',
+  'llms-full.txt',
+  'index.md',
+  'architecture.md',
+  'simulations.md',
+  'vsl.md',
+  'vsl/getting-started.md',
+  'vtl.md',
+  'vtl/getting-started.md',
+  'vql.md',
+  'vpqc.md',
+  'langchainv.md',
+  'llama.v.md',
+  'science-mcp.md',
+  'vdl.md',
+  'vsciml.md',
+  'studio.md',
+  'vsim.md',
   'favicon.svg',
   'favicon.ico',
   '.nojekyll',
@@ -189,12 +207,45 @@ function verify() {
     }
   }
 
+  const llmsPath = path.join(distDir, 'llms.txt');
+  if (fs.existsSync(llmsPath)) {
+    const llmsContent = fs.readFileSync(llmsPath, 'utf8');
+    if (!llmsContent.startsWith('# Vlang Science\n')) {
+      errors.push('llms.txt must start with "# Vlang Science" H1 heading per llmstxt.org v2.1');
+    }
+    if (!/\n> .+/.test(llmsContent)) {
+      errors.push('llms.txt must contain a concise blockquote summary per llmstxt.org v2.1');
+    }
+    if (!llmsContent.includes('\n## Optional\n')) {
+      errors.push('llms.txt must contain an "## Optional" section per llmstxt.org v2.1');
+    }
+    if (/[\u2013\u2014]/.test(llmsContent)) {
+      errors.push('llms.txt must not contain em-dashes or en-dashes');
+    }
+    for (const m of llmsContent.matchAll(/\(https:\/\/vlang-science\.github\.io\/([^)\s]+\.(?:md|txt))\)/g)) {
+      const targetRel = m[1];
+      const targetFile = path.join(distDir, targetRel);
+      if (!fs.existsSync(targetFile) || fs.statSync(targetFile).size === 0) {
+        errors.push(`llms.txt references missing or empty file: ${targetRel}`);
+      }
+    }
+  }
+
   const htmlFiles = collectHtmlFiles(distDir);
   let checkedRefs = 0;
 
   for (const htmlFile of htmlFiles) {
     const relHtml = path.relative(distDir, htmlFile);
     const content = fs.readFileSync(htmlFile, 'utf8');
+
+    if (!relHtml.includes('/api/')) {
+      if (!/<link\b[^>]*rel=["']alternate["'][^>]*type=["']text\/markdown["']/i.test(content)) {
+        errors.push(`${relHtml}: missing <link rel="alternate" type="text/markdown" ...> discovery tag`);
+      }
+      if (!/<link\b[^>]*rel=["']describedby["'][^>]*href=["']https:\/\/vlang-science\.github\.io\/llms\.txt["']/i.test(content)) {
+        errors.push(`${relHtml}: missing <link rel="describedby" ... href="https://vlang-science.github.io/llms.txt"> tag`);
+      }
+    }
 
     const sanitized = content
       .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (tag) => {

@@ -26,6 +26,7 @@ const MIME_TYPES = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
 };
 
 const CORE_ROUTES = [
@@ -226,6 +227,31 @@ async function main() {
           const targetUrl = `${baseUrl}${route.path}`;
           await page.goto(targetUrl, { waitUntil: 'load', timeout: 30_000 });
           await page.waitForTimeout(200);
+
+          if ((route.path === '/' || route.path === '/vsl/') && theme === 'dark') {
+            const agentsBtn = page.locator('[data-agent-mode="agents"]');
+            const humansBtn = page.locator('[data-agent-mode="humans"]');
+            await agentsBtn.click();
+            await page.waitForSelector('[data-agent-panel]:not([hidden])', { timeout: 5_000 });
+            await page.waitForFunction(
+              () => {
+                const el = document.querySelector('[data-agent-preview] code');
+                return Boolean(el && el.textContent && el.textContent.includes('Source: https://vlang-science.github.io/'));
+              },
+              { timeout: 5_000 },
+            );
+            const agentOverflow = await page.evaluate(() => ({
+              scrollWidth: document.documentElement.scrollWidth,
+              innerWidth: window.innerWidth,
+            }));
+            if (agentOverflow.scrollWidth > agentOverflow.innerWidth) {
+              failures.push(
+                `${route.path} [${vp.name}/${theme}] For Agents panel overflow: scrollWidth=${agentOverflow.scrollWidth} > innerWidth=${agentOverflow.innerWidth}`,
+              );
+            }
+            await humansBtn.click();
+            await page.waitForSelector('[data-agent-panel][hidden]', { timeout: 5_000 });
+          }
 
           const metrics = await page.evaluate(
             ({ routePath, expectedTheme }) => {

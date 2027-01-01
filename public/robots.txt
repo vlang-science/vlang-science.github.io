@@ -2,3 +2,6 @@ User-agent: *
 Allow: /
 
 Sitemap: https://vlang-science.github.io/sitemap-index.xml
+# Machine-readable site index for AI agents (llmstxt.org v2.1):
+# https://vlang-science.github.io/llms.txt
+# https://vlang-science.github.io/llms-full.txt
