@@ -40,7 +40,7 @@ const heroShot = STUDIO_DATA.screenshots[1];
           <div class="hero-meta mono">
             <span><strong>Manifest:</strong> {prod.dependencies}</span>
             <span><strong>Desktop Shell:</strong> Vulpi v0.25.0+ (6-Tab Workbench · vulpi://app)</span>
-            <span><strong>Embedded Stack:</strong> 36 Kernels · Witty Terminal · SQLite · science-mcp v0.2.0</span>
+            <span><strong>Embedded Stack:</strong> 36 Kernels · Witty 0.0.17 (libwitty-vt) Terminal · SQLite · science-mcp v0.2.0</span>
           </div>
         </div>
 
@@ -51,10 +51,10 @@ const heroShot = STUDIO_DATA.screenshots[1];
               <span class="lh-dot lh-dot-honey"></span>
               <span class="lh-dot lh-dot-blue"></span>
             </div>
-            <span class="mono live-hero-title">Studio v0.3.0 · Live Visual Pipeline</span>
+            <span class="mono live-hero-title">Studio v0.3.1 · Live Visual Pipeline</span>
             <span class="badge badge-vulpi">Vulpi v0.25.0+</span>
           </div>
-          <a class="live-hero-frame" href="#live-gallery" aria-label="Jump to interactive Studio v0.3.0 screenshot gallery">
+          <a class="live-hero-frame" href="#live-gallery" aria-label="Jump to interactive Studio v0.3.1 screenshot gallery">
             <picture>
               <source srcset={heroShot.src} type="image/webp" />
               <img
@@ -76,7 +76,7 @@ const heroShot = STUDIO_DATA.screenshots[1];
                 alt="Veasel wearing an orange fox hoodie, the Vulpi mascot"
               />
               <p class="live-hero-note">
-                <strong>Native V desktop app, zero Electron overhead.</strong> 6 WCAG 2.2 AA tabs, Visual Node-Flow Canvas, Witty terminal, SQLite run tracker, and embedded <code>science-mcp</code> v0.2.0.
+                <strong>Native V desktop app, zero Electron overhead.</strong> 6 WCAG 2.2 AA tabs, Visual Node-Flow Canvas, Witty 0.0.17 terminal, SQLite run tracker, and embedded <code>science-mcp</code> v0.2.0.
               </p>
             </div>
             <div class="live-hero-links mono">
@@ -108,7 +108,7 @@ const heroShot = STUDIO_DATA.screenshots[1];
         <span class="eyebrow eyebrow-studio">Architecture Comparison · Honest Tradeoffs</span>
         <h2 id="studio-compare-heading">Vlang Science Studio vs Anaconda Navigator, Orange, RapidMiner, and JupyterLab</h2>
         <p>
-          Studio v0.3.0 targets fast local execution, deny-by-default safety, and integrated visual plus reactive workflows in one compiled binary. Traditional Python and JVM workbenches still hold much larger third-party plugin catalogs; this table compares concrete architectural differences directly.
+          Studio v0.3.1 targets fast local execution, deny-by-default safety, and integrated visual plus reactive workflows in one compiled binary. Traditional Python and JVM workbenches still hold much larger third-party plugin catalogs; this table compares concrete architectural differences directly.
         </p>
       </div>
 
@@ -117,7 +117,7 @@ const heroShot = STUDIO_DATA.screenshots[1];
           <thead>
             <tr>
               <th scope="col">Capability</th>
-              <th scope="col" class="col-studio">Vlang Science Studio v0.3.0</th>
+              <th scope="col" class="col-studio">Vlang Science Studio v0.3.1</th>
               <th scope="col">Anaconda Navigator</th>
               <th scope="col">Orange</th>
               <th scope="col">RapidMiner</th>
@@ -165,7 +165,7 @@ const heroShot = STUDIO_DATA.screenshots[1];
           <span class="eyebrow eyebrow-studio">Native Desktop Architecture · Powered by Vulpi</span>
           <h2 id="studio-vulpi-heading">Why Vlang Science Studio Runs on Vulpi</h2>
           <p class="vulpi-lede">
-            Instead of shipping a 150+ MB Electron shell, Studio v0.3.0 runs on <a href={STUDIO_DATA.vulpiSiteUrl} target="_blank" rel="noopener noreferrer"><strong>Vulpi v0.25.0+</strong></a>, combining native OS webviews, multi-window capability isolation, <code>@vulpi-apps/plugin-terminal</code> (Witty terminal), <code>plugin-sql</code> (SQLite Experiment &amp; Run Tracker), and in-process <code>science-mcp</code> v0.2.0.
+            Instead of shipping a 150+ MB Electron shell, Studio v0.3.1 runs on <a href={STUDIO_DATA.vulpiSiteUrl} target="_blank" rel="noopener noreferrer"><strong>Vulpi v0.25.0+</strong></a>, combining native OS webviews, multi-window capability isolation, <code>@vulpi-apps/plugin-terminal</code> (Witty 0.0.17 / <code>libwitty-vt</code>), <code>plugin-sql</code> (SQLite Experiment &amp; Run Tracker), and in-process <code>science-mcp</code> v0.2.0.
           </p>
 
           <div class="vulpi-pillars-grid">
@@ -227,7 +227,7 @@ const heroShot = STUDIO_DATA.screenshots[1];
   <section class="section-tight" aria-labelledby="studio-packages-heading">
     <div class="container">
       <div class="section-header">
-        <span class="eyebrow eyebrow-studio">Studio v0.3.0 Architecture · 6-Tab WCAG 2.2 AA Workbench</span>
+        <span class="eyebrow eyebrow-studio">Studio v0.3.1 Architecture · 6-Tab WCAG 2.2 AA Workbench</span>
         <h2 id="studio-packages-heading">Parallel DAG, Visual Pipeline Canvas, CRDT, .ipynb, Witty Terminal &amp; In-Process MCP</h2>
         <p>
           Runs 36 bounded kernels across all 10 Vlang Science domains with 10 curated 1-click pipeline templates, <code>sync.with_task_group</code> parallel DAG scheduling, <code>datatypes.crdt.TextCRDT</code> buffers, bidirectional <code>.ipynb</code> import/export, <code>@vulpi-apps/plugin-terminal</code>, <code>plugin-sql</code>, and in-process <code>science-mcp</code> v0.2.0.
