@@ -222,35 +222,35 @@ export const VSCIML_DATA = {
     {
       name: 'vsciml.pinn',
       target: 'Physics-Informed Neural Networks (1D Poisson & Heat)',
-      status: 'v0.1.1',
+      status: 'v0.1.2',
       summary:
         'solve_poisson_1d & solve_heat_1d using exact analytical derivative graphs in vtl.autograd with Adam and L-BFGS optimization.',
     },
     {
       name: 'vsciml.neural_ode',
       target: 'Continuous-Depth Neural ODEs + Adjoint Sensitivity',
-      status: 'v0.1.1',
+      status: 'v0.1.2',
       summary:
         'Pairs vtl.autograd vector fields with vsl.ode.solve_rk45 (Dormand-Prince 5(4)), including reverse adjoint sensitivity verified against finite differences.',
     },
     {
       name: 'vsciml.operators',
       target: 'Fourier Neural Operator (FNO-1D) & DeepONet',
-      status: 'v0.1.1',
+      status: 'v0.1.2',
       summary:
         'SpectralConv1d over vsl.fft PocketFFT with Parseval spectral gradients plus Branch-Trunk DeepONet built on vtl.nn.layers.',
     },
     {
       name: 'vsciml.sindy',
       target: 'Sparse Identification of Nonlinear Dynamics (STLSQ)',
-      status: 'v0.1.1',
+      status: 'v0.1.2',
       summary:
         'fit_stlsq, build_library, and estimate_derivatives backed by vsl.la.lstsq and vsl.ode.solve_rk45 trajectory rollout.',
     },
     {
       name: 'vsciml.uq',
       target: 'Laplace Posterior & Deep Ensembles',
-      status: 'v0.1.1',
+      status: 'v0.1.2',
       summary:
         'Bayesian Gauss-Newton Laplace approximation (fit_laplace_1d via vsl.la.lstsq), Deep Ensembles (vtl.stats), and 1-sigma / 2-sigma calibration checks.',
     },
@@ -724,28 +724,28 @@ export const VSIM_DATA = {
     {
       name: 'vsim.physics',
       target: 'Rigid-Body 2D/3D Dynamics & Benchmark Systems',
-      status: 'v0.1.1',
+      status: 'v0.2.0',
       summary:
         'Fixed-dt RK4 & symplectic semi-implicit Euler integrators, vsl.ode.solve_rk45 bridge, CartPole, DoublePendulum, Planar2LinkArm, and DifferentialDriveRobot with energy/momentum checks.',
     },
     {
       name: 'vsim.control',
       target: 'PID, Discrete LQR (vsl.la) & Box-Constrained MPC',
-      status: 'v0.1.1',
+      status: 'v0.2.0',
       summary:
         'Anti-windup PIDController, infinite-horizon DARE LQRController powered by vsl.la dense matrix algebra, and finite-horizon linear MPCController via adjoint projected gradient descent.',
     },
     {
       name: 'vsim.rl',
       target: 'Gymnasium Env, Vectorized BatchEnv & Policy Baselines',
-      status: 'v0.1.1',
+      status: 'v0.2.0',
       summary:
         'Gymnasium-style Env (reset(seed), step(action)), CartPoleEnv, PlanarArmReachEnv, BatchEnv backed by vtl.Tensor[f64], and deterministic-seed ReinforceAgent & TabularQLearningAgent.',
     },
     {
       name: 'vsim.safety',
       target: 'vlib/x/verify Formal Safety-Gate Proofs & SafetyInterlock',
-      status: 'v0.1.1',
+      status: 'v0.2.0',
       summary:
         'Defaults to DeploymentMode.simulation_only with vlib/x/verify exhaustive finite model proofs over the safety interlock. Blocks HardwareSink actuation unless BOTH -d vsim_allow_hardware_actuation AND a verified SHA-256 ValidationCertificate are provided.',
     },
