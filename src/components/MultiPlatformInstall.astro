@@ -42,17 +42,17 @@ const configByProduct: Record<
     eyebrow: 'Multi-Platform Distribution · Homebrew, AUR, Prebuilt Installers & Source',
     heading: 'Install Vlang Science Tools on macOS, Linux & Windows',
     subtitle:
-      'Install Vlang Science Studio v0.3.0, llama.v v0.2.1, and Science MCP v0.2.0 via our official Homebrew Tap, Arch Linux AUR packages, signed release installers/tarballs, or build from source with V 0.5.3.',
+      'Install Vlang Science Studio v0.3.1, llama.v v0.2.2, and Science MCP v0.2.0 via our official Homebrew Tap, Arch Linux AUR packages, signed release installers/tarballs, or build from source with V 0.5.3.',
     tabs: [
       {
         id: 'homebrew',
         label: 'Homebrew (macOS & Linux)',
         title: 'Install via vlang-science/homebrew-tap',
-        code: `# Vlang Science Studio v0.3.0 (macOS Cask / Linux Formula)
+        code: `# Vlang Science Studio v0.3.1 (macOS Cask / Linux Formula)
 brew install --cask vlang-science/tap/vlang-science-studio   # macOS
 brew install vlang-science/tap/vlang-science-studio          # Linux
 
-# llama.v v0.2.1 (macOS & Linux)
+# llama.v v0.2.2 (macOS & Linux)
 brew install vlang-science/tap/llama-v
 
 # Science MCP v0.2.0 (macOS & Linux)
@@ -60,8 +60,8 @@ brew install vlang-science/tap/science-mcp`,
         note: 'Backed by vlang-science/homebrew-tap with SHA256-verified release archives for Apple Silicon macOS and Linux x86_64.',
         links: [
           { label: 'vlang-science/homebrew-tap', href: DISTRIBUTION_REPOS.homebrewTapUrl },
-          { label: 'Studio v0.3.0', href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0' },
-          { label: 'llama.v v0.2.1', href: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.1' },
+          { label: 'Studio v0.3.1', href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.1' },
+          { label: 'llama.v v0.2.2', href: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.2' },
           { label: 'Science MCP v0.2.0', href: 'https://github.com/vlang-science/science-mcp/releases/tag/v0.2.0' },
         ],
       },
@@ -69,10 +69,10 @@ brew install vlang-science/tap/science-mcp`,
         id: 'aur',
         label: 'Arch Linux (AUR)',
         title: 'Install prebuilt binary packages from AUR',
-        code: `# Vlang Science Studio v0.3.0
+        code: `# Vlang Science Studio v0.3.1
 yay -S vlang-science-studio-bin
 
-# llama.v v0.2.1
+# llama.v v0.2.2
 yay -S llama-v-bin
 
 # Science MCP v0.2.0
@@ -89,15 +89,15 @@ yay -S science-mcp-bin`,
         id: 'installers',
         label: 'Prebuilt Installers & Tarballs',
         title: 'Verify SHA256SUMS after downloading release archives',
-        code: `# Studio v0.3.0: macOS Apple Silicon .dmg, Linux .deb/.AppImage/.tar.gz, Windows setup.exe/.zip (+ SHA256SUMS + CycloneDX SBOM)
-# llama.v v0.2.1: 7 native targets (Linux CPU/Vulkan/OpenCL, macOS ARM64 Metal/Vulkan/CPU, Windows CUDA + SHA256SUMS)
+        code: `# Studio v0.3.1: macOS Apple Silicon .dmg, Linux .deb/.AppImage/.tar.gz, Windows setup.exe/.zip (+ SHA256SUMS + CycloneDX SBOM)
+# llama.v v0.2.2: 7 native targets (Linux CPU/Vulkan/OpenCL, macOS ARM64 Metal/Vulkan/CPU, Windows CUDA + SHA256SUMS)
 # Science MCP v0.2.0: linux-x86_64 and macos-arm64 tarballs (+ SHA256SUMS)
 
 sha256sum -c SHA256SUMS --ignore-missing`,
-        note: 'Every GitHub release publishes verifiable SHA256SUMS checksums, and Studio v0.3.0 also ships a CycloneDX SBOM.',
+        note: 'Every GitHub release publishes verifiable SHA256SUMS checksums, and Studio v0.3.1 also ships a CycloneDX SBOM.',
         links: [
-          { label: 'Studio v0.3.0 Assets', href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0' },
-          { label: 'llama.v v0.2.1 Assets (7 targets)', href: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.1' },
+          { label: 'Studio v0.3.1 Assets', href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.1' },
+          { label: 'llama.v v0.2.2 Assets (7 targets)', href: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.2' },
           { label: 'Science MCP v0.2.0 Assets', href: 'https://github.com/vlang-science/science-mcp/releases/tag/v0.2.0' },
         ],
       },
@@ -127,7 +127,7 @@ v -prod -o science-mcp ~/.vmodules/science_mcp/cmd/science-mcp`,
     ],
   },
   studio: {
-    eyebrow: 'Multi-Platform Install · Studio v0.3.0',
+    eyebrow: 'Multi-Platform Install · Studio v0.3.1',
     heading: 'Install via Homebrew, Arch AUR, Native Installers, or Source',
     subtitle:
       'Choose a package manager or download verified native installers (macOS Apple Silicon .dmg, Linux .deb/.AppImage/.tar.gz, Windows setup.exe/.zip) with SHA256SUMS and CycloneDX SBOM.',
@@ -135,16 +135,16 @@ v -prod -o science-mcp ~/.vmodules/science_mcp/cmd/science-mcp`,
       {
         id: 'homebrew',
         label: 'Homebrew',
-        title: 'Install Vlang Science Studio v0.3.0 with Homebrew',
+        title: 'Install Vlang Science Studio v0.3.1 with Homebrew',
         code: `# macOS (Apple Silicon Cask)
 brew install --cask vlang-science/tap/vlang-science-studio
 
 # Linux (Homebrew Formula)
 brew install vlang-science/tap/vlang-science-studio`,
-        note: 'Maintained in vlang-science/homebrew-tap with pinned SHA256 checksums for Studio v0.3.0.',
+        note: 'Maintained in vlang-science/homebrew-tap with pinned SHA256 checksums for Studio v0.3.1.',
         links: [
           { label: 'vlang-science/homebrew-tap', href: DISTRIBUTION_REPOS.homebrewTapUrl },
-          { label: 'Studio v0.3.0 Release', href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0' },
+          { label: 'Studio v0.3.1 Release', href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.1' },
         ],
       },
       {
@@ -152,7 +152,7 @@ brew install vlang-science/tap/vlang-science-studio`,
         label: 'Arch Linux (AUR)',
         title: 'Install vlang-science-studio-bin on Arch Linux',
         code: `yay -S vlang-science-studio-bin`,
-        note: 'Installs the prebuilt v0.3.0 binary, desktop entry, and icon directly from the official GitHub Release.',
+        note: 'Installs the prebuilt v0.3.1 binary, desktop entry, and icon directly from the official GitHub Release.',
         links: [
           { label: 'AUR: vlang-science-studio-bin', href: DISTRIBUTION_REPOS.aurStudioUrl },
           { label: 'vlang-science/aur-package', href: DISTRIBUTION_REPOS.aurRepoUrl },
@@ -161,8 +161,8 @@ brew install vlang-science/tap/vlang-science-studio`,
       {
         id: 'installers',
         label: 'Direct Installers',
-        title: 'Verify Studio v0.3.0 installers & SBOM',
-        code: `# Download from https://github.com/vlang-science/studio/releases/tag/v0.3.0:
+        title: 'Verify Studio v0.3.1 installers & SBOM',
+        code: `# Download from https://github.com/vlang-science/studio/releases/tag/v0.3.1:
 # - macOS Apple Silicon: .dmg
 # - Linux x86_64:        .deb, .AppImage, .tar.gz
 # - Windows x64:         setup.exe, .zip
@@ -171,7 +171,7 @@ brew install vlang-science/tap/vlang-science-studio`,
 sha256sum -c SHA256SUMS --ignore-missing`,
         note: 'Zero bundled Chromium or Electron runtime; uses native OS webviews (WebKitGTK, WKWebView, WebView2).',
         links: [
-          { label: 'Studio v0.3.0 Release & SBOM', href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0' },
+          { label: 'Studio v0.3.1 Release & SBOM', href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.1' },
           { label: 'All Releases', href: 'https://github.com/vlang-science/studio/releases' },
         ],
       },
@@ -191,7 +191,7 @@ v install --git https://github.com/vulpi-apps/vulpi
     ],
   },
   'llama.v': {
-    eyebrow: 'Multi-Platform Install · llama.v v0.2.1',
+    eyebrow: 'Multi-Platform Install · llama.v v0.2.2',
     heading: 'Install llama.v via Homebrew, Arch AUR, 7 Prebuilt Targets, or Source',
     subtitle:
       'Single native binary providing drop-in llama-cli, llama-server, llama-bench, llama-embedding, and llama-tokenize dispatch via subcommand or argv[0] symlink.',
@@ -199,7 +199,7 @@ v install --git https://github.com/vulpi-apps/vulpi
       {
         id: 'homebrew',
         label: 'Homebrew (macOS & Linux)',
-        title: 'Install llama.v v0.2.1 via Homebrew Tap',
+        title: 'Install llama.v v0.2.2 via Homebrew Tap',
         code: `brew install vlang-science/tap/llama-v
 
 # Run CLI, OpenAI server, or built-in llama-bench
@@ -209,7 +209,7 @@ llama-v bench -m models/stories260K.gguf -o md`,
         note: 'Installs llama-v from vlang-science/homebrew-tap on macOS ARM64 and Linux x86_64.',
         links: [
           { label: 'vlang-science/homebrew-tap', href: DISTRIBUTION_REPOS.homebrewTapUrl },
-          { label: 'llama.v v0.2.1 Release', href: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.1' },
+          { label: 'llama.v v0.2.2 Release', href: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.2' },
         ],
       },
       {
@@ -220,7 +220,7 @@ llama-v bench -m models/stories260K.gguf -o md`,
 
 # Verify version & built-in subcommands
 llama-v --help`,
-        note: 'Installs the prebuilt Linux x86_64 binary packaged from the v0.2.1 GitHub release.',
+        note: 'Installs the prebuilt Linux x86_64 binary packaged from the v0.2.2 GitHub release.',
         links: [
           { label: 'AUR: llama-v-bin', href: DISTRIBUTION_REPOS.aurLlamaVUrl },
           { label: 'vlang-science/aur-package', href: DISTRIBUTION_REPOS.aurRepoUrl },
@@ -230,24 +230,24 @@ llama-v --help`,
         id: 'installers',
         label: 'Prebuilt Tarballs (7 Targets)',
         title: '7 native prebuilt targets + SHA256SUMS',
-        code: `# Download your target from https://github.com/vlang-science/llama.v/releases/tag/v0.2.1:
+        code: `# Download your target from https://github.com/vlang-science/llama.v/releases/tag/v0.2.2:
 # - Linux x86_64:  CPU, Vulkan, OpenCL
 # - macOS ARM64:   Metal, Vulkan, CPU
 # - Windows x86_64: CUDA
 # Plus SHA256SUMS checksum verification:
 
 sha256sum -c SHA256SUMS --ignore-missing
-tar -xzf llama-v-v0.2.1-*.tar.gz`,
+tar -xzf llama-v-*.tar.gz`,
         note: 'Create symlinks (llama-cli, llama-server, llama-bench, llama-embedding, llama-tokenize) to llama-v for 1:1 argv[0] drop-in dispatch.',
         links: [
-          { label: 'Download v0.2.1 Tarballs', href: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.1' },
+          { label: 'Download v0.2.2 Tarballs', href: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.2' },
           { label: 'Head-to-Head Benchmarks', href: 'https://github.com/vlang-science/llama.v/blob/main/docs/head-to-head-benchmark.md' },
         ],
       },
       {
         id: 'source',
         label: 'Build from Source',
-        title: 'Install V module or compile llama.v v0.2.1 from GitHub (V 0.5.3)',
+        title: 'Install V module or compile llama.v v0.2.2 from GitHub (V 0.5.3)',
         code: `# Install as a V library module (import llama_v.engine)
 v install --git https://github.com/vlang-science/llama.v
 

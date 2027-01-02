@@ -20,7 +20,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'llama.v')!;
 ---
 
 <BaseLayout
-  title="llama.v v0.2.1: Native LLM & Multimodal GGUF Inference Engine in V"
+  title="llama.v v0.2.2: Native LLM & Multimodal GGUF Inference Engine in V"
   description={prod.tagline}
 >
   <section class="section prod-hero">
@@ -42,11 +42,11 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'llama.v')!;
           <code>llama.v</code> is a 1:1 <code>llama.cpp</code> drop-in CLI, OpenAI + native HTTP server, built-in <code>llama-bench</code>, and Pure-V <code>llama_v.engine</code> module for GGUF v2/v3 text, vision, audio, and embedding inference built atop <a href="/vtl/">VTL</a> and <a href="/vsl/">VSL</a> across CPU, Vulkan, NVIDIA CUDA, Apple Metal, and OpenCL.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-llamav" href="#install">Install v0.2.1</a>
+          <a class="btn btn-llamav" href="#install">Install v0.2.2</a>
           <a class="btn" href="#benchmarks">v0.2.0 Benchmarks</a>
           <a class="btn" href="#dropin-cli">1:1 CLI &amp; OpenAI Server</a>
           <a class="btn" href={LLAMAV_META.releaseUrl} target="_blank" rel="noopener noreferrer">
-            Release v0.2.1 ↗
+            Release v0.2.2 ↗
           </a>
           <a class="btn" href={LLAMAV_META.benchmarkUrl} target="_blank" rel="noopener noreferrer">
             head-to-head-benchmark.md ↗
@@ -118,7 +118,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'llama.v')!;
 
   <section id="install" class="section-tight" aria-labelledby="llamav-install-heading">
     <div class="container">
-      <h2 id="llamav-install-heading" class="sr-only">Multi-Platform Installation for llama.v v0.2.1</h2>
+      <h2 id="llamav-install-heading" class="sr-only">Multi-Platform Installation for llama.v v0.2.2</h2>
       <MultiPlatformInstall product="llama.v" accent="llamav" />
     </div>
   </section>
@@ -289,7 +289,7 @@ const prod = ALL_PRODUCTS.find((p) => p.id === 'llama.v')!;
           Originally created by <a href={LLAMAV_META.creatorUrl} target="_blank" rel="noopener noreferrer">@james-yusuke</a> ({LLAMAV_META.creatorName}) under the <a href={LLAMAV_META.licenseUrl} target="_blank" rel="noopener noreferrer">{LLAMAV_META.license}</a> (<code>{LLAMAV_META.copyright}</code>), <code>llama.v</code> is maintained within Vlang Science under <a href={LLAMAV_META.projectUrl} target="_blank" rel="noopener noreferrer">Project #9</a>. Upstream LangChainV also integrates an opt-in <a href="/langchainv/"><code>langchainv.llms.llamav</code></a> adapter for local GGUF workflows.
         </p>
         <div class="attr-links">
-          <a class="btn btn-llamav" href={LLAMAV_META.releaseUrl} target="_blank" rel="noopener noreferrer">Release v0.2.1</a>
+          <a class="btn btn-llamav" href={LLAMAV_META.releaseUrl} target="_blank" rel="noopener noreferrer">Release v0.2.2</a>
           <a class="btn" href={LLAMAV_META.repoUrl} target="_blank" rel="noopener noreferrer">vlang-science/llama.v</a>
           <a class="btn" href={LLAMAV_META.readmeJaUrl} target="_blank" rel="noopener noreferrer">日本語 (README-ja.md)</a>
           <a class="btn" href={LLAMAV_META.engineParityUrl} target="_blank" rel="noopener noreferrer">Engine Parity Ledger</a>

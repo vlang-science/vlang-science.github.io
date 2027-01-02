@@ -35,13 +35,13 @@ export interface LlamaVDropInSurface {
 }
 
 export const LLAMAV_META = {
-  version: 'v0.2.1',
+  version: 'v0.2.2',
   creatorName: 'Yuu',
   creatorUrl: 'https://github.com/james-yusuke',
   copyright: 'Copyright (c) 2026 Yuu',
   license: 'MIT License',
   repoUrl: 'https://github.com/vlang-science/llama.v',
-  releaseUrl: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.1',
+  releaseUrl: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.2',
   projectUrl: 'https://github.com/orgs/vlang-science/projects/9',
   readmeJaUrl: 'https://github.com/vlang-science/llama.v/blob/main/README-ja.md',
   engineParityUrl: 'https://github.com/vlang-science/llama.v/blob/main/docs/engine-parity.md',

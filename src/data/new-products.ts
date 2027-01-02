@@ -116,42 +116,42 @@ export const VDL_DATA = {
     {
       name: 'vdl.series',
       target: 'Typed Columnar Series[T], LSB Null Bitmaps, vlib/intern & vlib/x/sketches',
-      status: 'v0.2.0',
+      status: 'v0.3.1',
       summary:
         'Contiguous f64, i64, string (with vlib/intern string interning), and bool columns with Arrow/Parquet LSB-first ValidityBitmap, vlib/x/sketches cardinality/frequency summaries, portable vlib/simd, and vsl.la / vsl.stats reductions.',
     },
     {
       name: 'vdl.frame',
       target: 'Schema-Validated DataFrame, GroupBy & Joins',
-      status: 'v0.2.0',
+      status: 'v0.3.1',
       summary:
         'select, drop, with_column, zero-alloc RowView filter, sort, group_by (sum/mean/min/max/count), sync.parallel_for aggregations, and hash inner/left join.',
     },
     {
       name: 'vdl.io',
       target: 'CSV, JSONL, Arrow IPC & Bounded Parquet Subset',
-      status: 'v0.2.0',
+      status: 'v0.3.1',
       summary:
         'Bounded CSV (vlib/encoding/csv) & JSONL (vlib/x/json2), Apache Arrow IPC Stream/File (ARROW1 + FlatBuffers), and bounded Parquet decompression (PAR1 + Thrift Compact + PLAIN/RLE_DICTIONARY + UNCOMPRESSED/SNAPPY/ZSTD); vdl.io.codecs kept as compat alias.',
     },
     {
       name: 'vdl.lazy',
-      target: 'Lazy Logical Plan & Query Optimizer',
-      status: 'v0.2.0',
+      target: 'Lazy Logical Plan, QueryScratch (vlib/arena) & Query Optimizer',
+      status: 'v0.3.1',
       summary:
-        'LazyFrame (Scan -> Filter -> Project -> Aggregate -> Limit) with predicate pushdown, top-down projection pruning, and explain().',
+        'LazyFrame (Scan -> Filter -> Project -> Aggregate -> Limit) with predicate pushdown, top-down projection pruning, arena-backed QueryScratch, and explain().',
     },
     {
       name: 'vdl.interop',
       target: 'V Stdlib, VSL & Optional VTL Bridges',
-      status: 'v0.2.0',
+      status: 'v0.3.1',
       summary:
         'Bidirectional vlib/x/dataframe conversions, vsl.la.Matrix[f64] / []f64 bridges, and optional -d vdl_vtl vtl.Tensor[f64] bridge.',
     },
     {
       name: 'vdl.vector',
       target: 'RAG & Scientific Vector Similarity Tables',
-      status: 'v0.2.0',
+      status: 'v0.3.1',
       summary:
         'VectorTable cosine & L2 similarity search powered by vsl.la dot/norm paired with typed DataFrame metadata filtering.',
     },
@@ -349,7 +349,7 @@ export interface StudioComparisonRow {
 
 export const STUDIO_DATA = {
   latestReleaseUrl: 'https://github.com/vlang-science/studio/releases/latest',
-  v030ReleaseUrl: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0',
+  v030ReleaseUrl: 'https://github.com/vlang-science/studio/releases/tag/v0.3.1',
   allReleasesUrl: 'https://github.com/vlang-science/studio/releases',
   vulpiSiteUrl: 'https://vulpi-apps.github.io/',
   vulpiRepoUrl: 'https://github.com/vulpi-apps/vulpi',
@@ -475,7 +475,7 @@ export const STUDIO_DATA = {
     },
     {
       capability: 'Terminal & Experiment Tracker',
-      studio: 'Embedded Witty VT terminal (@vulpi-apps/plugin-terminal) + SQLite tracker (plugin-sql)',
+      studio: 'Embedded Witty 0.0.17 (libwitty-vt) VT terminal (@vulpi-apps/plugin-terminal) + SQLite tracker (plugin-sql)',
       anaconda: 'Opens external OS terminal; no built-in experiment tracker',
       orange: 'No embedded terminal or SQLite run history tracker',
       rapidminer: 'Proprietary repository and execution history; no VT terminal',
@@ -499,7 +499,7 @@ export const STUDIO_DATA = {
     },
     {
       capability: 'License & Maturity Honesty',
-      studio: 'MIT open source (v0.3.0 alpha; focused 36-kernel typed surface, growing catalog)',
+      studio: 'MIT open source (v0.3.1 alpha; focused 36-kernel typed surface, growing catalog)',
       anaconda: 'Mixed OSS packages; commercial ToS applies to larger organizations',
       orange: 'GPL-3.0 open source; mature educational and data-mining widget ecosystem',
       rapidminer: 'Commercial / Altair platform with tiered feature licensing',
@@ -513,7 +513,7 @@ export const STUDIO_DATA = {
       formats: ['.deb', '.AppImage', '.tar.gz'],
       runtimeNote: 'Uses system WebKitGTK with zero bundled browser engine. Also on Homebrew & Arch AUR (vlang-science-studio-bin).',
       buttonLabel: 'Download for Linux',
-      href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0',
+      href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.1',
       badgeText: 'x86_64 · Native GTK',
     },
     {
@@ -522,7 +522,7 @@ export const STUDIO_DATA = {
       formats: ['Apple Silicon .dmg'],
       runtimeNote: 'Uses native macOS WKWebView with crisp Retina rendering. Also via brew install --cask vlang-science/tap/vlang-science-studio.',
       buttonLabel: 'Download for macOS',
-      href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0',
+      href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.1',
       badgeText: 'Apple Silicon · WKWebView',
     },
     {
@@ -531,7 +531,7 @@ export const STUDIO_DATA = {
       formats: ['setup.exe', '.zip'],
       runtimeNote: 'Uses built-in Edge WebView2 for instant cold starts. Ships with SHA256SUMS and CycloneDX SBOM.',
       buttonLabel: 'Download for Windows',
-      href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.0',
+      href: 'https://github.com/vlang-science/studio/releases/tag/v0.3.1',
       badgeText: 'x64 · WebView2',
     },
   ] as StudioPlatformDownload[],
@@ -554,37 +554,37 @@ export const STUDIO_DATA = {
     },
     {
       title: 'First-Party Plugins & In-Process MCP',
-      detail: 'Combines @vulpi-apps/plugin-terminal (native Witty terminal), plugin-sql (SQLite Experiment & Run Tracker), and in-process science-mcp v0.2.0.',
+      detail: 'Combines @vulpi-apps/plugin-terminal (native Witty 0.0.17 / libwitty-vt terminal), plugin-sql (SQLite Experiment & Run Tracker), and in-process science-mcp v0.2.0.',
     },
   ] as StudioVulpiPillar[],
   packages: [
     {
       name: 'studio.core',
       target: 'Parallel DAG (sync.with_task_group), CRDT Buffers & 36 Bounded Kernels',
-      status: 'v0.3.0',
+      status: 'v0.3.1',
       summary:
         'Parallel reactive DAG scheduler via sync.with_task_group, collaborative CRDT buffers via datatypes.crdt.TextCRDT, bidirectional .ipynb codec, 36 bounded kernels across all 10 domains, and SandboxPolicy (allow_shell=false, allow_network=false, allow_arbitrary_codegen=false).',
     },
     {
       name: 'studio.viz & pipeline',
       target: 'Visual Node-Flow Pipeline Canvas & WCAG 2.2 AA SVGs',
-      status: 'v0.3.0',
+      status: 'v0.3.1',
       summary:
         'Visual Node-Flow Pipeline Canvas with 10 curated 1-click domain templates plus accessible SVGs (role="img", <title>, <desc>, light/dark CSS tokens, >=4.5:1 contrast) for plots, tensors, Bloch/QEC syndromes, read-only PQC reports, and AI traces.',
     },
     {
       name: 'studio.server',
       target: '127.0.0.1 CSRF Server, In-Process science-mcp v0.2.0 & Static Export',
-      status: 'v0.3.0',
+      status: 'v0.3.1',
       summary:
         'Loopback-only HTTP server with Host + Origin CSRF checks, mounted in-process science-mcp v0.2.0 (/mcp and Server Card), plus zero-script static HTML/SVG and .ipynb export.',
     },
     {
       name: 'studio.desktop',
-      target: '6-Tab Vulpi v0.25.0+ Desktop App, Witty Terminal & SQLite Tracker',
+      target: '6-Tab Vulpi v0.25.0+ Desktop App, Witty 0.0.17 Terminal & SQLite Tracker',
       status: 'Vulpi v0.25.0+',
       summary:
-        '6-tab WCAG 2.2 AA workbench routing studio.* commands over vulpi.ipc.Router, embedded native Witty terminal (@vulpi-apps/plugin-terminal), SQLite Experiment & Run Tracker (plugin-sql), and multi-window capability isolation.',
+        '6-tab WCAG 2.2 AA workbench routing studio.* commands over vulpi.ipc.Router, embedded native Witty 0.0.17 (libwitty-vt) terminal (@vulpi-apps/plugin-terminal), SQLite Experiment & Run Tracker (plugin-sql), and multi-window capability isolation.',
     },
   ] as ProductPackageRow[],
   benchmarks: [
@@ -724,28 +724,28 @@ export const VSIM_DATA = {
     {
       name: 'vsim.physics',
       target: 'Rigid-Body 2D/3D Dynamics & Benchmark Systems',
-      status: 'v0.2.0',
+      status: 'v0.2.1',
       summary:
         'Fixed-dt RK4 & symplectic semi-implicit Euler integrators, vsl.ode.solve_rk45 bridge, CartPole, DoublePendulum, Planar2LinkArm, and DifferentialDriveRobot with energy/momentum checks.',
     },
     {
       name: 'vsim.control',
       target: 'PID, Discrete LQR (vsl.la) & Box-Constrained MPC',
-      status: 'v0.2.0',
+      status: 'v0.2.1',
       summary:
         'Anti-windup PIDController, infinite-horizon DARE LQRController powered by vsl.la dense matrix algebra, and finite-horizon linear MPCController via adjoint projected gradient descent.',
     },
     {
       name: 'vsim.rl',
-      target: 'Gymnasium Env, Vectorized BatchEnv & Policy Baselines',
-      status: 'v0.2.0',
+      target: 'Gymnasium Env, Vectorized BatchEnv, RolloutScratch & Policy Baselines',
+      status: 'v0.2.1',
       summary:
-        'Gymnasium-style Env (reset(seed), step(action)), CartPoleEnv, PlanarArmReachEnv, BatchEnv backed by vtl.Tensor[f64], and deterministic-seed ReinforceAgent & TabularQLearningAgent.',
+        'Gymnasium-style Env (reset(seed), step(action)), CartPoleEnv, PlanarArmReachEnv, BatchEnv backed by vtl.Tensor[f64], arena-backed RolloutScratch (vlib/arena), and deterministic-seed ReinforceAgent & TabularQLearningAgent.',
     },
     {
       name: 'vsim.safety',
       target: 'vlib/x/verify Formal Safety-Gate Proofs & SafetyInterlock',
-      status: 'v0.2.0',
+      status: 'v0.2.1',
       summary:
         'Defaults to DeploymentMode.simulation_only with vlib/x/verify exhaustive finite model proofs over the safety interlock. Blocks HardwareSink actuation unless BOTH -d vsim_allow_hardware_actuation AND a verified SHA-256 ValidationCertificate are provided.',
     },
