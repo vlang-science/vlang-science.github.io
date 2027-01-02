@@ -61,7 +61,7 @@ export type ProductId =
   | 'science-mcp'
   | 'vsim';
 
-export type MaturityTier = 'beta' | 'alpha' | 'pre-audit-gate' | 'vertical-slice';
+export type MaturityTier = 'stable' | 'beta' | 'alpha' | 'pre-audit-gate' | 'vertical-slice';
 
 export interface EcosystemProduct {
   id: ProductId;
@@ -235,7 +235,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     id: 'vsl',
     name: 'VSL',
     fullName: 'The V Scientific Library',
-    version: 'v0.2.0-beta.9',
+    version: 'v0.2.0',
     tagline:
       'High-performance numerical methods, BLAS/LAPACK, FFT, special functions, statistics, STFT/signal, classical ML, and GPU compute backends in V.',
     summary:
@@ -247,7 +247,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     gettingStartedPath: '/vsl/getting-started/',
     apiPath: '/vsl/api/',
     repoUrl: 'https://github.com/vlang-science/vsl',
-    releasesUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0-beta.9',
+    releasesUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0',
     benchmarksUrl: 'https://github.com/vlang-science/vsl/tree/main/benchmarks',
     installCmd: 'v install vsl',
     installGitCmd: 'v install --git https://github.com/vlang-science/vsl',
@@ -261,7 +261,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     id: 'vtl',
     name: 'VTL',
     fullName: 'The V Tensor Library',
-    version: 'v0.2.0-beta.9',
+    version: 'v0.2.0',
     tagline:
       'N-dimensional tensors, reverse-mode & functional autograd, transformers, GGUF Q4_0/Q8_0 inference, and VSL-backed CPU, CUDA, and Vulkan compute paths.',
     summary:
@@ -273,7 +273,7 @@ export const PROJECTS: Record<'vsl' | 'vtl', ProjectMeta> = {
     gettingStartedPath: '/vtl/getting-started/',
     apiPath: '/vtl/api/',
     repoUrl: 'https://github.com/vlang-science/vtl',
-    releasesUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0-beta.9',
+    releasesUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0',
     benchmarksUrl: 'https://github.com/vlang-science/vtl/tree/main/benchmarks',
     installCmd: 'v install vtl',
     installGitCmd: 'v install --git https://github.com/vlang-science/vtl',
@@ -350,9 +350,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VSL',
     fullName: 'The V Scientific Library',
     domain: 'Numerical Methods & Compute',
-    version: 'v0.2.0-beta.9',
-    maturityTier: 'beta',
-    maturityLabel: 'beta · v0.2.0-beta.9',
+    version: 'v0.2.0',
+    maturityTier: 'stable',
+    maturityLabel: 'stable · v0.2.0',
     tagline:
       'Pure-V BLIS AVX2+FMA BLAS, blocked LAPACK, zero-alloc SparseLU/CG/GMRES, PocketFFT, RK45, STFT, classical ML, and vsl.compute.',
     summary:
@@ -362,7 +362,7 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vsl/',
     apiPath: '/vsl/api/',
     repoUrl: 'https://github.com/vlang-science/vsl',
-    releasesUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0-beta.9',
+    releasesUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0',
     projectNumber: '#2',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/2',
     dependencies: 'dependencies: []',
@@ -381,9 +381,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VTL',
     fullName: 'The V Tensor Library',
     domain: 'Tensors, Autograd & Deep Learning',
-    version: 'v0.2.0-beta.9',
-    maturityTier: 'beta',
-    maturityLabel: 'beta · v0.2.0-beta.9',
+    version: 'v0.2.0',
+    maturityTier: 'stable',
+    maturityLabel: 'stable · v0.2.0',
     tagline:
       'Strided Tensor[T], reverse-mode & functional autograd, Tiled Causal SDPA + KVCache, RoPE/SwiGLU, and GGUF Q4_0/Q8_0 inference.',
     summary:
@@ -393,10 +393,10 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vtl/',
     apiPath: '/vtl/api/',
     repoUrl: 'https://github.com/vlang-science/vtl',
-    releasesUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0-beta.9',
+    releasesUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0',
     projectNumber: '#1 / #3',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/1',
-    dependencies: "['vsl@v0.2.0-beta.9']",
+    dependencies: "['vsl@v0.2.0']",
     installCmd: 'v install --git https://github.com/vlang-science/vtl',
     highlights: [
       '135.32 GFLOP/s f32 matmul, SIMD RMSNorm (0.066 ms, 15.80 GB/s, 2.42x vs NumPy, 1.06x vs C)',
@@ -505,9 +505,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VDL',
     fullName: 'The V Data Library',
     domain: 'Columnar DataFrames, Arrow & Parquet',
-    version: 'v0.2.0',
+    version: 'v0.3.0',
     maturityTier: 'alpha',
-    maturityLabel: 'alpha · v0.2.0',
+    maturityLabel: 'alpha · v0.3.0',
     tagline:
       'Typed columnar Series & DataFrames with LSB-first null bitmaps, Arrow IPC, Parquet subset (Zstd/Snappy/RLE), lazy predicate pushdown, and RAG vector tables.',
     summary:
@@ -517,10 +517,10 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vdl/',
     apiPath: '/vdl/api/',
     repoUrl: 'https://github.com/vlang-science/vdl',
-    releasesUrl: 'https://github.com/vlang-science/vdl/releases/tag/v0.2.0',
+    releasesUrl: 'https://github.com/vlang-science/vdl/releases/tag/v0.3.0',
     projectNumber: '#7',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/7',
-    dependencies: "['vsl@v0.2.0-beta.8'] (optional -d vdl_vtl)",
+    dependencies: "['vsl@v0.2.0-beta.7'] (optional -d vdl_vtl)",
     installCmd: 'v install --git https://github.com/vlang-science/vdl',
     highlights: [
       'CSV scan + type inference (100k rows): 8.129 ms (14.7x speedup, 8.9x vs Python csv, 10.7x vs vlib/x/dataframe)',
@@ -536,9 +536,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VSciML',
     fullName: 'V Scientific Machine Learning',
     domain: 'PINNs, Neural ODEs & Operators',
-    version: 'v0.1.1',
+    version: 'v0.1.2',
     maturityTier: 'vertical-slice',
-    maturityLabel: 'v0.1.1 vertical slice',
+    maturityLabel: 'v0.1.2 vertical slice',
     tagline:
       'PINNs, continuous adjoint Neural ODEs, FNO-1D spectral operators, DeepONet, SINDy sparse discovery, and Laplace/Ensemble UQ atop VSL & VTL.',
     summary:
@@ -548,10 +548,10 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vsciml/',
     apiPath: '/vsciml/api/',
     repoUrl: 'https://github.com/vlang-science/vsciml',
-    releasesUrl: 'https://github.com/vlang-science/vsciml/releases/tag/v0.1.1',
+    releasesUrl: 'https://github.com/vlang-science/vsciml/releases/tag/v0.1.2',
     projectNumber: '#7',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/7',
-    dependencies: "['vsl@v0.2.0-beta.8', 'vtl@v0.2.0-beta.8']",
+    dependencies: "['vsl@v0.2.0-beta.7', 'vtl@v0.2.0-beta.7']",
     installCmd: 'v install --git https://github.com/vlang-science/vsciml',
     highlights: [
       '1D Poisson PINN (rel L2 = 0.004170) & continuous adjoint Neural ODE (378x vs Python)',
@@ -627,9 +627,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'VSim',
     fullName: 'V Physics, Robotics, Control & RL Simulator',
     domain: 'Robotics Physics, Control & RL',
-    version: 'v0.1.1',
+    version: 'v0.2.0',
     maturityTier: 'vertical-slice',
-    maturityLabel: 'v0.1.1 vertical slice',
+    maturityLabel: 'v0.2.0 vertical slice',
     tagline:
       'Rigid-body RK4/symplectic dynamics with portable vlib/simd + sync.parallel_for, PID/LQR/MPC controllers, Gymnasium Env & vtl.Tensor BatchEnv RL, and vlib/x/verify formally proven simulation-only SafetyInterlock.',
     summary:
@@ -639,10 +639,10 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     sitePath: '/vsim/',
     apiPath: '/vsim/api/',
     repoUrl: 'https://github.com/vlang-science/vsim',
-    releasesUrl: 'https://github.com/vlang-science/vsim/releases/tag/v0.1.1',
+    releasesUrl: 'https://github.com/vlang-science/vsim/releases/tag/v0.2.0',
     projectNumber: '#8',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/8',
-    dependencies: "['vsl@v0.2.0-beta.8', 'vtl@v0.2.0-beta.8']",
+    dependencies: "['vsl@v0.2.0-beta.7', 'vtl@v0.2.0-beta.7']",
     installCmd: 'v install --git https://github.com/vlang-science/vsim',
     highlights: [
       'CartPole RK4: 1,386,411 steps/s (17.09x vs NumPy 2.5.5); portable vlib/simd + sync.parallel_for rollouts',
@@ -658,9 +658,9 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     name: 'llama.v',
     fullName: 'llama.v Native GGUF Inference Engine',
     domain: 'Native LLM & Multimodal GGUF Inference',
-    version: 'v0.2.0',
+    version: 'v0.2.1',
     maturityTier: 'alpha',
-    maturityLabel: 'v0.2.0 · Homebrew & AUR',
+    maturityLabel: 'v0.2.1 · Homebrew & AUR',
     tagline:
       '1:1 llama.cpp drop-in CLI, OpenAI + native HTTP server, and llama-bench in Pure V: 12,214.5 tok/s CPU generation (1.92x vs llama.cpp), 60,425 t/s batched prefill GEMM (12.63x vs prior baseline), 1.12 ms warm prefix KV cache TTFT, and 7 native prebuilt release targets.',
     summary:
@@ -669,10 +669,10 @@ export const ALL_PRODUCTS: EcosystemProduct[] = [
     logoAlt: 'llama.v crimson inference flame and geometric vector logo',
     sitePath: '/llama.v/',
     repoUrl: 'https://github.com/vlang-science/llama.v',
-    releasesUrl: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.0',
+    releasesUrl: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.1',
     projectNumber: '#9',
     projectUrl: 'https://github.com/orgs/vlang-science/projects/9',
-    dependencies: "['vtl@v0.2.0-beta.8'] (vsl.blas + vsl.vulkan)",
+    dependencies: "['vtl@v0.2.0-beta.6'] (vsl.blas + vsl.vulkan)",
     installCmd: 'brew install vlang-science/tap/llama-v',
     highlights: [
       '12,214.5 tok/s CPU generation (1.92x vs llama.cpp 6,370 tok/s) & 6.06 ms load+prompt (37.8x vs llama.cpp 229 ms)',
@@ -834,7 +834,7 @@ export const INSTALL_METHODS: InstallMethod[] = [
 brew install --cask vlang-science/tap/vlang-science-studio
 brew install vlang-science/tap/vlang-science-studio
 
-# llama.v v0.2.0 & Science MCP v0.2.0 (macOS & Linux)
+# llama.v v0.2.1 & Science MCP v0.2.0 (macOS & Linux)
 brew install vlang-science/tap/llama-v
 brew install vlang-science/tap/science-mcp`,
     note: 'Backed by github.com/vlang-science/homebrew-tap with SHA256-verified release archives.',
@@ -895,7 +895,7 @@ curl -fsSL \\
 # Scaffold a VSL or VTL starter project
 create-vlang-app my-vsl-app --template vsl-starter
 create-vlang-app my-vtl-app --template vtl-starter`,
-    note: 'Generates a runnable project pinned to vlang-science/vsl and vlang-science/vtl v0.2.0-beta.8 with tests and optional addons.',
+    note: 'Generates a runnable project pinned to vlang-science/vsl and vlang-science/vtl v0.2.0 with tests and optional addons.',
   },
 ];
 
@@ -914,8 +914,8 @@ export const ECOSYSTEM_RELEASES: EcosystemReleaseRow[] = [
     id: 'llama.v',
     name: 'llama.v',
     cssSlug: 'llamav',
-    version: 'v0.2.0',
-    releaseUrl: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.0',
+    version: 'v0.2.1',
+    releaseUrl: 'https://github.com/vlang-science/llama.v/releases/tag/v0.2.1',
     sitePath: '/llama.v/',
     distribution: 'Homebrew Tap · Arch AUR (llama-v-bin) · 7 prebuilt tarballs (CPU/Vulkan/OpenCL/Metal/CUDA)',
     highlights: '1:1 llama.cpp CLI/server/bench, 12,214.5 tok/s CPU (1.92x), 60,425 t/s pp32 prefill (12.63x), 1.12 ms warm prefix KV cache',
@@ -934,8 +934,8 @@ export const ECOSYSTEM_RELEASES: EcosystemReleaseRow[] = [
     id: 'vsl',
     name: 'VSL',
     cssSlug: 'vsl',
-    version: 'v0.2.0-beta.9',
-    releaseUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0-beta.9',
+    version: 'v0.2.0',
+    releaseUrl: 'https://github.com/vlang-science/vsl/releases/tag/v0.2.0',
     sitePath: '/vsl/',
     distribution: 'VPM (`v install vsl`) · GitHub Release',
     highlights: 'Recursive AVX2 dgesv (1.38x-1.55x vs NumPy OpenBLAS), BLIS dgemm (67.26 GFLOP/s), sparse CG & MT sgemm_f32',
@@ -944,8 +944,8 @@ export const ECOSYSTEM_RELEASES: EcosystemReleaseRow[] = [
     id: 'vtl',
     name: 'VTL',
     cssSlug: 'vtl',
-    version: 'v0.2.0-beta.9',
-    releaseUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0-beta.9',
+    version: 'v0.2.0',
+    releaseUrl: 'https://github.com/vlang-science/vtl/releases/tag/v0.2.0',
     sitePath: '/vtl/',
     distribution: 'VPM (`v install vtl`) · GitHub Release',
     highlights: 'BLAS GEMM MultiHeadAttentionLayer (~2,000x-3,100x speedup), 135.32 GFLOP/s f32 matmul, SIMD RMSNorm/Softmax & GGUF bridge',
@@ -954,8 +954,8 @@ export const ECOSYSTEM_RELEASES: EcosystemReleaseRow[] = [
     id: 'vdl',
     name: 'VDL',
     cssSlug: 'vdl',
-    version: 'v0.2.0',
-    releaseUrl: 'https://github.com/vlang-science/vdl/releases/tag/v0.2.0',
+    version: 'v0.3.0',
+    releaseUrl: 'https://github.com/vlang-science/vdl/releases/tag/v0.3.0',
     sitePath: '/vdl/',
     distribution: 'GitHub VPM URL · GitHub Release',
     highlights: 'Typed columnar Series/DataFrames, 8.129 ms 100k CSV scan (14.7x), 0.462 ms lazy GroupBy (25.3x), Arrow IPC & Parquet Zstd',
@@ -994,8 +994,8 @@ export const ECOSYSTEM_RELEASES: EcosystemReleaseRow[] = [
     id: 'vsciml',
     name: 'VSciML',
     cssSlug: 'vsciml',
-    version: 'v0.1.1',
-    releaseUrl: 'https://github.com/vlang-science/vsciml/releases/tag/v0.1.1',
+    version: 'v0.1.2',
+    releaseUrl: 'https://github.com/vlang-science/vsciml/releases/tag/v0.1.2',
     sitePath: '/vsciml/',
     distribution: 'GitHub VPM URL · GitHub Release',
     highlights: '1D Poisson/Heat PINNs, continuous adjoint Neural ODEs (378x vs Python), FNO-1D, DeepONet, SINDy & Laplace UQ',
@@ -1004,8 +1004,8 @@ export const ECOSYSTEM_RELEASES: EcosystemReleaseRow[] = [
     id: 'vsim',
     name: 'VSim',
     cssSlug: 'vsim',
-    version: 'v0.1.1',
-    releaseUrl: 'https://github.com/vlang-science/vsim/releases/tag/v0.1.1',
+    version: 'v0.2.0',
+    releaseUrl: 'https://github.com/vlang-science/vsim/releases/tag/v0.2.0',
     sitePath: '/vsim/',
     distribution: 'GitHub VPM URL · GitHub Release',
     highlights: '1.38M steps/s CartPole RK4 (17.09x vs NumPy), PID/LQR/MPC controllers, Gymnasium RL & vlib/x/verify safety proofs',
@@ -1473,20 +1473,20 @@ export const SECURITY_AUDIT_ITEMS: SecurityAuditItem[] = [
 
 export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
   {
-    product: 'VSL (v0.2.0-beta.9)',
+    product: 'VSL (v0.2.0)',
     href: '/vsl/',
     peerTargets: 'SciPy / GSL 2.9 / scikit-learn',
-    maturity: 'beta',
-    maturityLabel: 'beta',
+    maturity: 'stable',
+    maturityLabel: 'stable',
     verifiedScope: 'BLIS AVX2+FMA dgemm, blocked dgesv, SparseLU/CG/GMRES, RK45, L-BFGS, STFT/ISTFT, GBDT/ExtraTrees, exact decimal',
     honestCaveat: 'CUDA/Vulkan/OpenCL hardware-unverified locally; liblapacke tested in Ubuntu/macOS CI',
   },
   {
-    product: 'VTL (v0.2.0-beta.9)',
+    product: 'VTL (v0.2.0)',
     href: '/vtl/',
     peerTargets: 'NumPy / PyTorch / Burn / Safetensors',
-    maturity: 'beta',
-    maturityLabel: 'beta',
+    maturity: 'stable',
+    maturityLabel: 'stable',
     verifiedScope: 'Strided Tensor[T], f32 SGEMM autograd, vjp/grad, Conv2D, Tiled Causal SDPA + KVCache, RoPE/SwiGLU, GGUF Q4_0/Q8_0, Safetensors',
     honestCaveat: 'No f16/bf16 compute dtype yet; CUDA/Vulkan hardware-unverified locally',
   },
@@ -1518,20 +1518,20 @@ export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
     honestCaveat: 'v1.0.0 blocked on external expert audit; PQ-HPKE/hybrid/envelope opt-in only; mldsa inner heap wipe Gate B open',
   },
   {
-    product: 'VDL (v0.2.0)',
+    product: 'VDL (v0.3.0)',
     href: '/vdl/',
     peerTargets: 'Polars / Pandas / PyArrow',
     maturity: 'alpha',
-    maturityLabel: 'alpha · v0.2.0',
+    maturityLabel: 'alpha · v0.3.0',
     verifiedScope: 'Typed Series[T] + LSB null bitmaps, DataFrame joins/groupby, CSV/JSONL, Arrow IPC, Parquet Zstd/Snappy/RLE subset, lazy pushdown, VectorTable',
     honestCaveat: 'Parquet covers flat REQUIRED/OPTIONAL boolean/i64/f64/utf8 subset',
   },
   {
-    product: 'VSciML (v0.1.1)',
+    product: 'VSciML (v0.1.2)',
     href: '/vsciml/',
     peerTargets: 'Julia SciML / DeepXDE / Modulus',
     maturity: 'vertical-slice',
-    maturityLabel: 'v0.1.1 slice',
+    maturityLabel: 'v0.1.2 slice',
     verifiedScope: 'Poisson/Heat-1D PINNs, continuous adjoint Neural ODEs, FNO-1D (vsl.fft), DeepONet, SINDy STLSQ, Laplace/Ensemble UQ',
     honestCaveat: 'Early vertical slice focused on 1D/ODE/small-grid analytical & classical solver baselines',
   },
@@ -1554,20 +1554,20 @@ export const PARITY_OVERVIEW_ROWS: ParityOverviewRow[] = [
     honestCaveat: 'Requires science_mcp symlink when cloning from Git source; zero arbitrary exec default',
   },
   {
-    product: 'VSim (v0.1.1)',
+    product: 'VSim (v0.2.0)',
     href: '/vsim/',
     peerTargets: 'MuJoCo / Gymnasium / Drake',
     maturity: 'vertical-slice',
-    maturityLabel: 'v0.1.1 slice',
+    maturityLabel: 'v0.2.0 slice',
     verifiedScope: 'CartPole, DoublePendulum, 2-link arm, DifferentialDrive, PID/LQR/MPC, Gymnasium Env + BatchEnv, REINFORCE/Q-learning, SafetyInterlock',
     honestCaveat: 'Early vertical slice; simulation-only default; 4-wide SoA BatchEnv hits 13.09M env-steps/s (11.60x vs NumPy 2.6.0)',
   },
   {
-    product: 'llama.v (v0.2.0)',
+    product: 'llama.v (v0.2.1)',
     href: '/llama.v/',
     peerTargets: 'llama.cpp v1.1.1 / Ollama / Candle',
     maturity: 'alpha',
-    maturityLabel: 'v0.2.0 · MIT',
+    maturityLabel: 'v0.2.1 · MIT',
     verifiedScope: '1:1 llama.cpp CLI/server/bench, Batched Prefill GEMM (60,425 t/s pp32), 12,214.5 tok/s CPU (1.92x vs llama.cpp), 1.12 ms warm prefix KV cache, INT8 Q8_K kernels (up to 7.44x), 36 GGUF layouts, Homebrew/AUR & 7 prebuilt targets',
     honestCaveat: 'CUDA built in Windows CI (NVIDIA HW check pending); Linux/Windows GPU OpenCL checks pending; parity tracked in docs/engine-parity.md',
   },

@@ -174,7 +174,7 @@ import {
                     <span
                       class:list={[
                         'status-pill',
-                        row.maturity === 'beta'
+                        row.maturity === 'stable' || row.maturity === 'beta'
                           ? 'status-yes'
                           : row.maturity === 'pre-audit-gate'
                             ? 'status-gate'
